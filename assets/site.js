@@ -25,13 +25,13 @@
   const pick = `<select class="langpick" aria-label="${W[17]}">${Object.entries(LANGS).map(([c, n]) => `<option value="${c}"${c === L ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
   const here0 = bare.replace(/index\.html$/, ''), here = /^\/products\/(starfuse|potion-sort|triple-bloom|skystack|slipgate)/.test(here0) ? '/games/' : here0;
   const GM = [['/products/starfuse/', 'Starfuse'], ['/products/potion-sort/', 'Potion Sort'], ['/products/triple-bloom/', 'Triple Bloom'], ['/products/skystack/', 'Skystack'], ['/products/slipgate/', 'Slipgate']];
-  const links = [['/products/windrova/', 'Windrova'], ['/games/', W[W.length-1], GM], ...(L === 'el' ? [['/ypiresies/', 'Υπηρεσίες']] : L === 'en' ? [['/services/', 'Services']] : []), ['/support/', W[2]]];
+  const links = [['https://docnudge.thomaslipknot1.workers.dev/', 'DocNudge'], ['/products/windrova/', 'Windrova'], ['/games/', W[W.length-1], GM], ...(L === 'el' ? [['/ypiresies/', 'Υπηρεσίες']] : L === 'en' ? [['/services/', 'Services']] : []), ['/support/', W[2]]];
   const nav = document.getElementById('nav');
   if (nav) {
     nav.className = 'nav';
     nav.innerHTML = `<div class="wrap">
       <a class="brand" href="${P}/" aria-label="Halewood Systems home"><img src="/img/logo-mark-96.png" alt="" width="52" height="32" style="width:auto;height:32px"><span><b>HALEWOOD</b><small>SYSTEMS</small></span></a>
-      <ul class="menu" id="menu">${links.map(([h, t, sub]) => `<li${sub ? ' class="dd"' : ''}><a href="${h.startsWith('/e-rechnung') ? '' : P}${h}"${here.startsWith(h) ? ' class="on" aria-current="page"' : ''}>${t}${sub ? ' <i aria-hidden="true">▾</i>' : ''}</a>${sub ? `<ul class="sub">${sub.map(([sh, st]) => `<li><a href="${P}${sh}"${here0 === sh ? ' class="on"' : ''}>${st}</a></li>`).join('')}</ul>` : ''}</li>`).join('')}</ul>
+      <ul class="menu" id="menu">${links.map(([h, t, sub]) => `<li${sub ? ' class="dd"' : ''}><a href="${h.startsWith('/e-rechnung') || h.startsWith('http') ? '' : P}${h}"${here.startsWith(h) ? ' class="on" aria-current="page"' : ''}>${t}${sub ? ' <i aria-hidden="true">▾</i>' : ''}</a>${sub ? `<ul class="sub">${sub.map(([sh, st]) => `<li><a href="${P}${sh}"${here0 === sh ? ' class="on"' : ''}>${st}</a></li>`).join('')}</ul>` : ''}</li>`).join('')}</ul>
       ${pick}
       <button class="burger" aria-label="${W[5]}" aria-expanded="false" aria-controls="menu">☰</button>
     </div>`;
@@ -46,7 +46,7 @@
       <div class="cols">
         <div><a class="brand" href="${P}/"><img src="/img/logo-mark-96.png" alt="" width="45" height="28" style="width:auto;height:28px"><span><b style="font-size:16px">HALEWOOD</b><small>SYSTEMS</small></span></a>
           <p style="margin-top:14px;max-width:260px">${W[6]}</p><p style="margin-top:10px"><a href="mailto:halewoodsystems@gmail.com" style="color:#7fb0ff;font-weight:600">✉ halewoodsystems@gmail.com</a></p></div>
-        <div><h4>${W[0]}</h4><ul><li><a href="${P}/products/windrova/">Windrova</a></li><li><a href="${P}/games/">${W[W.length-1]}</a></li></ul></div>
+        <div><h4>${W[0]}</h4><ul><li><a href="https://docnudge.thomaslipknot1.workers.dev/">DocNudge</a></li><li><a href="${P}/products/windrova/">Windrova</a></li><li><a href="${P}/games/">${W[W.length-1]}</a></li></ul></div>
         <div><h4>${W[7]}</h4><ul><li><a href="${P}/about/">${W[3]}</a></li><li><a href="${P}/news/">${W2[0]}</a></li><li><a href="${P}/help/">${W2[1]}</a></li><li><a href="${P}/support/">${W[8]}</a></li><li><a href="https://www.youtube.com/@HalewoodSystems" target="_blank" rel="noopener">YouTube</a></li><li><a href="https://halewood-systems.itch.io" target="_blank" rel="noopener">itch.io</a></li></ul></div>
         <div><h4>${W[9]}</h4><ul><li><a href="${P}/legal/terms/">${W[10]}</a></li><li><a href="${P}/legal/privacy/">${W[11]}</a></li><li><a href="${P}/legal/refunds/">${W[12]}</a></li><li><a href="${P}/legal/cookies/">${W[13]}</a></li><li><a href="${P}/legal/notice/">${W[14]}</a></li></ul></div>
       </div>

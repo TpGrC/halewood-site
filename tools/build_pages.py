@@ -70,12 +70,6 @@ def page(path,title,desc,body):
 
 CARDS=f'''<div class="grid">
   <a class="card" href="/products/windrova/"><div class="ico"><img src="/img/windrova-icon.png" alt=""></div><span class="badge live">● Live</span><h3>Windrova</h3><p>Live weather map for the whole world, with three forecast models and an activity planner.</p><div class="meta"><span>Web · Free</span><span>Mobile app soon</span></div></a>
-  <a class="card" href="/products/kyrofix/"><div class="ico kf">{KF_ICO}</div><span class="badge free">Free download</span><h3>Kyrofix Driver Updater</h3><p>Finds outdated drivers and updates them safely, with an AI assistant that explains every fix.</p><div class="meta"><span>Windows · Free &amp; Pro</span></div></a>
-  <a class="card" href="/products/kyrofix-cleaner/"><div class="ico kc"><img src="/img/kyrofix-cleaner/icon.png" alt="" width="34" height="34"></div><span class="badge free">Free download</span><h3>Kyrofix Cleaner</h3><p>Cleans junk files, browser cache and update leftovers, and speeds up Windows startup.</p><div class="meta"><span>Windows · Free &amp; Pro</span></div></a>
-  <a class="card" href="/products/kyrofix-backup/"><div class="ico kc"><img src="/img/kyrofix-backup/icon.png" alt="" width="34" height="34"></div><span class="badge free">Free download</span><h3>Kyrofix Backup</h3><p>Backs up your documents and photos to a USB drive or external disk, and gets them back when you need them.</p><div class="meta"><span>Windows · Free &amp; Pro</span></div></a>
-  <a class="card" href="/products/kyrofix-space/"><div class="ico kc"><img src="/img/kyrofix-space/icon.png" alt="" width="34" height="34"></div><span class="badge free">New · Free download</span><h3>Kyrofix Space</h3><p>What is filling your disk? See the biggest folders and files in seconds and free up space.</p><div class="meta"><span>Windows · Free &amp; Pro</span></div></a>
-  <a class="card" href="/products/kyrofix-shredder/"><div class="ico kc"><img src="/img/kyrofix-shredder/icon.png" alt="" width="34" height="34"></div><span class="badge free">New · Free download</span><h3>Kyrofix Shredder</h3><p>Delete files for good. Shredded files cannot be recovered.</p><div class="meta"><span>Windows · Free &amp; Pro</span></div></a>
-  <a class="card" href="/products/kyrofix-photo-cleaner/"><div class="ico kc"><img src="/img/kyrofix-photo-cleaner/icon.png" alt="" width="34" height="34"></div><span class="badge free">New · Free download</span><h3>Kyrofix Photo Cleaner</h3><p>Find duplicate, similar and blurry photos and free up space.</p><div class="meta"><span>Windows · Free &amp; Pro</span></div></a>
   <a class="card" href="/products/potion-sort/"><div class="ico kc"><img src="/img/potion-sort/icon.png" alt="" width="34" height="34"></div><span class="badge live">New · Free to play</span><h3>Potion Sort</h3><p>Pour the potions until every bottle holds one colour. Endless relaxing levels.</p><div class="meta"><span>Phone &amp; browser · Free</span></div></a>
   <a class="card" href="/products/triple-bloom/"><div class="ico kc"><img src="/img/triple-bloom/icon.png" alt="" width="34" height="34"></div><span class="badge live">New · Free to play</span><h3>Triple Bloom</h3><p>Tap tiles and match three of a kind to clear the garden.</p><div class="meta"><span>Phone &amp; browser · Free</span></div></a>
   <a class="card" href="/products/skystack/"><div class="ico kc"><img src="/img/skystack/icon.png" alt="" width="34" height="34"></div><span class="badge live">New · Free to play</span><h3>Skystack</h3><p>Tap to drop the block. Stack as high as you can.</p><div class="meta"><span>Phone &amp; browser · Free</span></div></a>
@@ -86,8 +80,7 @@ CARDS=f'''<div class="grid">
 
 def gcards(hs):
     return '<div class="grid">'+''.join(FULL[h] for h in hs)+'</div>'
-FULL={'/products/windrova/': '  <a class="card" href="/products/windrova/"><div class="ico"><img src="/img/windrova-icon.png" alt=""></div><span class="badge live">● Live</span><h3>Windrova</h3><p>Live weather map for the whole world, with three forecast models and an activity planner.</p><div class="meta"><span>Web · Free</span><span>Mobile app soon</span></div></a>\n', '/products/kyrofix/': '  <a class="card" href="/products/kyrofix/"><div class="ico kf">{KF_ICO}</div><span class="badge free">Free download</span><h3>Kyrofix Driver Updater</h3><p>Finds outdated drivers and updates them safely, with an AI assistant that explains every fix.</p><div class="meta"><span>Windows · Free &amp; Pro</span></div></a>\n', '/products/kyrofix-cleaner/': '  <a class="card" href="/products/kyrofix-cleaner/"><div class="ico kc"><img src="/img/kyrofix-cleaner/icon.png" alt="" width="34" height="34"></div><span class="badge free">Free download</span><h3>Kyrofix Cleaner</h3><p>Cleans junk files, browser cache and update leftovers, and speeds up Windows startup.</p><div class="meta"><span>Windows · Free &amp; Pro</span></div></a>\n', '/products/kyrofix-backup/': '  <a class="card" href="/products/kyrofix-backup/"><div class="ico kc"><img src="/img/kyrofix-backup/icon.png" alt="" width="34" height="34"></div><span class="badge free">Free download</span><h3>Kyrofix Backup</h3><p>Backs up your documents and photos to a USB drive or external disk, and gets them back when you need them.</p><div class="meta"><span>Windows · Free &amp; Pro</span></div></a>\n', '/products/kyrofix-space/': '  <a class="card" href="/products/kyrofix-space/"><div class="ico kc"><img src="/img/kyrofix-space/icon.png" alt="" width="34" height="34"></div><span class="badge free">New · Free download</span><h3>Kyrofix Space</h3><p>What is filling your disk? See the biggest folders and files in seconds and free up space.</p><div class="meta"><span>Windows · Free &amp; Pro</span></div></a>\n', '/products/kyrofix-shredder/': '  <a class="card" href="/products/kyrofix-shredder/"><div class="ico kc"><img src="/img/kyrofix-shredder/icon.png" alt="" width="34" height="34"></div><span class="badge free">New · Free download</span><h3>Kyrofix Shredder</h3><p>Delete files for good. Shredded files cannot be recovered.</p><div class="meta"><span>Windows · Free &amp; Pro</span></div></a>\n', '/products/kyrofix-photo-cleaner/': '  <a class="card" href="/products/kyrofix-photo-cleaner/"><div class="ico kc"><img src="/img/kyrofix-photo-cleaner/icon.png" alt="" width="34" height="34"></div><span class="badge free">New · Free download</span><h3>Kyrofix Photo Cleaner</h3><p>Find duplicate, similar and blurry photos and free up space.</p><div class="meta"><span>Windows · Free &amp; Pro</span></div></a>\n', '/products/potion-sort/': '  <a class="card" href="/products/potion-sort/"><div class="ico kc"><img src="/img/potion-sort/icon.png" alt="" width="34" height="34"></div><span class="badge live">New · Free to play</span><h3>Potion Sort</h3><p>Pour the potions until every bottle holds one colour. Endless relaxing levels.</p><div class="meta"><span>Phone &amp; browser · Free</span></div></a>\n', '/products/triple-bloom/': '  <a class="card" href="/products/triple-bloom/"><div class="ico kc"><img src="/img/triple-bloom/icon.png" alt="" width="34" height="34"></div><span class="badge live">New · Free to play</span><h3>Triple Bloom</h3><p>Tap tiles and match three of a kind to clear the garden.</p><div class="meta"><span>Phone &amp; browser · Free</span></div></a>\n', '/products/skystack/': '  <a class="card" href="/products/skystack/"><div class="ico kc"><img src="/img/skystack/icon.png" alt="" width="34" height="34"></div><span class="badge live">New · Free to play</span><h3>Skystack</h3><p>Tap to drop the block. Stack as high as you can.</p><div class="meta"><span>Phone &amp; browser · Free</span></div></a>\n', '/products/starfuse/': '  <a class="card" href="/products/starfuse/"><div class="ico kc"><img src="/img/starfuse/icon.png" alt="" width="34" height="34"></div><span class="badge live">New · Free to play</span><h3>Starfuse</h3><p>Drop planets, merge matching ones and grow them into stars and black holes. Plays on any phone.</p><div class="meta"><span>Phone &amp; browser · Free</span></div></a>\n', '/products/slipgate/': '  <a class="card" href="/products/slipgate/"><div class="ico sg">{SG_ICO}</div><span class="badge free">Free to play</span><h3>Slipgate</h3><p>A tricky puzzle game that starts easy and gets hard fast. Play it free in your browser.</p><div class="meta"><span>Browser · Free</span></div></a>\n'}
-FULL={k:v.replace('{KF_ICO}',KF_ICO).replace('{SG_ICO}',SG_ICO) for k,v in FULL.items()}
+FULL={'/products/windrova/': '  <a class="card" href="/products/windrova/"><div class="ico"><img src="/img/windrova-icon.png" alt=""></div><span class="badge live">● Live</span><h3>Windrova</h3><p>Live weather map for the whole world, with three forecast models and an activity planner.</p><div class="meta"><span>Web · Free</span><span>Mobile app soon</span></div></a>\n', '/products/potion-sort/': '  <a class="card" href="/products/potion-sort/"><div class="ico kc"><img src="/img/potion-sort/icon.png" alt="" width="34" height="34"></div><span class="badge live">New · Free to play</span><h3>Potion Sort</h3><p>Pour the potions until every bottle holds one colour. Endless relaxing levels.</p><div class="meta"><span>Phone &amp; browser · Free</span></div></a>\n', '/products/triple-bloom/': '  <a class="card" href="/products/triple-bloom/"><div class="ico kc"><img src="/img/triple-bloom/icon.png" alt="" width="34" height="34"></div><span class="badge live">New · Free to play</span><h3>Triple Bloom</h3><p>Tap tiles and match three of a kind to clear the garden.</p><div class="meta"><span>Phone &amp; browser · Free</span></div></a>\n', '/products/skystack/': '  <a class="card" href="/products/skystack/"><div class="ico kc"><img src="/img/skystack/icon.png" alt="" width="34" height="34"></div><span class="badge live">New · Free to play</span><h3>Skystack</h3><p>Tap to drop the block. Stack as high as you can.</p><div class="meta"><span>Phone &amp; browser · Free</span></div></a>\n', '/products/starfuse/': '  <a class="card" href="/products/starfuse/"><div class="ico kc"><img src="/img/starfuse/icon.png" alt="" width="34" height="34"></div><span class="badge live">New · Free to play</span><h3>Starfuse</h3><p>Drop planets, merge matching ones and grow them into stars and black holes. Plays on any phone.</p><div class="meta"><span>Phone &amp; browser · Free</span></div></a>\n', '/products/slipgate/': '  <a class="card" href="/products/slipgate/"><div class="ico sg">{SG_ICO}</div><span class="badge free">Free to play</span><h3>Slipgate</h3><p>A tricky puzzle game that starts easy and gets hard fast. Play it free in your browser.</p><div class="meta"><span>Browser · Free</span></div></a>\n'}
 GAMES=['/products/starfuse/', '/products/potion-sort/', '/products/triple-bloom/', '/products/skystack/', '/products/slipgate/']
 GPLAY={'/products/starfuse/':'/games/starfuse/','/products/potion-sort/':'/games/potion-sort/','/products/triple-bloom/':'/games/triple-bloom/','/products/skystack/':'/games/skystack/','/products/slipgate/':'https://halewood-systems.itch.io/slipgate'}
 def gameCard(h):
@@ -99,12 +92,6 @@ def gameCard(h):
 # ---------- catalogue ----------
 KY=lambda slug:f'<img src="/img/{slug}/icon.png" alt="" width="56" height="56">'
 CAT={
- 'driver':('/products/kyrofix/','Kyrofix Driver Updater','Finds outdated drivers and updates them safely, with an assistant that explains each fix.','Windows 10 / 11','Free','Pro €19.99 / year','/downloads/Kyrofix-Driver-Updater-Setup.exe','Download','<div class="ico kf">'+KF_ICO+'</div>'),
- 'cleaner':('/products/kyrofix-cleaner/','Kyrofix Cleaner','Removes junk files, browser cache and update leftovers, and speeds up startup.','Windows 10 / 11','Free','Pro €14.99 / year','/downloads/Kyrofix-Cleaner-Setup.exe','Download',KY('kyrofix-cleaner')),
- 'space':('/products/kyrofix-space/','Kyrofix Space','Shows which folders and files fill your disk, so you know what to clear.','Windows 10 / 11','Free','Pro €9.99 / year','/downloads/Kyrofix-Space-Setup.exe','Download',KY('kyrofix-space')),
- 'photo':('/products/kyrofix-photo-cleaner/','Kyrofix Photo Cleaner','Finds duplicate, near-identical and blurry photos and keeps the best copy.','Windows 10 / 11','Free','Pro €9.99 / year','/downloads/Kyrofix-Photo-Cleaner-Setup.exe','Download',KY('kyrofix-photo-cleaner')),
- 'backup':('/products/kyrofix-backup/','Kyrofix Backup','Copies your documents and photos to a USB drive or external disk, and brings them back.','Windows 10 / 11','Free','Pro €14.99 / year','/downloads/Kyrofix-Backup-Setup.exe','Download',KY('kyrofix-backup')),
- 'shredder':('/products/kyrofix-shredder/','Kyrofix Shredder','Overwrites files before deleting them, so they cannot be recovered.','Windows 10 / 11','Free','Pro €9.99 / year','/downloads/Kyrofix-Shredder-Setup.exe','Download',KY('kyrofix-shredder')),
  'starfuse':('/products/starfuse/','Starfuse','Drop planets and merge matching ones until you make a black hole.','Phone and browser','Free','optional ads','/games/starfuse/','Play','<img src="/img/starfuse/icon.png" alt="" width="56" height="56">'),
  'potion':('/products/potion-sort/','Potion Sort','Pour coloured potions until every bottle holds one colour.','Phone and browser','Free','optional ads','/games/potion-sort/','Play','<img src="/img/potion-sort/icon.png" alt="" width="56" height="56">'),
  'bloom':('/products/triple-bloom/','Triple Bloom','Match three garden tiles at a time and clear the board.','Phone and browser','Free','optional ads','/games/triple-bloom/','Play','<img src="/img/triple-bloom/icon.png" alt="" width="56" height="56">'),
@@ -112,7 +99,7 @@ CAT={
  'slipgate':('/products/slipgate/','Slipgate','Slide blocks out through the gates of their colour. 200 levels.','Browser','Free','','https://halewood-systems.itch.io/slipgate','Play','<div class="ico sg">'+SG_ICO+'</div>'),
  'windrova':('/products/windrova/','Windrova','Live wind, rain, waves and three forecast models for every place on Earth.','Web, Android soon','Free','Premium later','https://windrova.com','Open','<img src="/img/windrova-icon.png" alt="" width="56" height="56">'),
 }
-NEW={'space','photo','shredder','potion','bloom','stack'}
+NEW={'potion','bloom','stack'}
 def rows(keys):
     out='<ul class="rows">'
     for k in keys:
@@ -126,7 +113,7 @@ def rows(keys):
 def fam(cls,title,desc,keys,more=None):
     m=f'<a href="{more[0]}">{more[1]}</a>' if more else ''
     return f'<div class="fam"><div class="famhead {cls}"><i></i><h2>{title}</h2><p>{desc}</p>{m}</div>{rows(keys)}</div>'
-KY_ALL=['driver','cleaner','space','photo','backup','shredder'];GM_ALL=['starfuse','potion','bloom','stack','slipgate']
+KY_ALL=[];GM_ALL=['starfuse','potion','bloom','stack','slipgate']
 
 # ---------- product page upgrade: two-column hero, download box, questions, related ----------
 SLUG2KEY={v[0].strip('/').split('/')[-1]:k for k,v in CAT.items()}
@@ -181,20 +168,16 @@ def enhance(path,body):
     return body[:bi]+qa+body[bi:] if bi>0 else body+qa
 
 # ---------- home ----------
-page('index.html','Halewood Systems — PC software, games and weather','Halewood Systems makes Kyrofix PC tools for Windows, free games for phone and browser, and the Windrova weather map. Every product has a free version.',f'''
+page('index.html','Halewood Systems — games and weather','Halewood Systems makes free games for phone and browser and the Windrova weather map. Every product has a free version.',f'''
 <section class="hero center hmin"><div class="wrap">
-  <h1>Tools for your PC, games for your phone, weather for everywhere.</h1>
+  <h1>Games for your phone, weather for everywhere.</h1>
   <p class="lead">Halewood Systems is a small software studio in the EU. Everything we make has a free version that does the job, with nothing extra installed.</p>
 </div></section>
 <section class="shows"><div class="wrap">
   <a class="show wr big" href="/products/windrova/"><div class="st"><h2>Windrova</h2><p>Live weather for every place on Earth.</p><span class="btn w s">Open the map</span></div>
     <div class="sa wra"><img src="/img/windrova/hero.jpg" alt="" width="1440" height="810"></div></a>
-  <div class="pair">
   <a class="show gm" href="/games/"><div class="st"><h2>Games</h2><p>Five free puzzle and arcade games for phone and computer.</p><span class="btn w s">Play now</span></div>
     <div class="sa gma"><img src="/img/starfuse/play.jpg" alt="" width="390" height="844"><img src="/img/potion-sort/s1.jpg" alt="" width="390" height="844"><img src="/img/triple-bloom/s1.jpg" alt="" width="390" height="844"></div></a>
-  <a class="show kf" href="/software/"><div class="st"><h2>Kyrofix PC tools</h2><p>Six Windows programs to fix, clean, free up space and protect your files. Free to download.</p><span class="btn w s">See the tools</span></div>
-    <div class="sa kfa"><img src="/img/kyrofix-photo-cleaner/s2.jpg" alt="" width="1100" height="740"><img src="/img/kyrofix-space/s1.jpg" alt="" width="1100" height="740"></div></a>
-  </div>
   <a class="show wr big" href="/e-rechnung/" style="margin-top:18px"><div class="st"><h2>E-Rechnung</h2><p>Create German e-invoices (XRechnung) in one minute, right in the browser. First month free.</p><span class="btn w s">Learn more</span></div>
     <div class="sa wra"><img src="/img/e-rechnung/app.jpg" alt="" width="1100" height="825"></div></a>
 </div></section>
@@ -203,20 +186,6 @@ page('index.html','Halewood Systems — PC software, games and weather','Halewoo
 
 # ---------- products ----------
 # (removed: products/index.html — redirects to the product pages)
-page('software/index.html','Kyrofix PC software for Windows — Halewood Systems','Kyrofix: free Windows tools to update drivers, clean junk, free up space, back up and shred files. Pro from €9.99 a year.',f'''
-<section class="hero"><div class="wrap hhero">
-  <div><h1>Kyrofix PC tools</h1>
-  <p class="lead">Six small Windows programs that keep your PC fast, tidy and safe. Each one is a free download and tells you what it will do before it does it.</p>
-  <div class="facts"><div><b>Windows 10 and 11</b>64-bit</div><div><b>No admin needed</b>for most tools</div><div><b>Pro on 3 PCs</b>per licence</div></div></div>
-  <div class="shot"><img src="/img/kyrofix-photo-cleaner/s2.jpg" alt="Kyrofix Photo Cleaner showing duplicate photos" width="1100" height="740"></div>
-</div></section>
-<section><div class="wrap">'''+fam('kf','Fix and speed up','Keep Windows quick and drivers up to date.',['driver','cleaner'])+fam('kf','Free up space','Find what fills your disk and clear it.',['space','photo'])+fam('kf','Protect your files','Keep copies safe, and make deleted files really gone.',['backup','shredder'])+f'''</div></section>
-<section class="alt" id="pro"><div class="wrap"><h2>How Pro works</h2><div class="grid">
-  <div class="card"><h3>One payment</h3><p>Pay once for a year, or once for good. Nothing renews by itself.</p></div>
-  <div class="card"><h3>Your key</h3><p>After buying, you get the key for that program at <a href="/activate/" style="color:var(--acc)">halewoodsystems.com/activate</a>.</p></div>
-  <div class="card"><h3>Up to 3 PCs</h3><p>Use the same key on three of your own PCs. Refund within 14 days if it is not for you.</p></div>
-</div></div></section>''')
-
 page('games/index.html','Free games — Halewood Systems','Free puzzle and arcade games by Halewood Systems. Play instantly on your phone or computer, no download.',f'''
 <section class="hero"><div class="wrap"><h1>Games</h1><p class="lead">Quick to learn and hard to put down. Every game runs in your browser on phone or computer. Add one to your home screen and it works offline.</p></div></section>
 <section><div class="wrap">'''+fam('gm','Puzzle','',['starfuse','potion','bloom','slipgate'])+fam('gm','Arcade','',['stack'])+'''</div></section>''')
@@ -256,243 +225,6 @@ page('products/windrova/index.html','Windrova — Live weather map for the whole
     <div class="plan"><span class="badge soon">Coming soon</span><h3 style="margin-top:12px">Windrova Premium</h3><div class="price">€2.49 <small>/ month</small></div><div class="note">or €19.99 / year</div><ul><li>Everything in Free</li><li>Extra features for power users</li><li>Mobile app extras</li><li>Supports development</li></ul><span class="btn g off">Coming soon</span></div>
   </div></div></section>
 <div class="band"><h2>Open Windrova now.</h2><p class="lead">It's free and runs in any browser.</p><div class="cta"><a class="btn p" href="https://windrova.com" target="_blank" rel="noopener">Open Windrova</a></div></div>''')
-
-# Kyrofix
-page('products/kyrofix/index.html','Kyrofix Driver Updater — Free driver updater for Windows','Kyrofix Driver Updater for Windows 10 and 11: official drivers from Windows Update, NVIDIA, AMD and Intel, a restore point before every install, and a private AI that explains fixes. Free download.',f'''
-<section class="hero"><div class="wrap">
-  <p class="crumb"><a href="/software/">Kyrofix</a> / Kyrofix Driver Updater</p>
-  <div class="ico kf" style="width:72px;height:72px">{KF_ICO}</div>
-  <span class="badge free">Free download · Windows 10 / 11</span>
-  <h1 style="font-size:clamp(36px,5vw,60px);margin-top:16px;max-width:820px">Kyrofix Driver Updater</h1>
-  <p class="lead">Keep your PC's drivers up to date without hunting through websites. Official drivers only, a restore point before every change, and an AI that explains what's wrong in plain words.</p>
-  <div class="cta"><a class="btn p" href="/downloads/Kyrofix-Driver-Updater-Setup.exe" download>Download free (11 MB)</a><a class="btn g" href="#plans">Free vs Pro</a></div>
-  <div class="meta" style="margin-top:22px"><span>Version 1.2.0</span><span>Windows 10 / 11, 64-bit</span><span>10 languages</span></div>
-  <div class="shot" style="margin-top:34px"><img src="/img/kyrofix/scan.jpg" alt="Kyrofix scan screen" width="1440" height="936"></div>
-</div></section>
-<section class="alt"><div class="wrap"><h2>What it does</h2>
-  <div class="grid">
-    <div class="card"><h3>Official drivers</h3><p>Drivers come from Windows Update and straight from NVIDIA, AMD and Intel. Never from random download sites.</p></div>
-    <div class="card"><h3>Safe by default</h3><p>Kyrofix makes a Windows restore point before it installs anything, so you can always go back.</p></div>
-    <div class="card"><h3>Crash explanations</h3><p>Had a blue screen? Kyrofix reads it and tells you what caused it and how to fix it.</p></div>
-    <div class="card"><h3>Sound &amp; network fixes</h3><p>One-click repairs for no sound, no Wi-Fi and other common Windows problems.</p></div>
-    <div class="card"><h3>Private AI assistant</h3><p>Ask anything about your PC. The AI runs on your computer, so nothing leaves it.</p></div>
-    <div class="card"><h3>10 languages</h3><p>English, Ελληνικά, Deutsch, Español, Français, Italiano, Polski, Português, Русский and Türkçe.</p></div>
-  </div></div></section>
-<section><div class="wrap"><h2>See it in action</h2>
-  <div class="gallery">
-    <figure><img src="/img/kyrofix/results.jpg" alt="Scan results" loading="lazy"><figcaption>Clear scan results</figcaption></figure>
-    <figure><img src="/img/kyrofix/drivers.jpg" alt="Driver list" loading="lazy"><figcaption>Every driver, with its source</figcaption></figure>
-    <figure><img src="/img/kyrofix/ai.jpg" alt="AI assistant" loading="lazy"><figcaption>A private AI that explains fixes</figcaption></figure>
-    <figure><img src="/img/kyrofix/tools.jpg" alt="Repair tools" loading="lazy"><figcaption>Sound, network and crash tools</figcaption></figure>
-    <figure><img src="/img/kyrofix/boost.jpg" alt="Game Boost" loading="lazy"><figcaption>Game Boost (Pro)</figcaption></figure>
-  </div></div></section>
-<section class="alt" id="plans"><div class="wrap"><h2>Free vs Pro</h2><p class="lead">The free version is the full driver updater. Pro adds automation and extras.</p>
-  <div class="plans">
-    <div class="plan"><span class="badge free">Free</span><h3 style="margin-top:12px">Kyrofix Free</h3><div class="price">€0</div><div class="note">Free forever, no time limit</div><ul><li>Scan and update drivers</li><li>Official sources only</li><li>Restore point before installs</li><li>Blue screen explanations</li><li>Sound &amp; network fixes</li><li>AI assistant (daily limit)</li><li class="x">Automatic updates</li><li class="x">Game Boost</li></ul><a class="btn g" href="/downloads/Kyrofix-Driver-Updater-Setup.exe" download>Download free</a></div>
-    <div class="plan hl">{SALEBADGE("driver")}<h3 style="margin-top:12px">Kyrofix Pro</h3><div class="price">€19.99<small style="font-size:16px;color:var(--mut)"> / year</small></div><div class="note">Up to 3 PCs · or €49.99 one-time, forever</div><ul><li>Everything in Free</li><li>Automatic updates and weekly checks</li><li>Game Boost</li><li>Missing DLL fixer</li><li>Driver backup &amp; restore</li><li>Unlimited AI</li><li>Priority support</li></ul>{buybtn("driver")}</div>
-  </div>
-  <p class="updated">Pro is not on sale yet. Prices include VAT and may change at launch.</p>
-</div></section>
-<section><div class="wrap"><h2>System requirements</h2>
-  <div class="grid">
-    <div class="card"><h3>System</h3><p>Windows 10 or 11, 64-bit. Administrator rights to install drivers.</p></div>
-    <div class="card"><h3>Memory</h3><p>4 GB RAM. 8 GB recommended for the AI assistant.</p></div>
-    <div class="card"><h3>Internet</h3><p>Needed to download drivers. Everything else works offline.</p></div>
-  </div>
-  <p class="updated">Installer SHA-256: <code style="word-break:break-all">88b6a2f6010c21476dd9adbda0cb236febe92c79fc685879237375ba74c442b9</code>. Windows may show a SmartScreen warning for new apps: click "More info" then "Run anyway".</p>
-</div></section>
-<div class="band"><h2>Fix your drivers in minutes.</h2><p class="lead">Free download for Windows 10 and 11.</p><div class="cta"><a class="btn p" href="/downloads/Kyrofix-Driver-Updater-Setup.exe" download>Download Kyrofix free</a></div></div>''')
-
-# Kyrofix Cleaner
-page('products/kyrofix-cleaner/index.html','Kyrofix Cleaner — Free PC cleaner for Windows','Kyrofix Cleaner for Windows 10 and 11: remove junk files, browser cache and Windows Update leftovers, turn off slow startup apps and find big files. Free download.',f'''
-<section class="hero"><div class="wrap">
-  <p class="crumb"><a href="/software/">Kyrofix</a> / Kyrofix Cleaner</p>
-  <div class="ico kc" style="width:72px;height:72px"><img src="/img/kyrofix-cleaner/icon.png" alt="" width="56" height="56"></div>
-  <span class="badge free">Free download · Windows 10 / 11</span>
-  <h1 style="font-size:clamp(36px,5vw,60px);margin-top:16px;max-width:820px">Kyrofix Cleaner</h1>
-  <p class="lead">Free up gigabytes in one click. Kyrofix Cleaner removes junk and leftovers, never your personal files, and shows you everything before it deletes.</p>
-  <div class="cta"><a class="btn p" href="/downloads/Kyrofix-Cleaner-Setup.exe" download>Download free</a><a class="btn g" href="#plans">Free vs Pro</a></div>
-  <div class="meta" style="margin-top:22px"><span>Version 1.1.0</span><span>Windows 10 / 11, 64-bit</span><span>No ads, no bundled extras</span></div>
-  <div class="shot" style="margin-top:34px"><img src="/img/kyrofix-cleaner/results.jpg" alt="Kyrofix Cleaner scan results" width="1440" height="960"></div>
-  {PRONOTE}
-</div></section>
-<section class="alt"><div class="wrap"><h2>What it cleans</h2>
-  <div class="grid">
-    <div class="card"><h3>Junk &amp; temp files</h3><p>Leftover files from Windows and apps that only take up space.</p></div>
-    <div class="card"><h3>Windows Update leftovers</h3><p>Old update files and the Delivery Optimization cache.</p></div>
-    <div class="card"><h3>Browser cache</h3><p>Chrome, Edge, Firefox, Brave and Opera. Your logins, passwords and history stay.</p></div>
-    <div class="card"><h3>Faster startup</h3><p>Turn off apps that start with Windows. Turn them back on anytime.</p></div>
-    <div class="card"><h3>Big file finder</h3><p>Find the biggest files hiding in your folders. Deleted files go to the Recycle Bin.</p></div>
-    <div class="card"><h3>Safe by design</h3><p>Only caches and leftovers. Files in use are skipped, and you see everything before cleaning.</p></div>
-  </div></div></section>
-<section><div class="wrap"><h2>See it in action</h2>
-  <div class="gallery">
-    <figure><img src="/img/kyrofix-cleaner/scan.jpg" alt="Scan screen" loading="lazy"><figcaption>One click to scan</figcaption></figure>
-    <figure><img src="/img/kyrofix-cleaner/startup.jpg" alt="Startup apps" loading="lazy"><figcaption>Startup apps on or off</figcaption></figure>
-    <figure><img src="/img/kyrofix-cleaner/big.jpg" alt="Big files" loading="lazy"><figcaption>Find big files</figcaption></figure>
-    <figure><img src="/img/kyrofix-cleaner/uninstall.jpg" alt="Uninstaller" loading="lazy"><figcaption>Uninstaller with leftover removal (Pro)</figcaption></figure>
-    <figure><img src="/img/kyrofix-cleaner/dupes.jpg" alt="Duplicate files" loading="lazy"><figcaption>Duplicate file finder (Pro)</figcaption></figure>
-  </div></div></section>
-<section class="alt" id="plans"><div class="wrap"><h2>Free vs Pro</h2><p class="lead">The free version is a full cleaner. Pro adds automation and deep tools.</p>
-  <div class="plans">
-    <div class="plan"><span class="badge free">Free</span><h3 style="margin-top:12px">Cleaner Free</h3><div class="price">€0</div><div class="note">Free forever, no time limit</div><ul><li>Junk &amp; temp file cleaning</li><li>Windows Update leftovers</li><li>Browser cache (logins kept)</li><li>Startup manager</li><li>Big file finder</li><li class="x">Automatic cleaning</li><li class="x">Privacy cleaning</li></ul><a class="btn g" href="/downloads/Kyrofix-Cleaner-Setup.exe" download>Download free</a></div>
-    <div class="plan hl">{SALEBADGE("cleaner")}<h3 style="margin-top:12px">Cleaner Pro</h3><div class="price">€14.99<small style="font-size:16px;color:var(--mut)"> / year</small></div><div class="note">Up to 3 PCs · or €39.99 one-time, forever</div><ul><li>Everything in Free</li><li>Automatic weekly cleaning</li><li>Privacy cleaning (history, cookies)</li><li>Uninstaller with leftover removal</li><li>Duplicate file finder</li><li>Priority support</li></ul>{buybtn("cleaner")}</div>
-  </div>
-  {PRONOTE}
-</div></section>
-<section><div class="wrap"><h2>System requirements</h2>
-  <div class="grid">
-    <div class="card"><h3>System</h3><p>Windows 10 or 11, 64-bit. Administrator rights to clean system folders.</p></div>
-    <div class="card"><h3>Memory</h3><p>2 GB RAM.</p></div>
-    <div class="card"><h3>Internet</h3><p>Not needed. Everything works offline.</p></div>
-  </div>
-  <p class="updated">Windows may show a SmartScreen warning for new apps: click "More info" then "Run anyway".</p>
-</div></section>
-<div class="band"><h2>Free up space in minutes.</h2><p class="lead">Free download for Windows 10 and 11.</p><div class="cta"><a class="btn p" href="/downloads/Kyrofix-Cleaner-Setup.exe" download>Download Kyrofix Cleaner</a></div></div>''')
-
-
-# Kyrofix Backup
-page('products/kyrofix-backup/index.html','Kyrofix Backup — Free file backup for Windows','Kyrofix Backup for Windows 10 and 11: back up your documents, desktop and photos to a USB drive, external disk or OneDrive folder. Restore in one click. Free download.',f'''
-<section class="hero"><div class="wrap">
-  <p class="crumb"><a href="/software/">Kyrofix</a> / Kyrofix Backup</p>
-  <div class="ico kc" style="width:72px;height:72px"><img src="/img/kyrofix-backup/icon.png" alt="" width="56" height="56"></div>
-  <span class="badge free">Free download · Windows 10 / 11</span>
-  <h1 style="font-size:clamp(36px,5vw,60px);margin-top:16px;max-width:820px">Kyrofix Backup</h1>
-  <p class="lead">Drives fail. Laptops get lost. Kyrofix Backup keeps a copy of your documents and photos on a USB drive or external disk, and gets them back in one click.</p>
-  <div class="cta"><a class="btn p" href="/downloads/Kyrofix-Backup-Setup.exe" download>Download free</a><a class="btn g" href="#plans">Free vs Pro</a></div>
-  <div class="meta" style="margin-top:22px"><span>Version 1.0.0</span><span>Windows 10 / 11, 64-bit</span><span>No admin rights needed</span></div>
-  <div class="shot" style="margin-top:34px"><img src="/img/kyrofix-backup/home.jpg" alt="Kyrofix Backup main screen" width="1440" height="960"></div>
-</div></section>
-<section class="alt"><div class="wrap"><h2>Simple, safe backups</h2>
-  <div class="grid">
-    <div class="card"><h3>Your important folders</h3><p>Documents, Desktop and Pictures are picked for you. Add any other folder.</p></div>
-    <div class="card"><h3>Any drive</h3><p>USB stick, external disk, second drive or a OneDrive folder.</p></div>
-    <div class="card"><h3>Fast</h3><p>Only new and changed files are copied, so later backups take seconds.</p></div>
-    <div class="card"><h3>Plain files</h3><p>Backups are normal folders. Open them in Explorer, even without Kyrofix.</p></div>
-    <div class="card"><h3>Never deletes</h3><p>Deleting a file on your PC never removes it from the backup.</p></div>
-    <div class="card"><h3>One-click restore</h3><p>Put back every missing file, without overwriting anything on your PC.</p></div>
-  </div></div></section>
-<section><div class="wrap"><h2>See it in action</h2>
-  <div class="gallery">
-    <figure><img src="/img/kyrofix-backup/restore.jpg" alt="Restore screen" loading="lazy"><figcaption>Restore missing files</figcaption></figure>
-    <figure><img src="/img/kyrofix-backup/versions.jpg" alt="Version history" loading="lazy"><figcaption>Get back older versions (Pro)</figcaption></figure>
-    <figure><img src="/img/kyrofix-backup/sched.jpg" alt="Automatic backups" loading="lazy"><figcaption>Automatic backups (Pro)</figcaption></figure>
-  </div></div></section>
-<section class="alt" id="plans"><div class="wrap"><h2>Free vs Pro</h2><p class="lead">The free version backs up and restores. Pro makes it automatic and keeps older versions.</p>
-  <div class="plans">
-    <div class="plan"><span class="badge free">Free</span><h3 style="margin-top:12px">Backup Free</h3><div class="price">€0</div><div class="note">Free forever, no time limit</div><ul><li>Back up any folders</li><li>USB, external disk or OneDrive folder</li><li>Only changed files are copied</li><li>Restore missing files</li><li class="x">Automatic backups</li><li class="x">Version history</li></ul><a class="btn g" href="/downloads/Kyrofix-Backup-Setup.exe" download>Download free</a></div>
-    <div class="plan hl">{SALEBADGE("backup")}<h3 style="margin-top:12px">Backup Pro</h3><div class="price">€14.99<small style="font-size:16px;color:var(--mut)"> / year</small></div><div class="note">Up to 3 PCs · or €39.99 one-time, forever</div><ul><li>Everything in Free</li><li>Automatic daily or weekly backups</li><li>Version history (older copies)</li><li>Reminder when the drive is missing</li><li>Priority support</li></ul>{buybtn("backup")}</div>
-  </div>
-  {PRONOTE}
-</div></section>
-<section><div class="wrap"><h2>System requirements</h2>
-  <div class="grid">
-    <div class="card"><h3>System</h3><p>Windows 10 or 11, 64-bit. No administrator rights needed.</p></div>
-    <div class="card"><h3>Storage</h3><p>A USB drive, external disk or any folder with enough free space.</p></div>
-    <div class="card"><h3>Internet</h3><p>Not needed. Your files never leave your PC.</p></div>
-  </div>
-  <p class="updated">Windows may show a SmartScreen warning for new apps: click "More info" then "Run anyway".</p>
-</div></section>
-<div class="band"><h2>Don't lose your files.</h2><p class="lead">Free download for Windows 10 and 11.</p><div class="cta"><a class="btn p" href="/downloads/Kyrofix-Backup-Setup.exe" download>Download Kyrofix Backup</a></div></div>''')
-
-# Kyrofix utilities
-page('products/kyrofix-space/index.html','Kyrofix Space — Free for Windows','Kyrofix Space for Windows 10 and 11: What is filling your disk? See the biggest folders and files in seconds and free up space. Free download.',f'''
-<section class="hero"><div class="wrap">
-  <p class="crumb"><a href="/software/">Kyrofix</a> / Kyrofix Space</p>
-  <div class="ico kc" style="width:72px;height:72px"><img src="/img/kyrofix-space/icon.png" alt="" width="56" height="56"></div>
-  <span class="badge free">Free download · Windows 10 / 11</span>
-  <h1 style="font-size:clamp(36px,5vw,60px);margin-top:16px;max-width:820px">Kyrofix Space</h1>
-  <p class="lead">Your disk is full and you don’t know why. Kyrofix Space scans a drive in seconds and shows you exactly which folders and files take the space.</p>
-  <div class="cta"><a class="btn p" href="/downloads/Kyrofix-Space-Setup.exe" download>Download free</a><a class="btn g" href="#plans">Free vs Pro</a></div>
-  <div class="meta" style="margin-top:22px"><span>Version 1.0.0</span><span>Windows 10 / 11, 64-bit</span><span>No admin rights needed</span></div>
-  <div class="shot" style="margin-top:34px"><img src="/img/kyrofix-space/s1.jpg" alt="Kyrofix Space" width="1100" height="740"></div>
-</div></section>
-<section class="alt"><div class="wrap"><h2>What it does</h2><div class="grid"><div class="card"><h3>Disk map</h3><p>See every folder sorted by size and drill down.</p></div><div class="card"><h3>Free up space</h3><p>Move what you don’t need to the Recycle Bin, safely.</p></div><div class="card"><h3>Protected</h3><p>Windows and program folders can’t be touched.</p></div><div class="card"><h3>Biggest files (Pro)</h3><p>The 100 largest files on your PC.</p></div><div class="card"><h3>File types (Pro)</h3><p>How much space videos, games and photos use.</p></div><div class="card"><h3>Old files (Pro)</h3><p>Big files you haven’t opened in over a year.</p></div></div></div></section>
-<section class="alt" id="plans"><div class="wrap"><h2>Free vs Pro</h2>
-  <div class="plans">
-    <div class="plan"><span class="badge free">Free</span><h3 style="margin-top:12px">Free</h3><div class="price">€0</div><div class="note">Free forever</div><ul><li>Scan any drive or folder</li><li>Biggest folders, drill down</li><li>Move to Recycle Bin</li></ul><a class="btn g" href="/downloads/Kyrofix-Space-Setup.exe" download>Download free</a></div>
-    <div class="plan hl">{SALEBADGE("space")}<h3 style="margin-top:12px">Pro</h3><div class="price">€9.99<small style="font-size:16px;color:var(--mut)"> / year</small></div><div class="note">Up to 3 PCs · or €24.99 one-time, forever</div><ul><li>Everything in Free</li><li>Biggest 100 files</li><li>File types breakdown</li><li>Old big files finder</li><li>Export report (CSV)</li></ul>{buybtn("space")}</div>
-  </div>
-  {PRONOTE}
-</div></section>
-<section><div class="wrap"><p class="updated">Windows may show a SmartScreen warning for new apps: click "More info" then "Run anyway".</p></div></section>
-<div class="band"><h2>Try Kyrofix Space free.</h2><div class="cta"><a class="btn p" href="/downloads/Kyrofix-Space-Setup.exe" download>Download Kyrofix Space</a></div></div>''')
-
-page('products/kyrofix-shredder/index.html','Kyrofix Shredder — Free for Windows','Kyrofix Shredder for Windows 10 and 11: Delete files for good. Shredded files cannot be recovered. Free download.',f'''
-<section class="hero"><div class="wrap">
-  <p class="crumb"><a href="/software/">Kyrofix</a> / Kyrofix Shredder</p>
-  <div class="ico kc" style="width:72px;height:72px"><img src="/img/kyrofix-shredder/icon.png" alt="" width="56" height="56"></div>
-  <span class="badge free">Free download · Windows 10 / 11</span>
-  <h1 style="font-size:clamp(36px,5vw,60px);margin-top:16px;max-width:820px">Kyrofix Shredder</h1>
-  <p class="lead">When you delete a file, it can often be brought back with recovery tools. Kyrofix Shredder overwrites the file first, so it is gone for good. Ideal before selling or giving away a PC.</p>
-  <div class="cta"><a class="btn p" href="/downloads/Kyrofix-Shredder-Setup.exe" download>Download free</a><a class="btn g" href="#plans">Free vs Pro</a></div>
-  <div class="meta" style="margin-top:22px"><span>Version 1.0.0</span><span>Windows 10 / 11, 64-bit</span><span>No admin rights needed</span></div>
-  <div class="shot" style="margin-top:34px"><img src="/img/kyrofix-shredder/s1.jpg" alt="Kyrofix Shredder" width="1100" height="740"></div>
-</div></section>
-<section class="alt"><div class="wrap"><h2>What it does</h2><div class="grid"><div class="card"><h3>Shred files & folders</h3><p>Add anything and shred it in one click.</p></div><div class="card"><h3>Safe by design</h3><p>Windows, program folders and your main folders are protected.</p></div><div class="card"><h3>3 & 7 passes (Pro)</h3><p>Overwrite several times for maximum security.</p></div><div class="card"><h3>Recycle Bin (Pro)</h3><p>Shred everything you already deleted.</p></div><div class="card"><h3>Wipe free space (Pro)</h3><p>Make old deleted files unrecoverable.</p></div><div class="card"><h3>Right-click menu (Pro)</h3><p>"Shred with Kyrofix" in Explorer.</p></div></div></div></section>
-<section class="alt" id="plans"><div class="wrap"><h2>Free vs Pro</h2>
-  <div class="plans">
-    <div class="plan"><span class="badge free">Free</span><h3 style="margin-top:12px">Free</h3><div class="price">€0</div><div class="note">Free forever</div><ul><li>Shred any files and folders</li><li>Quick 1-pass shredding</li><li>System folders protected</li></ul><a class="btn g" href="/downloads/Kyrofix-Shredder-Setup.exe" download>Download free</a></div>
-    <div class="plan hl">{SALEBADGE("shredder")}<h3 style="margin-top:12px">Pro</h3><div class="price">€9.99<small style="font-size:16px;color:var(--mut)"> / year</small></div><div class="note">Up to 3 PCs · or €24.99 one-time, forever</div><ul><li>Everything in Free</li><li>3 and 7-pass shredding</li><li>Shred the Recycle Bin</li><li>Wipe free space</li><li>Right-click menu</li></ul>{buybtn("shredder")}</div>
-  </div>
-  {PRONOTE}
-</div></section>
-<section><div class="wrap"><p class="updated">Windows may show a SmartScreen warning for new apps: click "More info" then "Run anyway".</p></div></section>
-<div class="band"><h2>Try Kyrofix Shredder free.</h2><div class="cta"><a class="btn p" href="/downloads/Kyrofix-Shredder-Setup.exe" download>Download Kyrofix Shredder</a></div></div>''')
-
-page('products/kyrofix-photo-cleaner/index.html','Kyrofix Photo Cleaner — Free for Windows','Kyrofix Photo Cleaner for Windows 10 and 11: Find duplicate, similar and blurry photos and free up space. Free download.',f'''
-<section class="hero"><div class="wrap">
-  <p class="crumb"><a href="/software/">Kyrofix</a> / Kyrofix Photo Cleaner</p>
-  <div class="ico kc" style="width:72px;height:72px"><img src="/img/kyrofix-photo-cleaner/icon.png" alt="" width="56" height="56"></div>
-  <span class="badge free">Free download · Windows 10 / 11</span>
-  <h1 style="font-size:clamp(36px,5vw,60px);margin-top:16px;max-width:820px">Kyrofix Photo Cleaner</h1>
-  <p class="lead">Thousands of photos, the same picture saved three times, ten shots of the same sunset. Kyrofix Photo Cleaner finds them, keeps the best one and clears the rest.</p>
-  <div class="cta"><a class="btn p" href="/downloads/Kyrofix-Photo-Cleaner-Setup.exe" download>Download free</a><a class="btn g" href="#plans">Free vs Pro</a></div>
-  <div class="meta" style="margin-top:22px"><span>Version 1.0.0</span><span>Windows 10 / 11, 64-bit</span><span>No admin rights needed</span></div>
-  <div class="shot" style="margin-top:34px"><img src="/img/kyrofix-photo-cleaner/s1.jpg" alt="Kyrofix Photo Cleaner" width="1100" height="740"></div>
-</div></section>
-<section class="alt"><div class="wrap"><h2>What it does</h2><div class="grid"><div class="card"><h3>Exact duplicates</h3><p>Finds copies of the same photo anywhere you choose.</p></div><div class="card"><h3>Keeps the best</h3><p>Picks the highest quality copy automatically.</p></div><div class="card"><h3>Nothing lost</h3><p>Everything goes to the Recycle Bin.</p></div><div class="card"><h3>Similar shots (Pro)</h3><p>Bursts and near-identical photos.</p></div><div class="card"><h3>Blurry photos (Pro)</h3><p>Out-of-focus and shaken pictures.</p></div><div class="card"><h3>Private</h3><p>Your photos never leave your PC.</p></div></div></div></section>
-<section class="alt" id="plans"><div class="wrap"><h2>Free vs Pro</h2>
-  <div class="plans">
-    <div class="plan"><span class="badge free">Free</span><h3 style="margin-top:12px">Free</h3><div class="price">€0</div><div class="note">Free forever</div><ul><li>Find exact duplicate photos</li><li>Keeps the best copy</li><li>Everything to the Recycle Bin</li></ul><a class="btn g" href="/downloads/Kyrofix-Photo-Cleaner-Setup.exe" download>Download free</a></div>
-    <div class="plan hl">{SALEBADGE("photo")}<h3 style="margin-top:12px">Pro</h3><div class="price">€9.99<small style="font-size:16px;color:var(--mut)"> / year</small></div><div class="note">Up to 3 PCs · or €24.99 one-time, forever</div><ul><li>Everything in Free</li><li>Similar photos (bursts, re-saves)</li><li>Blurry photo finder</li><li>Auto-picks the best shot</li></ul>{buybtn("photo")}</div>
-  </div>
-  {PRONOTE}
-</div></section>
-<section><div class="wrap"><p class="updated">Windows may show a SmartScreen warning for new apps: click "More info" then "Run anyway".</p></div></section>
-<div class="band"><h2>Try Kyrofix Photo Cleaner free.</h2><div class="cta"><a class="btn p" href="/downloads/Kyrofix-Photo-Cleaner-Setup.exe" download>Download Kyrofix Photo Cleaner</a></div></div>''')
-
-# Activate: exchange a Gumroad licence key for a Kyrofix key
-page('activate/index.html','Get your Kyrofix key — Halewood Systems','Bought Kyrofix Pro? Paste the licence key from your Gumroad receipt to get your Kyrofix key.',f'''
-<section class="hero"><div class="wrap" style="max-width:720px">
-  <h1>Get your Kyrofix key</h1>
-  <p class="lead">Thanks for buying Kyrofix Pro! Paste the <b>licence key from your Gumroad receipt</b> below.</p>
-  <div class="card" style="margin-top:24px;padding:22px">
-    <label for="lic"><b>Gumroad licence key</b></label>
-    <input id="lic" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" spellcheck="false" autocomplete="off" style="width:100%;margin:10px 0 14px;padding:12px 14px;border-radius:10px;border:1px solid var(--line,#2a3140);background:transparent;color:inherit;font:inherit">
-    <button class="btn p" id="go" type="button">Get my key</button>
-    <p id="msg" class="updated" style="margin-top:12px"></p>
-    <div id="out" style="display:none;margin-top:8px">
-      <p><b id="pn"></b> <span id="pe"></span></p>
-      <code id="key" style="display:block;padding:14px;border-radius:10px;background:rgba(127,127,127,.12);word-break:break-all;font-size:15px"></code>
-      <button class="btn g" id="cp" type="button" style="margin-top:12px">Copy key</button>
-      <ol style="margin-top:18px;line-height:1.8"><li>Open the Kyrofix app and go to <b>Pro</b>.</li><li>Paste the key and click <b>Activate</b>.</li><li>Use the same key on up to 3 of your PCs.</li></ol>
-      <p class="updated">Keep this key. You can come back to this page anytime and paste the same Gumroad key to see it again.</p>
-    </div>
-  </div>
-  <p class="updated" style="margin-top:18px">Problems? Email <b>{MAIL}</b> with your Gumroad receipt.</p>
-</div></section>
-<script>
-const $=s=>document.querySelector(s);
-$('#go').onclick=async()=>{{const l=$('#lic').value.trim();if(!l)return;$('#go').disabled=true;$('#msg').textContent='Checking your purchase…';$('#out').style.display='none';
- try{{const r=await(await fetch('https://windrova-api.thomaslipknot1.workers.dev/kyro/redeem',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{license:l}})}})).json();
-  if(r.ok){{$('#msg').textContent='';$('#pn').textContent=r.name;$('#pe').textContent=r.lifetime?'· forever':'· valid until '+r.expires;$('#key').textContent=r.key;$('#out').style.display='block';}}
-  else $('#msg').textContent={{bad:'We could not find this licence key. Copy it exactly from your Gumroad receipt.',refunded:'This purchase was refunded, so the key no longer works.',empty:'Your purchase is fine, but we need a moment to prepare your key. Please email us and we will send it today.',net:'Could not check right now. Please try again in a minute.'}}[r.reason]||'Something went wrong. Please email us.';}}
- catch(e){{$('#msg').textContent='Could not connect. Check your internet and try again.';}}
- $('#go').disabled=false;}};
-$('#lic').onkeydown=e=>{{if(e.key==='Enter')$('#go').click();}};
-$('#cp').onclick=()=>{{navigator.clipboard.writeText($('#key').textContent);$('#cp').textContent='Copied';}};
-</script>''')
 
 # New games
 page('products/potion-sort/index.html','Potion Sort — Free game for phones','Potion Sort: Pour the potions until every bottle holds one colour. Endless relaxing levels. Free to play on any phone or computer, no download needed.',f'''
@@ -587,18 +319,6 @@ page('products/slipgate/index.html','Slipgate — Free puzzle game | Halewood Sy
 
 # Pricing
 
-CMP=[('driver','Kyrofix Driver Updater','/products/kyrofix/',['Scan and update drivers','Official sources only','Restore point before installs','Blue screen explanations','Sound &amp; network fixes','AI assistant (daily limit)'],['Automatic updates and weekly checks','Game Boost','Missing DLL fixer','Driver backup &amp; restore','Unlimited AI','Priority support'],'€19.99','€49.99'),
- ('cleaner','Kyrofix Cleaner','/products/kyrofix-cleaner/',['Junk &amp; temp file cleaning','Windows Update leftovers','Browser cache (logins kept)','Startup manager','Big file finder'],['Automatic weekly cleaning','Privacy cleaning (history, cookies)','Uninstaller with leftover removal','Duplicate file finder','Priority support'],'€14.99','€39.99'),
- ('backup','Kyrofix Backup','/products/kyrofix-backup/',['Back up any folders','USB, external disk or OneDrive folder','Only changed files are copied','Restore missing files'],['Automatic daily or weekly backups','Version history (older copies)','Reminder when the drive is missing','Priority support'],'€14.99','€39.99'),
- ('space','Kyrofix Space','/products/kyrofix-space/',['Scan any drive or folder','Biggest folders, drill down','Move to Recycle Bin'],['Biggest 100 files','File types breakdown','Old big files finder','Export report (CSV)'],'€9.99','€24.99'),
- ('shredder','Kyrofix Shredder','/products/kyrofix-shredder/',['Shred any files and folders','Quick 1-pass shredding','System folders protected'],['3 and 7-pass shredding','Shred the Recycle Bin','Wipe free space','Right-click menu'],'€9.99','€24.99'),
- ('photo','Kyrofix Photo Cleaner','/products/kyrofix-photo-cleaner/',['Find exact duplicate photos','Keeps the best copy','Everything to the Recycle Bin'],['Similar photos (bursts, re-saves)','Blurry photo finder','Auto-picks the best shot'],'€9.99','€24.99')]
-YES='<span class="ck" aria-label="Yes">✓</span>';NO='<span class="nx" aria-label="No">—</span>'
-def cmptable(k,n,h,fr,pr,y,l):
-    rows=''.join(f'<tr><td>{f}</td><td>{YES}</td><td>{YES}</td></tr>' for f in fr)+''.join(f'<tr><td>{f}</td><td>{NO}</td><td>{YES}</td></tr>' for f in pr)
-    return f'<div class="cmp" id="cmp-{k}"><div class="cmphead"><h3><a href="{h}">{n}</a></h3><a class="btn g s" href="{h}#plans">Details</a></div><div class="tablewrap"><table class="cmpt"><thead><tr><th></th><th>Free<small>€0, no time limit</small></th><th>Pro<small>{y} / year · {l} forever</small></th></tr></thead><tbody>{rows}</tbody></table></div></div>'
-CMPALL='<section id="free-vs-pro" class="alt"><div class="wrap"><h2>Free vs Pro: what you get</h2><p class="lead">Free is the full app with no time limit and no ads. Pro adds automation and extra tools. One key works on up to 3 PCs.</p>'+''.join(cmptable(*c) for c in CMP)+'</div></section>'
-
 # (removed: pricing/index.html — redirects to the product pages)
 page('support/index.html','Support & contact — Halewood Systems','Get help with Halewood Systems products, or contact us.',f'''
 <section class="hero"><div class="wrap"><h1>Support</h1><p class="lead">Questions, bugs or ideas? We read every message.</p>
@@ -609,7 +329,6 @@ page('support/index.html','Support & contact — Halewood Systems','Get help wit
   <h2 style="font-size:28px">Frequently asked</h2>
   <details><summary>Is Windrova really free?</summary><p>Yes. All weather maps, models and the 10-day forecast are free, with no account and no ads.</p></details>
   <details><summary>When is the Windrova mobile app coming?</summary><p>Soon. Until then, open windrova.com on your phone and use "Add to home screen". It works like an app.</p></details>
-  <details><summary>Is Kyrofix free?</summary><p>Yes. Every Kyrofix app has a free version with no time limit. Pro adds automation and extra tools. See <a href="/software/#pro" style="color:#7fb0ff">Free vs Pro</a>.</p></details>
   <details><summary>Something isn't working. What do I send?</summary><p>Tell us which product, what you did, and what happened. A screenshot helps a lot.</p></details>
   <details><summary>How do I delete my data?</summary><p>We keep almost no data. If you emailed us, ask and we'll delete your messages. See our <a href="/legal/privacy/" style="color:#7fb0ff">Privacy policy</a>.</p></details>
 </div></section>''')
@@ -619,7 +338,7 @@ page('about/index.html','About — Halewood Systems','Halewood Systems is an ind
 <section class="hero"><div class="wrap doc"><h1>About</h1>
   <p class="lead">Halewood Systems is an independent software studio based in the European Union.</p>
   <p style="margin-top:28px">We make tools we want to use ourselves: fast, simple and honest. No bundled extras, no dark patterns, no selling your data.</p>
-  <p>Our first product, <a href="/products/windrova/">Windrova</a>, brings professional weather models to everyone, free. Then came <a href="/products/kyrofix/">Kyrofix</a>, PC care software that explains what it does. We also make games, like <a href="/products/starfuse/">Starfuse</a>, <a href="/products/potion-sort/">Potion Sort</a>, <a href="/products/triple-bloom/">Triple Bloom</a>, <a href="/products/skystack/">Skystack</a> and <a href="/products/slipgate/">Slipgate</a>.</p>
+  <p>Our first product, <a href="/products/windrova/">Windrova</a>, brings professional weather models to everyone, free. We also make games, like <a href="/products/starfuse/">Starfuse</a>, <a href="/products/potion-sort/">Potion Sort</a>, <a href="/products/triple-bloom/">Triple Bloom</a>, <a href="/products/skystack/">Skystack</a> and <a href="/products/slipgate/">Slipgate</a>.</p>
   <p>Want to follow along? Watch us build on <a href="{YT}" target="_blank" rel="noopener">YouTube</a>.</p>
 </div></section>''')
 
@@ -631,18 +350,17 @@ def legal(slug,title,desc,content):
 legal('notice','Legal notice','Legal notice and provider information for Halewood Systems.',f'''
 <h2>Provider</h2><p>Halewood Systems is an independent software project operated in Greece, European Union.</p>
 <p>Email: <b>{MAIL}</b><br>Website: halewoodsystems.com</p>
-<div class="box">Kyrofix Pro licences are sold through our online reseller Gumroad, Inc., which is the merchant of record: it processes the payment, issues the receipt and handles VAT. Questions about a purchase: <b>{MAIL}</b>.</div>
 <h2>Responsibility for content</h2><p>We take care to keep the information on this site accurate, but it may change without notice. Links to other websites are provided for convenience; we are not responsible for their content.</p>
 <h2>Weather information</h2><p>Windrova shows forecasts from public weather services. Forecasts can be wrong. Do not rely on them alone for safety decisions at sea, in the mountains or in the air; always check official warnings.</p>
 <h2>Copyright</h2><p>All content on this site, including text, design and logos, belongs to Halewood Systems unless stated otherwise. Third-party data and trademarks belong to their owners.</p>''')
 
 legal('terms','Terms of use','Terms of use for Halewood Systems websites and software.',f'''
-<p>These terms apply when you use halewoodsystems.com and our products (Windrova, Kyrofix, Slipgate and others). By using them you agree to these terms. If you are a consumer, nothing here limits your rights under the law of your country of residence in the EU.</p>
-<h2>1. Our products</h2><p>We offer free versions of our products, and in the future paid plans (for example Windrova Premium and Kyrofix Pro). The features of each plan are described on its product page at the time you get it.</p>
+<p>These terms apply when you use halewoodsystems.com and our products (Windrova, Slipgate and others). By using them you agree to these terms. If you are a consumer, nothing here limits your rights under the law of your country of residence in the EU.</p>
+<h2>1. Our products</h2><p>We offer free versions of our products, and in the future paid plans (for example Windrova Premium). The features of each plan are described on its product page at the time you get it.</p>
 <h2>2. Licence</h2><p>We give you a personal, non-exclusive, non-transferable licence to use our software for your own purposes. You may not resell it, copy it for distribution, remove notices, or try to break its protections, except where the law allows.</p>
-<h2>3. Paid plans</h2><ul><li>Kyrofix Pro is sold as a one-time payment: a licence for 1 year, or a licence forever. Nothing renews automatically.</li><li>Payments are processed by our reseller Gumroad, which is the seller of record and handles VAT. We never see your card details.</li><li>Each licence key works on up to 3 of your own PCs. A licence for 1 year stops unlocking Pro 365 days after purchase; the free version keeps working.</li><li>Keys that were refunded or charged back stop working.</li><li>Your right of withdrawal is explained in <a href="/legal/refunds/">Refunds &amp; withdrawal</a>.</li></ul>
+<h2>3. Paid plans</h2><ul><li>Payments are processed by our reseller Gumroad, which is the seller of record and handles VAT. We never see your card details.</li><li>Keys that were refunded or charged back stop working.</li><li>Your right of withdrawal is explained in <a href="/legal/refunds/">Refunds &amp; withdrawal</a>.</li></ul>
 <h2>4. Acceptable use</h2><p>Do not use our services to break the law, to attack or overload our systems, or to copy our data in bulk with automated tools.</p>
-<h2>5. Weather and system information</h2><p>Windrova forecasts come from public weather services and can be wrong. Kyrofix changes system drivers; it creates a restore point first, but you use it at your own judgement. Keep backups of important files.</p>
+<h2>5. Weather and system information</h2><p>Windrova forecasts come from public weather services and can be wrong. Keep backups of important files.</p>
 <h2>6. Legal guarantee</h2><p>If a product does not work as described, you have the rights given by EU law for digital content and services (Directive (EU) 2019/770), including repair, a price reduction or a refund.</p>
 <h2>7. Liability</h2><p>We are fully liable for damage caused intentionally or through gross negligence, and for injury to life, body or health. Otherwise, to the extent the law allows, we are not liable for indirect or unforeseeable damage. Free products are provided as they are.</p>
 <h2>8. Changes</h2><p>We may update these terms. If a change affects a paid plan you have, we will tell you in advance, and you may cancel.</p>
@@ -655,7 +373,7 @@ legal('privacy','Privacy policy','How Halewood Systems handles personal data, un
 <h3>Visiting our websites</h3><p>Our sites are hosted on GitHub Pages and use Cloudflare for some services. These providers process technical data such as your IP address and browser type to deliver the pages and keep them secure. We do not use advertising or tracking cookies. We count visits with Cloudflare Web Analytics, which uses no cookies and does not identify you.</p>
 <h3>Windrova</h3><p>When you look up a forecast, the map position is sent to our weather relay and to public weather services (such as MET Norway) to get the data. Your settings (language, units, favourite places) are stored only in your own browser. Place search uses the Photon service.</p>
 <h3>Emails</h3><p>If you email us, we use your email address and message only to answer you, and delete them when they are no longer needed.</p>
-<h3>Games</h3><p>Our browser games save your progress, coins and settings only on your own device. They do not ask for an account.</p><h3>Ads in our Android apps</h3><p>Our Android games show ads from Google AdMob. To choose and measure ads, Google may use your device’s advertising ID, your approximate location from your IP address and information about how you use the app. In the EU, UK and Switzerland the app asks for your consent first, and you can change your choice later. Google processes this data under its own <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">advertising policy</a>. You can reset or delete your advertising ID in your phone’s settings.</p><h3>Purchases</h3><p>Kyrofix Pro purchases are handled by Gumroad, Inc. as merchant of record, under its own <a href="https://gumroad.com/privacy" target="_blank" rel="noopener">privacy policy</a>. Gumroad shares with us your email address and the licence key, which we use to deliver and check your Kyrofix key, and to answer support questions. Keys are checked online when you activate Pro; we store the key number and an anonymous ID of each PC.</p><h3>Donations</h3><p>Donations are handled by Stripe. Stripe processes your payment details under its own <a href="https://stripe.com/privacy" target="_blank" rel="noopener">privacy policy</a>. We receive only what we need for our records, such as the amount and date.</p>
+<h3>Games</h3><p>Our browser games save your progress, coins and settings only on your own device. They do not ask for an account.</p><h3>Ads in our Android apps</h3><p>Our Android games show ads from Google AdMob. To choose and measure ads, Google may use your device’s advertising ID, your approximate location from your IP address and information about how you use the app. In the EU, UK and Switzerland the app asks for your consent first, and you can change your choice later. Google processes this data under its own <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">advertising policy</a>. You can reset or delete your advertising ID in your phone’s settings.</p><h3>Donations</h3><p>Donations are handled by Stripe. Stripe processes your payment details under its own <a href="https://stripe.com/privacy" target="_blank" rel="noopener">privacy policy</a>. We receive only what we need for our records, such as the amount and date.</p>
 <h2>Legal bases</h2><ul><li>Providing a service you asked for (Art. 6(1)(b) GDPR)</li><li>Our legitimate interest in running secure, working websites (Art. 6(1)(f))</li><li>Legal obligations, such as keeping invoices (Art. 6(1)(c))</li></ul>
 <h2>Transfers outside the EU</h2><p>Some providers (for example GitHub, Cloudflare, Gumroad and Stripe) may process data outside the EU. They use safeguards approved by the European Commission, such as Standard Contractual Clauses or the EU–US Data Privacy Framework.</p>
 <h2>How long we keep data</h2><p>Only as long as needed for the purpose, or as long as the law requires (for example, tax records).</p>
@@ -663,10 +381,9 @@ legal('privacy','Privacy policy','How Halewood Systems handles personal data, un
 <h2>Children</h2><p>Our services are not aimed at children under 16, and we do not knowingly collect their data.</p>''')
 
 legal('refunds','Refunds & withdrawal','Your 14-day right of withdrawal and refunds for Halewood Systems products, under EU law.',f'''
-<p>Every product has a free version, so you can try it fully before you pay. Kyrofix Pro licences are sold through Gumroad, which processes payments and refunds.</p>
+<p>Every product has a free version, so you can try it fully before you pay.</p>
 <h2>14-day right of withdrawal</h2><p>If you are a consumer in the EU, you can withdraw from a purchase within 14 days without giving a reason (Directive 2011/83/EU). The 14 days start on the day you buy.</p>
 <h2>Digital content you start using right away</h2><p>For software and digital content delivered immediately, the law allows the right of withdrawal to end once delivery starts, but only if you agreed to this at checkout and confirmed you understand you lose the right. We will always ask you clearly before that happens.</p>
-<h2>Kyrofix Pro</h2><p>Pro is a one-time payment, not a subscription. If you ask within 14 days of buying, we refund you in full, even if you already activated the key; the key then stops working.</p>
 <h2>If something doesn't work</h2><p>If a product does not work as described, you are entitled to have it fixed, or to a price reduction or refund, under EU law on digital content (Directive (EU) 2019/770). This applies regardless of the 14-day period.</p>
 <h2>How to ask</h2><p>Email <b>{MAIL}</b> with the email address you used and the date of purchase. You can also use this sentence: "I hereby give notice that I withdraw from my contract for the following product: …". We refund within 14 days, to the same payment method, at no cost to you.</p>
 <h2>Donations</h2><p>Donations are voluntary gifts and are not purchases. If you donated by mistake, contact us within 14 days and we will refund it.</p>''')
@@ -689,11 +406,6 @@ NEWS=[
 <p>New apps on Google Play first go through a short closed test. After that they open to everyone. Until then, every game is free to play right now in your browser, on phone or computer.</p>
 <h2>Want to test early?</h2>
 <p>We are looking for Android testers. <a href="mailto:support@halewoodsystems.com">Email us</a> the Gmail address you use on your phone and we will add you to the test.</p>'''),
- ('six-kyrofix-apps','18 November 2026','Kyrofix is now six apps','Space, Shredder and Photo Cleaner join Driver Updater, Cleaner and Backup. All free to download.',
-  '''<p>Kyrofix started as a driver updater. It is now a small family of six Windows tools, each one doing one job well.</p>
-<ul><li><a href="/products/kyrofix/">Driver Updater</a> keeps your drivers up to date.</li><li><a href="/products/kyrofix-cleaner/">Cleaner</a> removes junk and speeds up startup.</li><li><a href="/products/kyrofix-backup/">Backup</a> copies your files to a USB drive.</li><li><a href="/products/kyrofix-space/">Space</a> shows what is filling your disk.</li><li><a href="/products/kyrofix-shredder/">Shredder</a> deletes files for good.</li><li><a href="/products/kyrofix-photo-cleaner/">Photo Cleaner</a> finds duplicate and blurry photos.</li></ul>
-<h2>Same rules for all of them</h2>
-<p>No admin prompt to install, no toolbars, no extra programs. Every app has a free version with no time limit, and you can remove it in Windows Settings any time.</p>'''),
  ('five-games','15 November 2026','Five free games you can play right now','From merging planets to sorting potions: five quick games that run on any phone or computer.',
   '''<p>No download, no account. Open a game and play. On your phone, add it to your home screen and it works offline.</p>
 <ul><li><a href="/products/starfuse/">Starfuse</a>: drop and merge planets until you make a black hole.</li><li><a href="/products/potion-sort/">Potion Sort</a>: pour until every bottle holds one colour.</li><li><a href="/products/triple-bloom/">Triple Bloom</a>: match three tiles to clear the garden.</li><li><a href="/products/skystack/">Skystack</a>: tap at the right moment to build a tower.</li><li><a href="/products/slipgate/">Slipgate</a>: slide every block out through its own gate. 200 levels.</li></ul>
@@ -710,28 +422,12 @@ for s,d,t,x,b in NEWS:
     page(f'news/{s}/index.html',f'{t} — Halewood Systems',x,f'<section class="hero"><div class="wrap doc"><p class="crumb"><a href="/news/">News</a></p><h1>{t}</h1><p class="updated">{d}</p><p class="lead">{x}</p>{b}<p style="margin-top:34px"><a href="/news/">All news</a></p></div></section>')
 
 HELP=[
- ('install-kyrofix','Install a Kyrofix app','Download, install and open any Kyrofix app on Windows 10 or 11.',
-  '''<ol><li>Open the app's page, for example <a href="/products/kyrofix/">Kyrofix Driver Updater</a>, and click <b>Download</b>.</li><li>Open the downloaded file. If Windows shows "Windows protected your PC", click <b>More info</b>, then <b>Run anyway</b>. This happens with new apps from small studios.</li><li>Click <b>Install</b>. No admin password is needed.</li><li>The app opens by itself. You will also find it in the Start menu.</li></ol>
-<h2>Remove it</h2><p>Open Windows <b>Settings</b>, then <b>Apps</b>, find the Kyrofix app and click <b>Uninstall</b>.</p>'''),
- ('activate-pro','Activate Kyrofix Pro','Turn on Pro with your key after you buy.',
-  '''<ol><li>After you buy, your receipt email has a licence key.</li><li>Go to <a href="/activate/">halewoodsystems.com/activate</a>, paste that key and click the button. You get your Kyrofix key (it starts with KYRO).</li><li>Open the Kyrofix app, click <b>Pro</b>, paste the KYRO key and click <b>Activate</b>.</li></ol>
-<h2>New PC?</h2><p>One key works on up to 3 PCs. If you need more, <a href="mailto:support@halewoodsystems.com">email us</a>.</p>'''),
- ('free-up-space','Free up disk space','A quick, safe way to make room on a full drive.',
-  '''<ol><li>Run <a href="/products/kyrofix-cleaner/">Kyrofix Cleaner</a> and clean junk files. This is always safe.</li><li>Open <a href="/products/kyrofix-space/">Kyrofix Space</a> and scan your drive. The biggest folders are at the top.</li><li>Look in Downloads and Videos first. Old installers and videos are often the biggest.</li><li>Use <a href="/products/kyrofix-photo-cleaner/">Photo Cleaner</a> to remove duplicate photos.</li></ol>
-<p>Everything you delete goes to the Recycle Bin first, so you can get it back.</p>'''),
- ('backup-files','Back up your files','Keep a copy of your photos and documents on a USB drive.',
-  '''<ol><li>Plug in a USB drive or external disk.</li><li>Open <a href="/products/kyrofix-backup/">Kyrofix Backup</a> and pick the folders to save. Documents, Desktop and Pictures are chosen for you.</li><li>Pick the USB drive and click <b>Back up now</b>.</li></ol>
-<h2>Get files back</h2><p>Open Kyrofix Backup, click <b>Restore</b>, pick the backup and choose where to put the files.</p>'''),
  ('games-home-screen','Play games offline on your phone','Add a Halewood game to your home screen so it opens like an app.',
   '''<h2>iPhone</h2><ol><li>Open the game in Safari.</li><li>Tap the <b>Share</b> button, then <b>Add to Home Screen</b>.</li></ol>
 <h2>Android</h2><ol><li>Open the game in Chrome.</li><li>Tap the menu (three dots), then <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>
 <p>Open it once with internet. After that it works offline. Your coins and progress are saved on your phone.</p>'''),
- ('windows-smartscreen','"Windows protected your PC"','Why you see this message and what to do.',
-  '''<p>Windows shows this blue message for apps that are new or not downloaded by many people yet. It does not mean the app is harmful.</p>
-<ol><li>Click <b>More info</b>.</li><li>Check that the publisher or file name says Kyrofix.</li><li>Click <b>Run anyway</b>.</li></ol>
-<p>Only download Kyrofix from halewoodsystems.com. If you got it anywhere else, delete it.</p>'''),
 ]
-page('help/index.html','Help and guides — Halewood Systems','Step-by-step guides for Kyrofix, our games and Windrova.',
+page('help/index.html','Help and guides — Halewood Systems','Step-by-step guides for our games and Windrova.',
  '<section class="hero"><div class="wrap"><h1>Help and guides</h1><p class="lead">Short, step-by-step answers. Still stuck? <a href="/support/">Contact support</a>.</p></div></section><section><div class="wrap"><div class="grid">'+''.join(f'<a class="card post" href="/help/{s}/"><h3>{t}</h3><p>{x}</p><span class="more">Open guide</span></a>' for s,t,x,_ in HELP)+'</div></div></section>')
 for s,t,x,b in HELP:
     page(f'help/{s}/index.html',f'{t} — Halewood Systems help',x,f'<section class="hero"><div class="wrap doc"><p class="crumb"><a href="/help/">Help</a></p><h1>{t}</h1><p class="lead">{x}</p>{b}<p style="margin-top:34px"><a href="/help/">All guides</a> · <a href="/support/">Contact support</a></p></div></section>')
@@ -746,7 +442,8 @@ page('404.html','Page not found — Halewood Systems','Page not found.','<sectio
 print('ok')
 
 # old overview pages: send visitors to the right place
-REDIR={'products/index.html':'/','pricing/index.html':'/software/','download/index.html':'/software/'}
+REDIR={'products/index.html':'/','pricing/index.html':'/','download/index.html':'/'}
+for _o in ['software','activate','products/kyrofix','products/kyrofix-cleaner','products/kyrofix-backup','products/kyrofix-space','products/kyrofix-shredder','products/kyrofix-photo-cleaner','news/six-kyrofix-apps','help/install-kyrofix','help/activate-pro','help/free-up-space','help/backup-files','help/windows-smartscreen']: REDIR[_o+'/index.html']='/'
 for f,to in REDIR.items():
     for pre in ['']+['/'+l for l in ['el','de','es','fr','it','pl','pt','ru']]:
         fp=os.path.join(R,pre.lstrip('/'),f); os.makedirs(os.path.dirname(fp),exist_ok=True)

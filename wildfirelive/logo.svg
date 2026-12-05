@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a1406"/><stop offset="1" stop-color="#0d0b0a"/></linearGradient><linearGradient id="f" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff4a12"/><stop offset="1" stop-color="#ffb02e"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#g)"/><path d="M32 9c2 9 14 13 14 27a14 14 0 0 1-28 0c0-7 4-11 7-14 0 5 2 7 4 7 0-7-2-13 3-20z" fill="url(#f)"/><path d="M32 32c2 4 6 6 6 10a6 6 0 0 1-12 0c0-3 2-5 6-10z" fill="#fff2c8"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs>
+<radialGradient id="b" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#ffc95c"/><stop offset=".55" stop-color="#ff7a1a"/><stop offset="1" stop-color="#a8300a"/></radialGradient>
+<linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="s" cx="50%" cy="50%" r="50%"><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>
+<filter id="d" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity=".28"/></filter></defs>
+<circle cx="64" cy="64" r="60" fill="#a8300a"/><circle cx="64" cy="64" r="57" fill="url(#b)"/><circle cx="64" cy="64" r="57" fill="url(#s)"/>
+<g filter="url(#d)" fill="#fff" stroke="#fff"><path d="M64 16c4 18 30 26 30 54a30 30 0 0 1-60 0c0-14 8-23 14-29 0 10 4 15 9 15 0-15-5-27 7-40z" stroke="none"/><path d="M64 66c4 8 13 12 13 21a13 13 0 0 1-26 0c0-6 4-11 13-21z" fill="#ff8a2a" stroke="none"/></g>
+<ellipse cx="60" cy="30" rx="40" ry="20" fill="url(#h)"/></svg>

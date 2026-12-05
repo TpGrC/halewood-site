@@ -27,7 +27,10 @@
   const GM = [['/products/starfuse/', 'Starfuse'], ['/products/potion-sort/', 'Potion Sort'], ['/products/triple-bloom/', 'Triple Bloom'], ['/products/skystack/', 'Skystack'], ['/products/slipgate/', 'Slipgate']];
   const LV = {en:'Live Services',el:'Live υπηρεσίες',de:'Live-Dienste',es:'Servicios en vivo',fr:'Services en direct',it:'Servizi live',pl:'Usługi na żywo',pt:'Serviços ao vivo',ru:'Онлайн-сервисы',tr:'Canlı hizmetler'};
   const LIVE = [['/products/windrova/', 'Windrova', '/img/windrova-icon.png', 'Live weather map'], ['/tectorra/', 'Tectorra', '/tectorra/logo.svg?v=2', 'Live earthquakes'], ['/wildfirelive/', 'WildfireLive', '/wildfirelive/logo.svg?v=2', 'Live wildfires'], ['/planetwatchlive/', 'PlanetWatchLive', '/planetwatchlive/logo.svg?v=1', 'Storms, volcanoes, aurora, space & more']];
-  const links = [['https://docnudge.thomaslipknot1.workers.dev/', 'DocNudge'], ['/products/windrova/', LV[L] || LV.en, LIVE], ['/games/', W[W.length-1], GM], ...(L === 'el' ? [['/ypiresies/', 'Υπηρεσίες']] : L === 'en' ? [['/services/', 'Services']] : []), ['/support/', W[2]]];
+  const SVL = {en:'Services',el:'Υπηρεσίες',de:'Dienste',es:'Servicios',fr:'Services',it:'Servizi',pl:'Usługi',pt:'Serviços',ru:'Услуги',tr:'Hizmetler'};
+  const WEB = L === 'el' ? ['/ypiresies/', 'Ιστοσελίδες & SEO'] : L === 'en' ? ['/services/', 'Websites & SEO'] : null;
+  const SV = [['https://docnudge.thomaslipknot1.workers.dev/', 'DocNudge'], ...(WEB ? [WEB] : [])];
+  const links = [['/products/windrova/', LV[L] || LV.en, LIVE], ['/games/', W[W.length-1], GM], [WEB ? WEB[0] : SV[0][0], SVL[L] || SVL.en, SV], ['/support/', W[2]]];
   const nav = document.getElementById('nav');
   if (nav) {
     nav.className = 'nav';

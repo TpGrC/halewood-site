@@ -276,3 +276,4 @@ a.card,.card{transition:border-color .2s,box-shadow .2s,transform .2s}a.card:hov
 @media(prefers-reduced-motion:reduce){.igp{animation:none}}
 .menu .sub a.lvi{display:flex;align-items:center;gap:11px;padding:8px 12px}.menu .sub a.lvi img{width:30px;height:30px;border-radius:8px;flex:none}.menu .sub a.lvi b{display:block;font-size:14.5px;color:inherit}.menu .sub a.lvi small{display:block;line-height:1.2}
 .menu .sub a.lvi:hover{background:#f2f5fb;border-radius:10px}
+@media(min-width:901px){.menu .dd:hover>.sub:has(a.lvi),.menu .dd:focus-within>.sub:has(a.lvi){display:grid;grid-template-columns:repeat(2,minmax(250px,1fr));gap:2px}}

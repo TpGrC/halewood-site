@@ -150,7 +150,7 @@ function nightPoly(t){const s=sun(t),p=[];for(let x=-180;x<=180;x+=2){p.push([x,
 const kpCol=k=>k<3?'#1fd68a':k<4?'#b7ff5c':k<5?'#ffd34d':k<7?'#ff9a4d':'#ff5fa2';
 
 /* ---------- map ---------- */
-const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/dark',center:[10,62],zoom:1.9,attributionControl:{compact:true}});
+const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/dark',center:[10,58],zoom:1.5,attributionControl:{compact:true}});
 map.addControl(new maplibregl.NavigationControl(),'bottom-right');
 const pad=()=>map.setPadding(innerWidth>760?{left:372,top:60,right:0,bottom:0}:{left:0,top:60,right:0,bottom:innerHeight*.42});pad();addEventListener('resize',pad);
 let ready=false;
@@ -159,8 +159,8 @@ map.on('style.load',()=>{
   map.addSource('night',{type:'geojson',data:nightPoly(Date.now())});
   map.addLayer({id:'night',type:'fill',source:'night',layout:{visibility:S.night?'visible':'none'},paint:{'fill-color':'#000814','fill-opacity':.45}});
   map.addSource('a',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
-  map.addLayer({id:'a',type:'heatmap',source:'a',paint:{'heatmap-weight':['interpolate',['linear'],['get','p'],2,.05,10,.35,30,.8,60,1],
-    'heatmap-intensity':['interpolate',['linear'],['zoom'],0,1,5,2.2],'heatmap-radius':['interpolate',['linear'],['zoom'],0,6,2,12,4,30,6,70],'heatmap-opacity':.85,
+  map.addLayer({id:'a',type:'heatmap',source:'a',paint:{'heatmap-weight':['interpolate',['linear'],['get','p'],2,.03,10,.15,30,.45,70,1],
+    'heatmap-intensity':['interpolate',['linear'],['zoom'],0,.5,5,1.2],'heatmap-radius':['interpolate',['linear'],['zoom'],0,10,2,18,4,40,6,90],'heatmap-opacity':.75,
     'heatmap-color':['interpolate',['linear'],['heatmap-density'],0,'rgba(0,0,0,0)',.12,'rgba(14,90,69,.55)',.35,'#1fd68a',.6,'#b7ff5c',.8,'#ffd34d',1,'#ff5fa2']}});
   ready=true;paint();
 });
@@ -182,7 +182,7 @@ async function loadKp(){
   try{const [f,n]=await Promise.all([fetch(SW+'products/noaa-planetary-k-index-forecast.json').then(r=>r.json()),fetch(SW+'json/planetary_k_index_1m.json').then(r=>r.json())]);
     const rows=(Array.isArray(f[0])?f.slice(1).map(r=>({time_tag:r[0],kp:+r[1],observed:r[2]})):f).map(r=>({t:Date.parse(r.time_tag+'Z'),kp:+r.kp,obs:r.observed}));
     const now=Date.now(),win=rows.filter(r=>r.t>=now-24*36e5&&r.t<=now+72*36e5);
-    const kpNow=n.length?+n[n.length-1].estimated_kp:null;S.kp=kpNow;
+    const curRow=rows.find(r=>now>=r.t&&now<r.t+3*36e5),last=rows.filter(r=>r.t<=now&&r.obs!=='predicted').pop();const kpNow=curRow?curRow.kp:last?last.kp:(n.length?+n[n.length-1].estimated_kp:null);S.kp=kpNow;
     $('#stKp').textContent=kpNow==null?'–':kpNow.toFixed(1);$('#stKp').style.color=kpNow==null?'':kpCol(kpNow);
     const nxt=rows.filter(r=>r.t>now&&r.t<now+864e5);const mx=nxt.length?Math.max(...nxt.map(r=>r.kp)):null;
     $('#stMax').textContent=mx==null?'–':mx.toFixed(1);$('#stMax').style.color=mx==null?'':kpCol(mx);

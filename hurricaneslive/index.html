@@ -71,6 +71,7 @@ async function load(){
     const by=new Map();for(const s of all){const o=by.get(s.eid);if(!o||s.to>o.to)by.set(s.eid,s)}
     S.list=[...by.values()].sort((a,b)=>(b.cur-a.cur)||(b.w-a.w));S.t=Date.now();
     checkAlerts();draw();loadGeo();
+    if(!S.flown){S.flown=1;const top=S.list.find(s=>s.cur);if(top)map.jumpTo({center:[top.lon,top.lat],zoom:2.2})}
   }catch{$('#list').innerHTML='<div class="empty">Could not reach the storm service. Retrying soon…</div>'}
 }
 async function loadGeo(){

@@ -254,19 +254,22 @@ async function loadAll(){
   draw();openFromHash();
 }
 
-/* ---------- live: EMSC websocket + USGS polling ---------- */
-let ws,wsTry=0;
-function live(){
-  try{ws=new WebSocket('wss://www.seismicportal.eu/standing_order/websocket')}catch{return setLive(false)}
-  ws.onopen=()=>{wsTry=0;setLive(true)};
-  ws.onmessage=m=>{try{const j=JSON.parse(m.data);const e=fromEMSC(j.data);const isNew=add(e);if(isNew&&j.action==='create')fresh(e);draw()}catch{}};
-  ws.onclose=()=>{setLive(false);setTimeout(live,Math.min(6e4,3e3*++wsTry))};
+/* ---------- live: checks both agencies every 15 s ---------- */
+let lastOk=0,busy=false;
+async function tick(){
+  if(busy)return;busy=true;let ok=false,ch=false;
+  const s=new Date(Date.now()-36e5).toISOString().slice(0,19);
+  const [u,m]=await Promise.allSettled([
+    fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson?t='+Math.floor(Date.now()/15e3)).then(r=>r.json()),
+    fetch('https://www.seismicportal.eu/fdsnws/event/1/query?format=json&limit=200&orderby=time&starttime='+s).then(r=>r.status===204?{features:[]}:r.json())]);
+  const take=(res,fn)=>{if(res.status!=='fulfilled')return;ok=true;res.value.features.forEach(x=>{const e=fn(x);if(add(e)){ch=true;if(Date.now()-e.t<9e5)fresh(e)}})};
+  take(u,fromUSGS);take(m,fromEMSC);
+  if(ok)lastOk=Date.now();if(ch)draw();busy=false;status();
 }
-function setLive(on){$('#live').classList.toggle('on',on);$('#liveTxt').textContent=on?'Live':'Live · 1 min'}
-setInterval(async()=>{try{const j=await (await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson')).json();
-  let ch=false;j.features.forEach(x=>{const e=fromUSGS(x);if(add(e)){ch=true;if(Date.now()-e.t<6e5)fresh(e)}});if(ch)draw()}catch{}},6e4);
-setInterval(async()=>{try{const s=new Date(Date.now()-36e5).toISOString().slice(0,19);const r=await fetch('https://www.seismicportal.eu/fdsnws/event/1/query?format=json&limit=300&orderby=time&starttime='+s);if(r.status!==200)return;const j=await r.json();
-  let ch=false;j.features.forEach(x=>{const e=fromEMSC(x);if(add(e)){ch=true;if(Date.now()-e.t<6e5)fresh(e)}});if(ch)draw()}catch{}},6e4);
+function status(){const age=(Date.now()-lastOk)/1e3,on=lastOk&&age<90;
+  $('#live').classList.toggle('on',!!on);$('#liveTxt').textContent=!lastOk?'Connecting…':on?'Live · checked '+Math.max(1,Math.round(age))+'s ago':'Offline · retrying'}
+setInterval(tick,15e3);setInterval(status,1e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 setInterval(draw,3e4); /* keeps "x min ago" and ages fresh */
 
 /* ---------- alerts ---------- */
@@ -394,7 +397,7 @@ $('#aOn').onclick=async()=>{A.on=true;A.sound=$('#aSound').checked;A.push=$('#aP
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('#modal').classList.remove('show');$('#detail .x')?.click()}});
 addEventListener('hashchange',openFromHash);
 
-loadAll();live();
+loadAll().then(()=>{lastOk=Date.now();status()});
 setInterval(()=>{if(!S.ev.size)loadAll()},6e4);
 }
 </script>

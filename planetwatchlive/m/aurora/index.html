@@ -162,8 +162,8 @@ map.on('style.load',()=>{
   map.addSource('night',{type:'geojson',data:nightPoly(Date.now())});
   map.addLayer({id:'night',type:'fill',source:'night',layout:{visibility:S.night?'visible':'none'},paint:{'fill-color':'#000814','fill-opacity':.45}});
   map.addSource('a',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
-  map.addLayer({id:'a',type:'heatmap',source:'a',paint:{'heatmap-weight':['interpolate',['linear'],['get','p'],2,.03,10,.15,30,.45,70,1],
-    'heatmap-intensity':['interpolate',['linear'],['zoom'],0,.5,5,1.2],'heatmap-radius':['interpolate',['linear'],['zoom'],0,10,2,18,4,40,6,90],'heatmap-opacity':.75,
+  map.addLayer({id:'a',type:'heatmap',source:'a',paint:{'heatmap-weight':['interpolate',['linear'],['get','p'],2,.01,10,.06,30,.22,70,.6],
+    'heatmap-intensity':['interpolate',['linear'],['zoom'],0,.35,5,.8],'heatmap-radius':['interpolate',['linear'],['zoom'],0,10,2,18,4,40,6,90],'heatmap-opacity':.75,
     'heatmap-color':['interpolate',['linear'],['heatmap-density'],0,'rgba(0,0,0,0)',.12,'rgba(14,90,69,.55)',.35,'#1fd68a',.6,'#b7ff5c',.8,'#ffd34d',1,'#ff5fa2']}});
   ready=true;paint();
 });

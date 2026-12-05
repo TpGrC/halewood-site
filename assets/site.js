@@ -30,7 +30,7 @@
   const SVL = {en:'Services',el:'Υπηρεσίες',de:'Dienste',es:'Servicios',fr:'Services',it:'Servizi',pl:'Usługi',pt:'Serviços',ru:'Услуги',tr:'Hizmetler'};
   const WEB = L === 'el' ? ['/ypiresies/', 'Ιστοσελίδες & SEO'] : L === 'en' ? ['/services/', 'Websites & SEO'] : null;
   const SV = [['https://docnudge.thomaslipknot1.workers.dev/', 'DocNudge'], ...(WEB ? [WEB] : [])];
-  const links = [['/products/windrova/', LV[L] || LV.en, LIVE], ['/games/', W[W.length-1], GM], [WEB ? WEB[0] : SV[0][0], SVL[L] || SVL.en, SV], ['/support/', W[2]]];
+  const links = [[WEB ? WEB[0] : SV[0][0], SVL[L] || SVL.en, SV], ['/products/windrova/', LV[L] || LV.en, LIVE], ['/games/', W[W.length-1], GM], ['/support/', W[2]]];
   const nav = document.getElementById('nav');
   if (nav) {
     nav.className = 'nav';

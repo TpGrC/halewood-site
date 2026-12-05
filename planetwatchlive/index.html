@@ -4,9 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PlanetWatchLive — Live Hurricanes, Volcanoes, Aurora, Space & Disasters</title>
-<meta name="description" content="PlanetWatchLive: the whole planet live in one place. Hurricanes, volcanoes, floods and world disaster alerts, northern lights forecast, solar storms, the space station, rocket launches and tonight's sky.">
+<meta name="description" content="The whole planet live in one place: hurricane tracker, active volcanoes, world disaster alerts, northern lights forecast, solar storms, the ISS, rocket launches and tonight's sky.">
 <meta name="theme-color" content="#070b12">
 <link rel="icon" href="logo.svg?v=1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Halewood Systems">
+<meta property="og:title" content="PlanetWatchLive — Hurricanes, Volcanoes, Aurora & Space, Live">
+<meta property="og:description" content="The whole planet live in one place: hurricane tracker, active volcanoes, world disaster alerts, northern lights forecast, solar storms, the ISS, rocket launches and tonight's sky.">
+<meta property="og:url" content="https://halewoodsystems.com/planetwatchlive/">
+<meta property="og:image" content="https://halewoodsystems.com/planetwatchlive/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PlanetWatchLive — Hurricanes, Volcanoes, Aurora & Space, Live">
+<meta name="twitter:description" content="The whole planet live in one place: hurricane tracker, active volcanoes, world disaster alerts, northern lights forecast, solar storms, the ISS, rocket launches and tonight's sky.">
+<meta name="twitter:image" content="https://halewoodsystems.com/planetwatchlive/og.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "PlanetWatchLive", "url": "https://halewoodsystems.com/planetwatchlive/", "description": "The whole planet live in one place: hurricane tracker, active volcanoes, world disaster alerts, northern lights forecast, solar storms, the ISS, rocket launches and tonight's sky.", "applicationCategory": "ReferenceApplication", "operatingSystem": "Any (web browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "featureList": ["Live hurricane and typhoon tracker", "Active volcanoes and world disaster alerts", "Northern lights (aurora) forecast", "Solar flares and space weather", "Where is the ISS now", "Rocket launch schedule", "Night sky tonight"], "image": "https://halewoodsystems.com/planetwatchlive/og.png", "publisher": {"@type": "Organization", "name": "Halewood Systems", "url": "https://halewoodsystems.com/"}}</script>
 <link rel="canonical" href="https://halewoodsystems.com/planetwatchlive/">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@500;600&display=swap" rel="stylesheet">
@@ -39,8 +51,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 </head>
 <body>
 <div class="top">
-  <a class="brand" href="/" title="Halewood Systems"><img src="logo.svg?v=1" alt=""><span>PlanetWatchLive</span></a>
-  <nav class="tabs" id="tabs" aria-label="Live views"></nav>
+  <a class="brand" href="/" title="Halewood Systems"><img src="logo.svg?v=1" alt=""><h1 style="font:inherit;margin:0">PlanetWatchLive</h1></a>
+  <nav class="tabs" id="tabs" aria-label="Live views"><a href="#alerts" data-k="alerts">World alerts</a><a href="#hurricanes" data-k="hurricanes">Hurricanes</a><a href="#volcanoes" data-k="volcanoes">Volcanoes</a><a href="#aurora" data-k="aurora">Aurora</a><a href="#solar" data-k="solar">Solar storms</a><a href="#iss" data-k="iss">Space station</a><a href="#launches" data-k="launches">Rocket launches</a><a href="#sky" data-k="sky">Sky tonight</a></nav>
 </div>
 <main id="views"></main>
 <script>

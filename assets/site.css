@@ -270,3 +270,7 @@ a.card,.card{transition:border-color .2s,box-shadow .2s,transform .2s}a.card:hov
 .tqp{transform-origin:118px 92px;animation:tqp 2s ease-out infinite}@keyframes tqp{from{transform:scale(1);opacity:1}to{transform:scale(3.2);opacity:0}}
 @media(prefers-reduced-motion:reduce){.tqp{animation:none}}
 @media(max-width:900px){.tqa{padding:10px 26px 26px}.tqa svg{max-width:260px}}
+.show.ig{background:radial-gradient(120% 140% at 100% 0%,#ff9a1f 0%,transparent 55%),linear-gradient(135deg,#4a1a08,#0d0b0a);margin:0 0 22px}
+.show.ig:hover .tqa svg{transform:rotate(4deg) scale(1.03)}
+.igp{animation:igp 1.6s ease-in-out infinite alternate}@keyframes igp{from{opacity:.4}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.igp{animation:none}}

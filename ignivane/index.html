@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ignivane — Live Wildfire Map</title>
+<meta name="description" content="Ignivane: live worldwide wildfire map. Active fires detected by NASA satellites, named wildfires, fires near you, alerts and a 3D globe.">
+<meta name="theme-color" content="#0d0b0a">
+<link rel="icon" href="/favicon.svg">
+<link rel="canonical" href="https://halewoodsystems.com/ignivane/">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm control-room, urgent colour only on the fire itself
+   IDEA: a fire lookout's night console
+   PICTURE: the dark globe with glowing heat where land burns
+   COLOUR: charcoal, ember orange to white-hot by intensity
+   TYPE/LAYOUT: Inter Tight numbers; side console + full-bleed map */
+:root{--bg:#0d0b0a;--panel:#15110f;--line:#2a221d;--ink:#f1ebe6;--mute:#9b8f86;--acc:#ff6a1a;
+--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:fixed;inset:0 0 auto 0;z-index:5;display:flex;align-items:center;gap:14px;padding:calc(10px + var(--st)) 16px 10px;background:linear-gradient(#0d0b0aee,#0d0b0a00);pointer-events:none}
+header>*{pointer-events:auto}
+.logo{display:flex;align-items:center;gap:9px;font:800 20px/1 'Inter Tight',sans-serif;letter-spacing:-.02em;color:inherit;text-decoration:none}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);background:#15110fcc;border:1px solid var(--line);padding:4px 9px;border-radius:99px;white-space:nowrap}
+.live i{width:8px;height:8px;border-radius:50%;background:#555}
+.live.on i{background:#30d158;box-shadow:0 0 0 0 #30d15880;animation:lp 2s infinite}
+@keyframes lp{70%{box-shadow:0 0 0 8px #30d15800}}
+.stats{margin-left:auto;display:flex;gap:8px}
+.stat{background:#15110fdd;border:1px solid var(--line);border-radius:10px;padding:6px 11px;text-align:right;white-space:nowrap}
+.stat b{display:block;font:700 17px/1.1 'Inter Tight',sans-serif}
+.stat span{font-size:11px;color:var(--mute)}
+@media(max-width:760px){.stats .stat:nth-child(3){display:none}.logo span{display:none}}
+</style>
+<header>
+  <a class="logo" href="/" title="Halewood Systems">
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#ff6a1a" opacity=".16"/><path d="M14 4c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z" fill="#ff6a1a"/><path d="M14 14c1 2 3 3 3 5a3 3 0 0 1-6 0c0-1.5 1-2.5 3-5z" fill="#ffd36b"/></svg>
+    <span>Ignivane</span>
+  </a>
+  <div class="live" id="live"><i></i><em id="liveTxt" style="font-style:normal">Loading…</em></div>
+  <div class="stats">
+    <div class="stat"><b id="stCount">–</b><span>hotspots</span></div>
+    <div class="stat"><b id="stNamed">–</b><span>named fires</span></div>
+    <div class="stat"><b id="stMax">–</b><span>strongest</span></div>
+  </div>
+</header>
+
+<style>
+#map{position:fixed;inset:0}
+.maplibregl-ctrl-attrib{font-size:10px}
+.maplibregl-ctrl-bottom-right{bottom:var(--sb)}
+#side{position:fixed;z-index:4;left:12px;top:calc(70px + var(--st));bottom:12px;width:360px;display:flex;flex-direction:column;background:#15110ff2;border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(8px);overflow:hidden}
+.ctl{padding:12px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:8px 0;border-radius:8px;color:var(--mute);font-weight:600;font-size:13px;min-height:36px}
+.seg button.on{background:#2d241e;color:var(--ink)}
+.row{display:flex;gap:8px;align-items:center}
+.row label{font-size:12px;color:var(--mute);white-space:nowrap}
+input[type=range]{flex:1;accent-color:var(--acc)}
+.mval{font:700 14px 'Inter Tight';width:64px;text-align:right;white-space:nowrap}
+input[type=search]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 11px;font-size:12.5px;color:var(--mute);min-height:34px}
+.chip.on{border-color:var(--acc);color:var(--ink);background:#ff6a1a18}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:11px;color:var(--mute);font-weight:600;font-size:13px;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--ink);border-color:var(--acc)}
+#list{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.q{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid #211b17;cursor:pointer}
+.q:hover,.q.sel{background:#211a15}
+.ic{width:44px;height:40px;border-radius:9px;display:grid;place-items:center;font:800 13px 'Inter Tight';color:#1a0d05}
+.q h4{margin:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q p{margin:2px 0 0;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q .ago{font-size:12px;color:var(--mute);white-space:nowrap;text-align:right}
+.empty{padding:30px 16px;color:var(--mute);text-align:center}
+.note{font-size:11.5px;color:var(--mute);padding:10px 12px;border-top:1px solid var(--line)}
+#sheetBtn{display:none}
+@media(max-width:760px){
+ #side{left:0;right:0;width:auto;top:auto;bottom:0;height:46vh;border-radius:18px 18px 0 0;border-bottom:0;transition:height .25s;padding-bottom:var(--sb)}
+ #side.min{height:132px}
+ #sheetBtn{display:block;border:0;background:none;padding:8px 0 2px}
+ #sheetBtn i{display:block;margin:auto;width:42px;height:5px;border-radius:9px;background:#4a3d34}
+ .ctl{padding:8px 12px 10px}.note{display:none}
+}
+</style>
+<div id="map" role="application" aria-label="Wildfire map"></div>
+
+<aside id="side">
+  <button id="sheetBtn" aria-label="Expand or collapse list"><i></i></button>
+  <div class="ctl">
+    <div class="seg" id="period"><button data-h="6">Last 6 h</button><button data-h="12">12 h</button><button data-h="24" class="on">24 h</button></div>
+    <div class="row"><label for="minF">Min intensity</label><input type="range" id="minF" min="0" max="5" step="1" value="0"><span class="mval" id="minFV">All</span></div>
+    <input type="search" id="q" placeholder="Search named wildfires" autocomplete="off">
+    <div class="chips">
+      <button class="chip" id="cNear">📍 Near me</button>
+      <button class="chip on" id="cHeat">Heat glow</button>
+      <button class="chip on" id="cGlobe">3D globe</button>
+      <button class="chip" id="cAlerts">🔔 Alerts</button>
+    </div>
+  </div>
+  <div class="tabs"><button class="on" data-t="big">Biggest fire areas</button><button data-t="named">Named wildfires</button></div>
+  <div id="list"><div class="empty">Loading satellite data…</div></div>
+  <div class="note">Hotspots come from NASA satellites and can include volcanoes or industrial heat. Always follow your local fire service.</div>
+</aside>
+
+<style>
+#detail{position:fixed;z-index:6;right:12px;top:calc(76px + var(--st));width:340px;background:#15110ff7;border:1px solid var(--line);border-radius:16px;padding:16px;display:none;box-shadow:0 20px 50px #0008}
+#detail.show{display:block}
+.dh{display:flex;gap:14px;align-items:center}
+.dh .ic{width:64px;height:56px;font-size:15px;border-radius:12px}
+.dh h3{margin:0;font:700 18px/1.2 'Inter Tight';text-wrap:balance}
+.dh small{color:var(--mute)}
+.x{position:absolute;right:8px;top:8px;border:0;background:none;color:var(--mute);font-size:22px;width:40px;height:40px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0;font-size:13.5px}
+dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts a,.acts button{display:block;text-align:center;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:600;min-height:44px}
+.acts .pri{background:var(--acc);border-color:var(--acc);color:#fff}
+@media(max-width:760px){#detail{left:8px;right:8px;width:auto;top:auto;bottom:calc(140px + var(--sb))}}
+#legend{position:fixed;z-index:3;right:12px;bottom:calc(30px + var(--sb));background:#15110fdd;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:11.5px;color:var(--mute)}
+#legend .b{height:10px;width:200px;border-radius:5px;margin:6px 0 3px;background:linear-gradient(90deg,#ffd36b,#ff9a1f,#ff5a1a,#e0201a,#ffffff)}
+#legend .l{display:flex;justify-content:space-between}
+@media(max-width:760px){#legend{display:none}}
+#toasts{position:fixed;z-index:9;left:50%;transform:translateX(-50%);top:calc(68px + var(--st));display:grid;gap:8px;width:min(420px,92vw)}
+.toast{display:flex;gap:10px;align-items:center;background:#211a15;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px #0009;cursor:pointer;animation:tin .3s ease-out}
+.toast b{display:block;font-size:13.5px}.toast span{font-size:12px;color:var(--mute)}
+@keyframes tin{from{opacity:0;transform:translateY(-10px)}}
+#modal{position:fixed;inset:0;z-index:10;background:#000a;display:none;place-items:center;padding:16px}
+#modal.show{display:grid}
+#modal>div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(380px,100%)}
+#modal h3{margin:0 0 4px;font:700 18px 'Inter Tight'}
+#modal p{margin:0 0 12px;color:var(--mute);font-size:13.5px}
+#modal .row{margin:10px 0}#modal .acts{margin-top:14px}
+</style>
+<section id="detail" aria-live="polite"></section>
+<div id="legend">Fire intensity (radiative power)
+  <div class="b"></div><div class="l"><span>Small</span><span>Large</span><span>Extreme</span></div>
+</div>
+<div id="toasts"></div>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div>
+    <h3 id="mTitle">Fire alerts near you</h3>
+    <p>Get notified when satellites spot a new fire close to you. Keep this tab open.</p>
+    <div class="row"><label for="aKm">Within</label><input type="range" id="aKm" min="10" max="300" step="10"><span class="mval" id="aKmV"></span></div>
+    <div class="row"><label><input type="checkbox" id="aSound"> Sound</label>&nbsp;&nbsp;<label><input type="checkbox" id="aPush"> Phone/desktop notifications</label></div>
+    <div class="acts"><button id="aOff">Turn off</button><button class="pri" id="aOn">Save alerts</button></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DATA='https://raw.githubusercontent.com/TpGrC/halewood-site/fire-data/fires.json';
+const EONET='https://eonet.gsfc.nasa.gov/api/v3/events?category=wildfires&status=open&days=30';
+const FSTEPS=[0,5,20,50,100,300],FLAB=['All','5+ MW','20+ MW','50+ MW','100+ MW','300+ MW'];
+const fcol=f=>f<5?'#ffd36b':f<20?'#ff9a1f':f<100?'#ff5a1a':f<300?'#e0201a':'#ffffff';
+const store={get(k,d){try{const v=localStorage.getItem('ig_'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('ig_'+k,JSON.stringify(v))}catch{}}};
+const S={h:store.get('h',24),minI:store.get('minI',0),q:'',tab:'big',heat:store.get('heat',true),globe:store.get('globe',true),me:null,
+  pts:[],t:0,named:[],areas:[],sel:null,seen:null,alerts:store.get('alerts',{on:false,km:50,sound:true,push:false})};
+function km(a,b,c,d){const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))}
+const fmtKm=k=>k<10?k.toFixed(1)+' km':Math.round(k).toLocaleString('en')+' km';
+function ago(ms){const s=(Date.now()-ms)/1e3;if(s<90)return'just now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';return Math.round(s/86400)+' d ago'}
+
+/* ---------- map ---------- */
+const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/dark',center:[20,25],zoom:1.6,attributionControl:{compact:true},maxPitch:60});
+map.addControl(new maplibregl.NavigationControl({showCompass:true}),'bottom-right');
+const pad=()=>map.setPadding(innerWidth>760?{left:372,top:60,right:0,bottom:0}:{left:0,top:60,right:0,bottom:innerHeight*.4});pad();addEventListener('resize',pad);
+let ready=false;
+map.on('style.load',()=>{
+  try{map.setProjection({type:S.globe?'globe':'mercator'})}catch{}
+  map.addSource('f',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+  map.addSource('n',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+  const W=['interpolate',['linear'],['get','f'],0,.2,20,.5,100,.8,500,1];
+  map.addLayer({id:'heat',type:'heatmap',source:'f',maxzoom:9,layout:{visibility:S.heat?'visible':'none'},paint:{'heatmap-weight':W,
+    'heatmap-intensity':['interpolate',['linear'],['zoom'],0,.6,9,2],'heatmap-radius':['interpolate',['linear'],['zoom'],0,3,4,8,9,18],
+    'heatmap-opacity':['interpolate',['linear'],['zoom'],6,.85,9,0],
+    'heatmap-color':['interpolate',['linear'],['heatmap-density'],0,'rgba(0,0,0,0)',.15,'rgba(255,170,60,.35)',.4,'#ff9a1f',.7,'#ff4a12',1,'#fff2c8']}});
+  const C=['step',['get','f'],'#ffd36b',5,'#ff9a1f',20,'#ff5a1a',100,'#e0201a',300,'#ffffff'];
+  map.addLayer({id:'pts',type:'circle',source:'f',minzoom:3,layout:{'circle-sort-key':['get','f']},paint:{'circle-color':C,
+    'circle-radius':['interpolate',['linear'],['zoom'],3,1.5,8,['interpolate',['linear'],['get','f'],0,3,50,6,300,10],12,['interpolate',['linear'],['get','f'],0,6,50,11,300,18]],
+    'circle-opacity':['interpolate',['linear'],['zoom'],3,0,5,.9],'circle-blur':.25,'circle-pitch-alignment':'map'}});
+  map.addLayer({id:'named',type:'circle',source:'n',paint:{'circle-color':'transparent','circle-stroke-color':'#ff6a1a','circle-stroke-width':2,'circle-radius':['interpolate',['linear'],['zoom'],1,6,8,14],'circle-pitch-alignment':'map'}});
+  map.addLayer({id:'named-lbl',type:'symbol',source:'n',minzoom:5,layout:{'text-field':['get','title'],'text-size':12,'text-offset':[0,1.4],'text-anchor':'top','text-font':['Noto Sans Regular']},paint:{'text-color':'#ffcfa8','text-halo-color':'#0d0b0a','text-halo-width':1.5}});
+  map.addSource('sel',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+  map.addLayer({id:'sel',type:'circle',source:'sel',paint:{'circle-color':'transparent','circle-stroke-color':'#fff','circle-stroke-width':2.5,'circle-radius':16,'circle-pitch-alignment':'map'}});
+  map.on('click','pts',e=>{const p=e.features[0].properties;openSpot(+p.i)});
+  map.on('click','named',e=>openNamed(e.features[0].properties.id));
+  for(const l of['pts','named']){map.on('mouseenter',l,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',l,()=>map.getCanvas().style.cursor='')}
+  ready=true;draw();
+});
+
+/* ---------- data ---------- */
+async function loadFires(){
+  try{
+    const r=await fetch(DATA+'?t='+Math.floor(Date.now()/3e5));if(!r.ok)throw 0;const j=await r.json();
+    if(j.t===S.t)return true;
+    const pts=j.la.map((la,i)=>({i,lat:la/1e3,lon:j.lo[i]/1e3,f:j.f[i],c:j.c[i],ms:j.m[i]*6e4,night:j.d[i]}));
+    const old=S.seen;S.seen=new Set(pts.map(p=>p.lat+','+p.lon));
+    if(old)newNear(pts.filter(p=>!old.has(p.lat+','+p.lon)&&Date.now()-p.ms<6*36e5));
+    S.pts=pts;S.t=j.t;build();draw();return true;
+  }catch{return false}
+}
+async function loadNamed(){
+  try{const j=await (await fetch(EONET)).json();
+    S.named=j.events.map(e=>{const g=e.geometry[e.geometry.length-1];const c=g.type==='Point'?g.coordinates:g.coordinates[0][0];
+      return{id:e.id,title:e.title.replace(/^Wildfire[s]? - /i,'').replace(/^Wildfire\s*/i,''),lon:c[0],lat:c[1],ms:Date.parse(g.date),size:g.magnitudeValue,unit:g.magnitudeUnit,src:(e.sources[0]||{}).url||''}});
+    S.named.sort((a,b)=>b.ms-a.ms);draw();
+  }catch{}
+}
+/* group hotspots into fire areas (~25 km) for the "biggest" list */
+function build(){
+  const cut=Date.now()-S.h*36e5,G=.25,m=new Map();
+  for(const p of S.pts){if(p.ms<cut)continue;const k=Math.round(p.lat/G)+':'+Math.round(p.lon/G);let a=m.get(k);
+    if(!a){a={lat:0,lon:0,w:0,f:0,n:0,max:0,ms:0,top:p.i};m.set(k,a)}
+    a.lat+=p.lat*p.f+p.lat*.01;a.lon+=p.lon*p.f+p.lon*.01;a.w+=p.f+.01;a.f+=p.f;a.n++;if(p.f>a.max){a.max=p.f;a.top=p.i}if(p.ms>a.ms)a.ms=p.ms}
+  S.areas=[...m.values()].map(a=>({...a,lat:a.lat/a.w,lon:a.lon/a.w})).sort((x,y)=>y.f-x.f);
+}
+function shown(){const cut=Date.now()-S.h*36e5,min=FSTEPS[S.minI];return S.pts.filter(p=>p.ms>=cut&&p.f>=min)}
+
+/* ---------- render ---------- */
+function draw(){
+  const pts=shown();
+  if(ready){
+    map.getSource('f').setData({type:'FeatureCollection',features:pts.map(p=>({type:'Feature',geometry:{type:'Point',coordinates:[p.lon,p.lat]},properties:{i:p.i,f:p.f}}))});
+    map.getSource('n').setData({type:'FeatureCollection',features:S.named.map(n=>({type:'Feature',geometry:{type:'Point',coordinates:[n.lon,n.lat]},properties:{id:n.id,title:n.title}}))});
+  }
+  $('#stCount').textContent=S.pts.length?pts.length.toLocaleString('en'):'–';
+  $('#stNamed').textContent=S.named.length||'–';
+  const mx=pts.reduce((m,p)=>!m||p.f>m.f?p:m,null);$('#stMax').textContent=mx?Math.round(mx.f)+' MW':'–';
+  status();
+  const L=$('#list');
+  if(S.tab==='named'){
+    const q=S.q.trim().toLowerCase();let a=S.named.filter(n=>!q||n.title.toLowerCase().includes(q));
+    if(S.me)a.forEach(n=>n.d=km(S.me[1],S.me[0],n.lat,n.lon)),a.sort((x,y)=>x.d-y.d);
+    L.innerHTML=a.length?a.map(n=>`<div class="q" data-n="${esc(n.id)}" tabindex="0"><div class="ic" style="background:#ff6a1a">🔥</div>
+      <div><h4>${esc(n.title)}</h4><p>${n.size?esc(Math.round(n.size).toLocaleString('en')+' '+(n.unit||'')):'Active wildfire'}${S.me?' · '+fmtKm(n.d)+' from you':''}</p></div>
+      <div class="ago">${ago(n.ms)}</div></div>`).join(''):'<div class="empty">'+(S.named.length?'No named wildfires match.':'Loading named wildfires…')+'</div>';
+    return;
+  }
+  if(!S.pts.length){L.innerHTML='<div class="empty">Loading satellite data…</div>';return}
+  const min=FSTEPS[S.minI];let a=S.areas.filter(x=>x.max>=min);
+  if(S.me){a.forEach(x=>x.d=km(S.me[1],S.me[0],x.lat,x.lon));a=a.slice().sort((x,y)=>x.d-y.d)}
+  L.innerHTML=a.length?a.slice(0,150).map(x=>`<div class="q" data-i="${x.top}" tabindex="0"><div class="ic" style="background:${fcol(x.max)}">${x.f>=1000?(x.f/1000).toFixed(1)+'k':Math.round(x.f)}</div>
+    <div><h4>${x.lat.toFixed(2)}°, ${x.lon.toFixed(2)}°</h4><p>${x.n.toLocaleString('en')} hotspot${x.n>1?'s':''}${S.me?' · '+fmtKm(x.d)+' from you':' · '+Math.round(x.f)+' MW total'}</p></div>
+    <div class="ago">${ago(x.ms)}</div></div>`).join(''):'<div class="empty">No fires match these filters.</div>';
+}
+function status(){
+  const on=S.t&&Date.now()/1e3-S.t<3*3600;
+  $('#live').classList.toggle('on',!!on);
+  $('#liveTxt').textContent=!S.t?'Loading…':'Live · satellite data '+ago(S.t*1e3).replace('just now','now');
+}
+function selMark(lon,lat){if(ready)map.getSource('sel').setData({type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Point',coordinates:[lon,lat]}}]})}
+function card(head,rows,acts){
+  const d=$('#detail');d.innerHTML=`<button class="x" aria-label="Close">×</button>${head}<dl>${rows}</dl><div class="acts">${acts}</div>`;d.classList.add('show');
+  d.querySelector('.x').onclick=()=>{d.classList.remove('show');if(ready)map.getSource('sel').setData({type:'FeatureCollection',features:[]})};
+  if(innerWidth<=760)$('#side').classList.add('min');
+}
+const place=async(lat,lon)=>{try{const j=await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=8&accept-language=en&lat=${lat}&lon=${lon}`)).json();return j.display_name||''}catch{return''}};
+async function openSpot(i){
+  const p=S.pts[i];if(!p)return;selMark(p.lon,p.lat);
+  map.flyTo({center:[p.lon,p.lat],zoom:Math.max(map.getZoom(),8),speed:1.4});
+  const head=`<div class="dh"><div class="ic" style="background:${fcol(p.f)}">${Math.round(p.f)}<br>MW</div><div><h3 id="pl">Active fire</h3><small>Seen ${ago(p.ms)}</small></div></div>`;
+  card(head,`<dt>Detected (your time)</dt><dd>${new Date(p.ms).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})}</dd>
+    <dt>Fire power</dt><dd>${p.f.toLocaleString('en')} MW</dd><dt>Satellite detections</dt><dd>${p.c}</dd>
+    <dt>Seen by day/night</dt><dd>${p.night?'Night':'Day'}</dd><dt>Location</dt><dd>${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}</dd>
+    ${S.me?`<dt>Distance</dt><dd>${fmtKm(km(S.me[1],S.me[0],p.lat,p.lon))} from you</dd>`:''}`,
+    `<a class="pri" href="https://firms.modaps.eosdis.nasa.gov/map/#d:24hrs;@${p.lon.toFixed(3)},${p.lat.toFixed(3)},11z" target="_blank" rel="noopener">NASA view</a><button id="share">Copy location</button>`);
+  $('#share').onclick=async e=>{try{await navigator.clipboard.writeText(`${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}`);e.target.textContent='Copied ✓'}catch{e.target.textContent='Copy failed'}};
+  const n=await place(p.lat,p.lon);if(n&&$('#pl'))$('#pl').textContent=n.split(',').slice(0,3).join(',');
+}
+function openNamed(id){
+  const n=S.named.find(x=>x.id===id);if(!n)return;selMark(n.lon,n.lat);
+  map.flyTo({center:[n.lon,n.lat],zoom:Math.max(map.getZoom(),8),speed:1.4});
+  const near=S.pts.filter(p=>km(n.lat,n.lon,p.lat,p.lon)<30);
+  card(`<div class="dh"><div class="ic" style="background:#ff6a1a;font-size:24px">🔥</div><div><h3>${esc(n.title)}</h3><small>Updated ${ago(n.ms)}</small></div></div>`,
+    `${n.size?`<dt>Reported size</dt><dd>${esc(Math.round(n.size).toLocaleString('en')+' '+(n.unit||''))}</dd>`:''}
+    <dt>Hotspots within 30 km</dt><dd>${near.length}</dd><dt>Strongest nearby</dt><dd>${near.length?Math.round(Math.max(...near.map(p=>p.f)))+' MW':'–'}</dd>
+    <dt>Location</dt><dd>${n.lat.toFixed(3)}, ${n.lon.toFixed(3)}</dd>${S.me?`<dt>Distance</dt><dd>${fmtKm(km(S.me[1],S.me[0],n.lat,n.lon))} from you</dd>`:''}`,
+    n.src?`<a class="pri" href="${esc(n.src)}" target="_blank" rel="noopener" style="grid-column:1/-1">Official report</a>`:'');
+}
+
+/* ---------- alerts ---------- */
+let actx;
+function beep(){try{actx??=new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=700;o.connect(g);g.connect(actx.destination);
+  g.gain.setValueAtTime(.001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.25,actx.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.6);o.start();o.stop(actx.currentTime+.65)}catch{}}
+function toastMsg(t,sub,fn){const d=document.createElement('div');d.className='toast';d.innerHTML=`<div><b>${esc(t)}</b>${sub?`<span>${esc(sub)}</span>`:''}</div>`;if(fn)d.onclick=()=>{fn();d.remove()};$('#toasts').prepend(d);while($('#toasts').children.length>3)$('#toasts').lastChild.remove();setTimeout(()=>d.remove(),9000)}
+function newNear(list){
+  const A=S.alerts;if(!A.on||!S.me)return;
+  const near=list.map(p=>({p,d:km(S.me[1],S.me[0],p.lat,p.lon)})).filter(x=>x.d<=A.km).sort((a,b)=>a.d-b.d);
+  if(!near.length)return;const x=near[0];
+  toastMsg(`New fire ${fmtKm(x.d)} from you`,`${near.length} new hotspot${near.length>1?'s':''} within ${A.km} km`,()=>openSpot(x.p.i));
+  if(A.sound)beep();
+  if(A.push&&'Notification'in window&&Notification.permission==='granted'){try{new Notification('New fire near you',{body:`${fmtKm(x.d)} away · ${near.length} new hotspot(s)`,tag:'ig'+S.t})}catch{}}
+}
+
+/* ---------- controls ---------- */
+$('#list').addEventListener('click',e=>{const q=e.target.closest('.q');if(!q)return;q.dataset.n?openNamed(q.dataset.n):openSpot(+q.dataset.i)});
+$('#list').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.click()});
+document.querySelectorAll('#period button').forEach(b=>{b.classList.toggle('on',+b.dataset.h===S.h);b.onclick=()=>{
+  document.querySelectorAll('#period button').forEach(x=>x.classList.toggle('on',x===b));S.h=+b.dataset.h;store.set('h',S.h);build();draw()}});
+const mf=$('#minF');mf.value=S.minI;$('#minFV').textContent=FLAB[S.minI];
+mf.oninput=()=>{S.minI=+mf.value;$('#minFV').textContent=FLAB[S.minI];store.set('minI',S.minI);draw()};
+let qt;$('#q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value;if(S.tab!=='named')setTab('named');else draw()},150)};
+function setTab(t){S.tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));draw()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+const chip=(id,on)=>$(id).classList.toggle('on',on);
+chip('#cHeat',S.heat);chip('#cGlobe',S.globe);chip('#cAlerts',S.alerts.on);
+$('#cHeat').onclick=()=>{S.heat=!S.heat;store.set('heat',S.heat);chip('#cHeat',S.heat);if(ready)map.setLayoutProperty('heat','visibility',S.heat?'visible':'none')};
+$('#cGlobe').onclick=()=>{S.globe=!S.globe;store.set('globe',S.globe);chip('#cGlobe',S.globe);try{map.setProjection({type:S.globe?'globe':'mercator'})}catch{}};
+let meMarker;
+function locate(){
+  if(!navigator.geolocation){toastMsg('Location is not available on this device');return}
+  $('#cNear').textContent='📍 Locating…';
+  navigator.geolocation.getCurrentPosition(p=>{
+    S.me=[p.coords.longitude,p.coords.latitude];chip('#cNear',true);$('#cNear').textContent='📍 Near me';
+    const el=document.createElement('div');el.style.cssText='width:16px;height:16px;border-radius:50%;background:#3d9bff;border:3px solid #fff;box-shadow:0 0 0 6px #3d9bff44';
+    meMarker?.remove();meMarker=new maplibregl.Marker({element:el}).setLngLat(S.me).addTo(map);
+    map.flyTo({center:S.me,zoom:6});draw();
+  },()=>{$('#cNear').textContent='📍 Near me';toastMsg('Allow location access to see fires near you')},{timeout:1e4});
+}
+$('#cNear').onclick=()=>{if(S.me){S.me=null;meMarker?.remove();chip('#cNear',false);draw()}else locate()};
+$('#sheetBtn').onclick=()=>$('#side').classList.toggle('min');
+const A=S.alerts;
+function syncA(){$('#aKm').value=A.km;$('#aKmV').textContent=A.km+' km';$('#aSound').checked=A.sound;$('#aPush').checked=A.push}
+$('#cAlerts').onclick=()=>{syncA();$('#modal').classList.add('show')};
+$('#aKm').oninput=e=>{A.km=+e.target.value;syncA()};
+$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('show')};
+$('#aOff').onclick=()=>{A.on=false;store.set('alerts',A);chip('#cAlerts',false);$('#modal').classList.remove('show')};
+$('#aOn').onclick=async()=>{A.on=true;A.sound=$('#aSound').checked;A.push=$('#aPush').checked;
+  if(A.push&&'Notification'in window&&Notification.permission!=='granted'){try{A.push=(await Notification.requestPermission())==='granted'}catch{A.push=false}}
+  if(A.sound)beep();store.set('alerts',A);chip('#cAlerts',true);$('#modal').classList.remove('show');
+  if(!S.me)locate();toastMsg(`Fire alerts on: within ${A.km} km of you`)};
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('#modal').classList.remove('show');$('#detail .x')?.click()}});
+
+/* ---------- live refresh ---------- */
+async function start(){if(!(await loadFires())){$('#list').innerHTML='<div class="empty">Satellite data is updating. Trying again shortly…</div>';setTimeout(start,3e4)}}
+start();loadNamed();
+setInterval(loadFires,3e5);setInterval(loadNamed,9e5);setInterval(status,3e4);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadFires()});
+}
+</script>
+</body>
+</html>

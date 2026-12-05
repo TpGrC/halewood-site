@@ -1,0 +1,34 @@
+name: Update Ignivane fire data
+on:
+  schedule:
+    - cron: '7,27,47 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/fires.py', '.github/workflows/fires.yml']
+permissions:
+  contents: write
+concurrency:
+  group: fires
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+      - name: Download NASA FIRMS hotspots
+        run: |
+          mkdir -p out && cd out
+          python3 ../tools/fires.py
+      - name: Publish to fire-data branch (one commit, history replaced)
+        run: |
+          cd out
+          git init -q -b fire-data
+          git config user.name "Halewood Systems"
+          git config user.email "halewoodsystems@gmail.com"
+          git add fires.json
+          git commit -q -m "Fire data $(date -u +%FT%RZ)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" fire-data

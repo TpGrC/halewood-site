@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SpaceStationNow — Where Is the ISS Right Now</title>
+<meta name="description" content="SpaceStationNow: where is the International Space Station right now. Live ISS tracker on a 3D globe, speed, altitude and when you can see it pass over you.">
+<meta name="theme-color" content="#050914">
+<link rel="icon" href="logo.svg">
+<link rel="canonical" href="https://halewoodsystems.com/spacestationnow/">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: mission control, precise and calm
+   IDEA: a ground station tracking display
+   PICTURE: the station gliding over the globe with its orbit line and footprint
+   COLOUR: deep space navy, signal cyan, warm white for sunlight
+   TYPE/LAYOUT: Inter Tight telemetry; side console + full-bleed globe */
+:root{--bg:#050914;--panel:#0b1222;--line:#1b2742;--ink:#e9f1ff;--mute:#8a9abb;--acc:#3ad6ff;--sun:#ffd98a;
+--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:fixed;inset:0 0 auto 0;z-index:5;display:flex;align-items:center;gap:14px;padding:calc(10px + var(--st)) 16px 10px;background:linear-gradient(#050914ee,#05091400);pointer-events:none}
+header>*{pointer-events:auto}
+.logo{display:flex;align-items:center;gap:9px;font:800 20px/1 'Inter Tight',sans-serif;letter-spacing:-.02em;color:inherit;text-decoration:none}
+.logo img{width:30px;height:30px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);background:#0b1222cc;border:1px solid var(--line);padding:4px 9px;border-radius:99px;white-space:nowrap}
+.live i{width:8px;height:8px;border-radius:50%;background:#555}
+.live.on i{background:#30d158;box-shadow:0 0 0 0 #30d15880;animation:lp 2s infinite}
+@keyframes lp{70%{box-shadow:0 0 0 8px #30d15800}}
+.stats{margin-left:auto;display:flex;gap:8px}
+.stat{background:#0b1222dd;border:1px solid var(--line);border-radius:10px;padding:6px 11px;text-align:right;white-space:nowrap}
+.stat b{display:block;font:700 17px/1.1 'Inter Tight',sans-serif;font-variant-numeric:tabular-nums}.stat span{font-size:11px;color:var(--mute)}
+@media(max-width:760px){.stats .stat:nth-child(3){display:none}.logo span{display:none}}
+#map{position:fixed;inset:0}
+.maplibregl-ctrl-attrib{font-size:10px}.maplibregl-ctrl-bottom-right{bottom:var(--sb)}
+.iss{width:42px;height:42px;filter:drop-shadow(0 0 8px #3ad6ffaa)}
+</style>
+<header>
+  <a class="logo" href="/" title="Halewood Systems"><img src="logo.svg" alt=""><span>SpaceStationNow</span></a>
+  <div class="live" id="live"><i></i><em id="liveTxt" style="font-style:normal">Loading orbit…</em></div>
+  <div class="stats">
+    <div class="stat"><b id="stSpd">–</b><span>km/h</span></div>
+    <div class="stat"><b id="stAlt">–</b><span>altitude km</span></div>
+    <div class="stat"><b id="stSun">–</b><span>sunlight</span></div>
+  </div>
+</header>
+<div id="map" role="application" aria-label="Space station map"></div>
+
+<style>
+#side{position:fixed;z-index:4;left:12px;top:calc(70px + var(--st));bottom:12px;width:360px;display:flex;flex-direction:column;background:#0b1222f2;border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(8px);overflow:hidden}
+#scroll{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.box{padding:14px;border-bottom:1px solid var(--line)}
+.box h2{margin:0 0 8px;font:700 13px 'Inter Tight';color:var(--mute)}
+.over{font:700 22px/1.2 'Inter Tight';text-wrap:balance}
+.coords{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums;margin-top:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:10px;padding:3px;margin-bottom:10px}
+.seg button{border:0;background:none;padding:8px 0;border-radius:8px;color:var(--mute);font-weight:600;font-size:13px;min-height:36px}
+.seg button.on{background:#1b2742;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 11px;font-size:12.5px;color:var(--mute);min-height:34px}
+.chip.on{border-color:var(--acc);color:var(--ink);background:#3ad6ff18}
+.pass{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #16213a}
+.pass:first-child{border-top:0}
+.pass .d{font:700 15px 'Inter Tight';white-space:nowrap}.pass p{margin:0;font-size:12.5px;color:var(--mute)}
+.pass .el{font:700 14px 'Inter Tight';white-space:nowrap;text-align:right}
+.vis{display:inline-block;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:700;background:var(--sun);color:#221800}
+.next{background:linear-gradient(135deg,#123058,#0b1222);border:1px solid #23407a;border-radius:12px;padding:12px;margin-bottom:8px}
+.next b{font:800 26px/1.1 'Inter Tight';font-variant-numeric:tabular-nums}
+.tip{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+#sheetBtn{display:none}
+@media(max-width:760px){
+ #side{left:0;right:0;width:auto;top:auto;bottom:0;height:46vh;border-radius:18px 18px 0 0;border-bottom:0;transition:height .25s;padding-bottom:var(--sb)}
+ #side.min{height:150px}
+ #sheetBtn{display:block;border:0;background:none;padding:8px 0 2px}
+ #sheetBtn i{display:block;margin:auto;width:42px;height:5px;border-radius:9px;background:#2a3b62}
+}
+#toasts{position:fixed;z-index:9;left:50%;transform:translateX(-50%);top:calc(68px + var(--st));display:grid;gap:8px;width:min(420px,92vw)}
+.toast{background:#12203a;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px #0009;font-size:13.5px}
+</style>
+<aside id="side">
+  <button id="sheetBtn" aria-label="Expand or collapse panel"><i></i></button>
+  <div id="scroll">
+    <div class="box">
+      <div class="seg" id="sat"><button data-s="iss" class="on">ISS</button><button data-s="css">Tiangong (China)</button></div>
+      <h2>Right now it is over</h2>
+      <div class="over" id="over">…</div><div class="coords" id="coords"></div>
+      <div class="chips"><button class="chip on" id="cFollow">🎯 Follow</button><button class="chip" id="cNear">📍 Passes over me</button><button class="chip" id="cAlerts">🔔 Alert me</button></div>
+    </div>
+    <div class="box" id="passBox">
+      <h2>When can I see it?</h2>
+      <p class="tip" style="margin:0" id="passHint">Tap “Passes over me” to see when it flies over you. You can see it with your own eyes as a fast, bright, steady light.</p>
+      <div id="passes"></div>
+    </div>
+    <div class="box"><p class="tip" style="margin:0">It circles the Earth about every 92 minutes, so you see 16 sunrises a day from on board. Orbit data: CelesTrak (NORAD). Positions are calculated live in your browser.</p></div>
+  </div>
+</aside>
+<div id="toasts"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/satellite.js/5.0.0/satellite.min.js"></script>
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=Math.PI/180,RE=6371;
+const SATS={iss:{id:25544,name:'ISS'},css:{id:48274,name:'Tiangong'}};
+const store={get(k,d){try{const v=localStorage.getItem('ss_'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('ss_'+k,JSON.stringify(v))}catch{}}};
+const S={sat:'iss',rec:null,follow:true,me:null,passes:[],alert:store.get('alert',false),warned:new Set()};
+
+function sunEci(t){const n=t/864e5+2440587.5-2451545,L=280.46+.9856474*n,g=(357.528+.9856003*n)*R,lam=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,eps=(23.439-4e-7*n)*R;
+  return[Math.cos(lam),Math.cos(eps)*Math.sin(lam),Math.sin(eps)*Math.sin(lam)]}
+function sunlit(p,t){const s=sunEci(t),d=p.x*s[0]+p.y*s[1]+p.z*s[2];if(d>0)return true;const px=p.x-d*s[0],py=p.y-d*s[1],pz=p.z-d*s[2];return Math.hypot(px,py,pz)>RE}
+function sunElev(t,lat,lon){const s=sunEci(t),gm=satellite.gstime(new Date(t));const dec=Math.asin(s[2]),ra=Math.atan2(s[1],s[0]);const H=gm+lon*R-ra;
+  return Math.asin(Math.sin(lat*R)*Math.sin(dec)+Math.cos(lat*R)*Math.cos(dec)*Math.cos(H))/R}
+function at(t){const d=new Date(t),pv=satellite.propagate(S.rec,d);if(!pv.position)return null;const gm=satellite.gstime(d),g=satellite.eciToGeodetic(pv.position,gm);
+  return{lat:satellite.degreesLat(g.latitude),lon:satellite.degreesLong(g.longitude),h:g.height,v:Math.hypot(pv.velocity.x,pv.velocity.y,pv.velocity.z),pos:pv.position,gm}}
+
+/* ---------- map ---------- */
+const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/dark',center:[0,20],zoom:1.8,attributionControl:{compact:true}});
+map.addControl(new maplibregl.NavigationControl(),'bottom-right');
+const pad=()=>map.setPadding(innerWidth>760?{left:372,top:60,right:0,bottom:0}:{left:0,top:60,right:0,bottom:innerHeight*.42});pad();addEventListener('resize',pad);
+let ready=false;
+const el=document.createElement('div');
+el.innerHTML='<svg class="iss" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="22" width="14" height="20" rx="1.5" fill="#3ad6ff"/><rect x="48" y="22" width="14" height="20" rx="1.5" fill="#3ad6ff"/><rect x="16" y="30" width="32" height="4" fill="#cfe2ff"/><rect x="26" y="24" width="12" height="16" rx="3" fill="#e9f1ff"/><rect x="30" y="16" width="4" height="32" rx="1.5" fill="#cfe2ff"/></svg>';
+const marker=new maplibregl.Marker({element:el});
+map.on('style.load',()=>{
+  try{map.setProjection({type:'globe'})}catch{}
+  map.addSource('fp',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+  map.addLayer({id:'fp',type:'fill',source:'fp',paint:{'fill-color':'#3ad6ff','fill-opacity':.08}});
+  map.addLayer({id:'fpl',type:'line',source:'fp',paint:{'line-color':'#3ad6ff','line-opacity':.35,'line-width':1}});
+  map.addSource('trk',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+  map.addLayer({id:'past',type:'line',source:'trk',filter:['==',['get','k'],'past'],paint:{'line-color':'#8a9abb','line-width':1.5,'line-opacity':.6}});
+  map.addLayer({id:'fut',type:'line',source:'trk',filter:['==',['get','k'],'fut'],paint:{'line-color':'#3ad6ff','line-width':2,'line-dasharray':[2,2]}});
+  ready=true;marker.setLngLat([0,0]).addTo(map);track();
+});
+map.on('dragstart',()=>{if(S.follow){S.follow=false;$('#cFollow').classList.remove('on')}});
+
+function lines(t0,t1,step){const segs=[];let cur=[],prev=null;for(let t=t0;t<=t1;t+=step){const p=at(t);if(!p)continue;
+  if(prev!==null&&Math.abs(p.lon-prev)>180){segs.push(cur);cur=[]}cur.push([p.lon,p.lat]);prev=p.lon}segs.push(cur);return segs.filter(s=>s.length>1)}
+function track(){
+  if(!ready||!S.rec)return;const now=Date.now();
+  const f=[...lines(now-45*6e4,now,3e4).map(c=>({type:'Feature',properties:{k:'past'},geometry:{type:'LineString',coordinates:c}})),
+           ...lines(now,now+93*6e4,3e4).map(c=>({type:'Feature',properties:{k:'fut'},geometry:{type:'LineString',coordinates:c}}))];
+  map.getSource('trk').setData({type:'FeatureCollection',features:f});
+}
+function footprint(p){const a=Math.acos(RE/(RE+p.h)),ring=[];const la=p.lat*R,lo=p.lon*R;
+  for(let i=0;i<=72;i++){const b=i/72*2*Math.PI,lat2=Math.asin(Math.sin(la)*Math.cos(a)+Math.cos(la)*Math.sin(a)*Math.cos(b));
+    const lon2=lo+Math.atan2(Math.sin(b)*Math.sin(a)*Math.cos(la),Math.cos(a)-Math.sin(la)*Math.sin(lat2));ring.push([((lon2/R+540)%360)-180,lat2/R])}
+  for(let i=1;i<ring.length;i++)if(Math.abs(ring[i][0]-ring[i-1][0])>180)return{type:'FeatureCollection',features:[]};
+  return{type:'Feature',geometry:{type:'Polygon',coordinates:[ring]}}}
+
+/* ---------- live loop ---------- */
+let lastGeo=0;
+function tick(){
+  if(!S.rec)return;const now=Date.now(),p=at(now);if(!p)return;
+  marker.setLngLat([p.lon,p.lat]);
+  if(ready)map.getSource('fp').setData(footprint(p));
+  if(S.follow&&ready)map.easeTo({center:[p.lon,p.lat],duration:900,easing:x=>x});
+  $('#stSpd').textContent=Math.round(p.v*3600).toLocaleString('en');$('#stAlt').textContent=Math.round(p.h);
+  $('#stSun').textContent=sunlit(p.pos,now)?'☀️ Day':'🌙 Night';
+  $('#coords').textContent=`${Math.abs(p.lat).toFixed(2)}° ${p.lat>=0?'N':'S'}, ${Math.abs(p.lon).toFixed(2)}° ${p.lon>=0?'E':'W'}`;
+  if(now-lastGeo>45e3){lastGeo=now;where(p.lat,p.lon)}
+  if(S.alert&&S.passes.length){const n=S.passes.find(x=>x.vis&&x.start>now);if(n&&n.start-now<5*6e4&&!S.warned.has(n.start)){S.warned.add(n.start);notify(`${SATS[S.sat].name} visible in ${Math.ceil((n.start-now)/6e4)} min`,`Look ${n.dirFrom} — up to ${n.max}° high`)}}
+  updNext();
+}
+async function where(lat,lon){
+  try{const j=await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=3&accept-language=en&lat=${lat}&lon=${lon}`)).json();
+    $('#over').textContent=j.address?.country||j.address?.state||'The ocean'}catch{$('#over').textContent='—'}}
+setInterval(tick,1000);setInterval(track,6e4);
+
+/* ---------- orbit data ---------- */
+async function loadTle(){
+  const id=SATS[S.sat].id,key='tle'+id;let txt=null;
+  try{const r=await fetch(`https://celestrak.org/NORAD/elements/gp.php?CATNR=${id}&FORMAT=TLE`);const t=await r.text();if(/^1 /m.test(t)){txt=t;store.set(key,{t,at:Date.now()})}}catch{}
+  if(!txt)txt=store.get(key,{}).t;
+  if(!txt){$('#liveTxt').textContent='Orbit data unavailable, retrying…';setTimeout(loadTle,3e4);return}
+  const L=txt.trim().split(/\r?\n/).filter(l=>/^[12] /.test(l));S.rec=satellite.twoline2satrec(L[0],L[1]);
+  $('#live').classList.add('on');$('#liveTxt').textContent='Live · '+SATS[S.sat].name;lastGeo=0;S.follow=true;$('#cFollow').classList.add('on');
+  tick();track();if(S.me)passes();
+}
+/* ---------- passes over the viewer ---------- */
+const DIRS=['N','NE','E','SE','S','SW','W','NW'];const dir=a=>DIRS[Math.round(((a/R)%360+360)%360/45)%8];
+function passes(){
+  if(!S.me||!S.rec)return;const [lon,lat]=S.me,obs={longitude:lon*R,latitude:lat*R,height:.1},now=Date.now(),out=[];let cur=null;
+  for(let t=now-10*6e4;t<now+10*864e5&&out.length<12;t+=2e4){
+    const d=new Date(t),pv=satellite.propagate(S.rec,d);if(!pv.position)continue;
+    const la=satellite.ecfToLookAngles(obs,satellite.eciToEcf(pv.position,satellite.gstime(d))),e=la.elevation/R;
+    if(e>10){if(!cur)cur={start:t,max:0,az0:la.azimuth};if(e>cur.max){cur.max=e;cur.tmax=t;cur.lit=sunlit(pv.position,t)}cur.end=t;cur.az1=la.azimuth}
+    else if(cur){cur.vis=cur.lit&&sunElev(cur.tmax,lat,lon)<-6;cur.max=Math.round(cur.max);cur.dirFrom=dir(cur.az0);cur.dirTo=dir(cur.az1);if(cur.end>now)out.push(cur);cur=null}
+  }
+  S.passes=out;
+  const fmt=t=>new Date(t).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'});
+  $('#passHint').style.display='none';
+  $('#passes').innerHTML=out.length?`<div class="next" id="next"></div>`+out.map(p=>`<div class="pass"><div class="d">${esc(fmt(p.start))}</div>
+    <p>${Math.max(1,Math.round((p.end-p.start)/6e4))} min · ${p.dirFrom} → ${p.dirTo} ${p.vis?'<span class="vis">Visible</span>':''}</p><div class="el">${p.max}°</div></div>`).join('')+
+    '<p class="tip">“Visible” = sky is dark and the station is lit by the sun. Higher degrees = higher in the sky.</p>':'<p class="tip">No passes in the next 10 days.</p>';
+  updNext();
+}
+function updNext(){const n=$('#next');if(!n)return;const now=Date.now(),v=S.passes.find(p=>p.vis&&p.end>now)||S.passes.find(p=>p.end>now);if(!v){n.remove();return}
+  const s=Math.max(0,(v.start-now)/1e3),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=Math.floor(s%60);
+  n.innerHTML=`<div class="tip" style="margin:0 0 4px">Next ${v.vis?'visible ':''}pass over you</div><b>${s<1?'Overhead now!':(h?h+'h ':'')+String(m).padStart(2,'0')+'m '+String(sec).padStart(2,'0')+'s'}</b><div class="tip" style="margin:4px 0 0">Look ${v.dirFrom}, up to ${v.max}° high</div>`}
+
+/* ---------- controls ---------- */
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('#toasts').prepend(d);setTimeout(()=>d.remove(),9000)}
+function notify(t,b){toast(t+' — '+b);if('Notification'in window&&Notification.permission==='granted'){try{new Notification(t,{body:b,icon:'logo.svg'})}catch{}}}
+document.querySelectorAll('#sat button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#sat button').forEach(x=>x.classList.toggle('on',x===b));S.sat=b.dataset.s;S.rec=null;loadTle()});
+$('#cFollow').onclick=()=>{S.follow=!S.follow;$('#cFollow').classList.toggle('on',S.follow);if(S.follow)tick()};
+let mk;
+function locate(then){if(!navigator.geolocation){toast('Location is not available on this device');return}
+  navigator.geolocation.getCurrentPosition(p=>{S.me=[p.coords.longitude,p.coords.latitude];$('#cNear').classList.add('on');
+    const e2=document.createElement('div');e2.style.cssText='width:16px;height:16px;border-radius:50%;background:#3d9bff;border:3px solid #fff;box-shadow:0 0 0 6px #3d9bff44';
+    mk?.remove();mk=new maplibregl.Marker({element:e2}).setLngLat(S.me).addTo(map);passes();then&&then()},()=>toast('Allow location access to see passes over you'),{timeout:1e4})}
+$('#cNear').onclick=()=>{if(S.me){S.me=null;mk?.remove();$('#cNear').classList.remove('on');S.passes=[];$('#passes').innerHTML='';$('#passHint').style.display=''}else locate()};
+$('#cAlerts').classList.toggle('on',S.alert);
+$('#cAlerts').onclick=async()=>{S.alert=!S.alert;store.set('alert',S.alert);$('#cAlerts').classList.toggle('on',S.alert);
+  if(S.alert){if('Notification'in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch{}}if(!S.me)locate();toast('You will be alerted 5 minutes before a visible pass (keep this tab open)')}};
+$('#sheetBtn').onclick=()=>$('#side').classList.toggle('min');
+loadTle();setInterval(loadTle,6*36e5);
+}
+</script>
+</body>
+</html>

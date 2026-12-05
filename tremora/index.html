@@ -186,6 +186,7 @@ const S={period:store.get('period','day'),minMag:store.get('minMag',2),q:'',sort
 /* ---------- map ---------- */
 const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/dark',center:[22,30],zoom:1.6,attributionControl:{compact:true},maxPitch:60});
 map.addControl(new maplibregl.NavigationControl({showCompass:true}),'bottom-right');
+const pad=()=>map.setPadding(innerWidth>760?{left:372,top:60,right:0,bottom:0}:{left:0,top:60,right:0,bottom:innerHeight*.4});pad();addEventListener('resize',pad);
 let ready=false;
 map.on('style.load',()=>{
   try{map.setProjection({type:S.globe?'globe':'mercator'})}catch{}

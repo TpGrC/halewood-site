@@ -1,4 +1,4 @@
-"""Builds fires.json for Ignivane from NASA FIRMS public 24h files (no key needed).
+"""Builds fires.json for WildfireLive from NASA FIRMS public 24h files (no key needed).
 Hotspots are merged on a ~2 km grid to keep the file small."""
 import csv, io, json, time, urllib.request, datetime, gzip
 
@@ -12,7 +12,7 @@ SRC = {
 G = 0.02  # grid size in degrees (~2 km)
 
 def get(url):
-    req = urllib.request.Request(url, headers={'User-Agent': 'Ignivane/1.0 (halewoodsystems.com)'})
+    req = urllib.request.Request(url, headers={'User-Agent': 'WildfireLive/1.0 (halewoodsystems.com)'})
     with urllib.request.urlopen(req, timeout=120) as r:
         return r.read().decode('utf-8', 'replace')
 

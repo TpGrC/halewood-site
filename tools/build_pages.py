@@ -3,7 +3,7 @@ import os, textwrap
 import pathlib; R=str(pathlib.Path(__file__).resolve().parent.parent)
 YT='https://www.youtube.com/@HalewoodSystems'
 DON='https://buy.stripe.com/14AcMY4rr24U6Pqec0dUY02'
-MAIL='support@halewoodsystems.com'
+MAIL='halewoodsystems@gmail.com'
 # Gumroad checkout links (fill in when the products exist); empty = "On sale soon"
 LIVE=False   # turn on once the Gumroad products are published
 G='https://halewoodsystems.gumroad.com/l/'
@@ -121,7 +121,7 @@ FAQ_KF=[('Is it safe to install?','Yes. Kyrofix installs only itself, with no to
  ('Why does Windows show a SmartScreen warning?','New programs from small studios are not yet known to SmartScreen. Click "More info" and then "Run anyway". The warning goes away as more people use the app.'),
  ('Is the free version really free?','Yes, for as long as you want. Pro adds extra features, it does not unlock basic ones.'),
  ('How do I activate Pro?','After buying, open halewoodsystems.com/activate, paste the licence key from your receipt and copy your Kyrofix key into the app, under Pro. One key works on up to 3 of your PCs.'),
- ('Can I get a refund?','Yes, within 14 days of buying, even if you already activated the key. Email support@halewoodsystems.com.')]
+ ('Can I get a refund?','Yes, within 14 days of buying, even if you already activated the key. Email halewoodsystems@gmail.com.')]
 FAQ_GM=[('Is it free?','Yes. You can play every level for free. Optional ads give you extra coins, power-ups or a second chance.'),
  ('Do I need to download anything?','No. It plays in your browser on phone or computer. To keep it on your phone, choose "Add to Home Screen" in Safari or "Install app" in Chrome.'),
  ('Is my progress saved?','Yes, on your device, in your browser. Clearing your browser data resets it.'),
@@ -405,7 +405,7 @@ NEWS=[
 <h2>When?</h2>
 <p>New apps on Google Play first go through a short closed test. After that they open to everyone. Until then, every game is free to play right now in your browser, on phone or computer.</p>
 <h2>Want to test early?</h2>
-<p>We are looking for Android testers. <a href="mailto:support@halewoodsystems.com">Email us</a> the Gmail address you use on your phone and we will add you to the test.</p>'''),
+<p>We are looking for Android testers. <a href="mailto:halewoodsystems@gmail.com">Email us</a> the Gmail address you use on your phone and we will add you to the test.</p>'''),
  ('five-games','15 November 2026','Five free games you can play right now','From merging planets to sorting potions: five quick games that run on any phone or computer.',
   '''<p>No download, no account. Open a game and play. On your phone, add it to your home screen and it works offline.</p>
 <ul><li><a href="/products/starfuse/">Starfuse</a>: drop and merge planets until you make a black hole.</li><li><a href="/products/potion-sort/">Potion Sort</a>: pour until every bottle holds one colour.</li><li><a href="/products/triple-bloom/">Triple Bloom</a>: match three tiles to clear the garden.</li><li><a href="/products/skystack/">Skystack</a>: tap at the right moment to build a tower.</li><li><a href="/products/slipgate/">Slipgate</a>: slide every block out through its own gate. 200 levels.</li></ul>

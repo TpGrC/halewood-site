@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SolarStormLive — Live Solar Flares & Space Weather</title>
+<meta name="description" content="SolarStormLive: live solar flares, geomagnetic storms and space weather alerts. The Sun right now, X-ray flare level, Kp index, solar wind and NOAA storm scales.">
+<meta name="theme-color" content="#0b0705">
+<link rel="icon" href="logo.svg?v=1">
+<link rel="canonical" href="https://halewoodsystems.com/planetwatchlive/#solar">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/live.css?v=1">
+<style>
+/* VOICE: solar observatory, precise and calm
+   IDEA: a space-weather forecaster's wall of instruments
+   PICTURE: the Sun itself, live from NASA's SDO, filling the stage
+   COLOUR: deep black-brown, solar gold and flare red; NOAA scale colours
+   TYPE/LAYOUT: Inter Tight readings; side console + full-bleed Sun */
+:root{--bg:#0b0705;--panel:#15100cf2;--line:#2e231b;--ink:#fbf1e6;--mute:#ab9a8a;--acc:#ffb020}
+#stage{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 60% 50%,#2a1405 0,#0b0705 60%)}
+#stage .wrap{position:relative;width:min(78vh,62vw);aspect-ratio:1;margin-left:min(372px,0px)}
+@media(min-width:761px){#stage{padding-left:372px}}
+#sun{width:100%;height:100%;border-radius:50%;object-fit:cover;box-shadow:0 0 90px #ff8a1a55;background:#1a0d05}
+.views{position:absolute;left:50%;transform:translateX(-50%);bottom:-52px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.views button{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 11px;font-size:12.5px;color:var(--mute);min-height:34px}
+.views button.on{border-color:var(--acc);color:var(--ink)}
+.big{display:flex;gap:14px;align-items:center}
+.flare{width:84px;height:70px;border-radius:14px;display:grid;place-items:center;font:800 26px 'Inter Tight';color:#160b02;flex:none}
+.big h3{margin:0;font:700 18px/1.2 'Inter Tight'}.big p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.scales{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sc{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.sc b{display:block;font:800 22px 'Inter Tight'}.sc span{font-size:11.5px;color:var(--mute)}
+.fig{position:relative;height:120px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.al{padding:9px 0;border-top:1px solid var(--line);font-size:13px}.al:first-child{border-top:0}.al small{color:var(--mute);display:block}
+@media(max-width:760px){#stage{place-items:start center;padding-top:80px}#stage .wrap{width:min(82vw,40vh)}.views{bottom:-46px}}
+</style>
+<script>if(window.self!==window.top)document.documentElement.classList.add('embed');else location.replace('/planetwatchlive/#solar')</script>
+<style>html.embed .logo{display:none!important}html.embed a.logo+*{margin-left:0}</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/" title="Halewood Systems"><img src="logo.svg?v=1" alt=""><span>SolarStormLive</span></a>
+  <div class="live" id="live"><i></i><em id="liveTxt" style="font-style:normal">Loading…</em></div>
+  <div class="stats">
+    <div class="stat"><b id="stX">–</b><span>X-ray now</span></div>
+    <div class="stat"><b id="stKp">–</b><span>Kp index</span></div>
+    <div class="stat"><b id="stW">–</b><span>solar wind</span></div>
+  </div>
+</header>
+<div id="stage">
+  <div class="wrap"><img id="sun" alt="The Sun right now, from NASA's Solar Dynamics Observatory">
+    <div class="views" id="views"><button data-v="0193" class="on">Corona</button><button data-v="0304">Flares</button><button data-v="HMIIC">Sunspots</button><button data-v="c3">Solar wind (CMEs)</button></div>
+  </div>
+</div>
+<aside id="side">
+  <button id="sheetBtn" aria-label="Expand or collapse panel"><i></i></button>
+  <div id="scroll">
+    <div class="box"><h2>Solar flare level right now</h2>
+      <div class="big"><div class="flare" id="flare">–</div><div><h3 id="fTitle">Loading…</h3><p id="fSub"></p></div></div></div>
+    <div class="box"><h2>X-ray brightness, last 6 hours</h2><div class="fig"><svg id="chart" aria-label="X-ray flux chart"></svg></div>
+      <p class="tip">Bands: A, B, C (small), M (strong), X (extreme). Each step is 10 times stronger.</p></div>
+    <div class="box"><h2>NOAA space weather scales</h2>
+      <div class="scales" id="scales"></div>
+      <p class="tip">R = radio blackouts · S = radiation storms · G = geomagnetic storms. 0 is quiet, 5 is extreme.</p></div>
+    <div class="box"><h2>Next 3 days (forecast)</h2><div class="kv" id="fc"><span>Loading…</span><b></b></div></div>
+    <div class="box"><h2>Solar wind at Earth</h2><div class="kv" id="sw"><span>Loading…</span><b></b></div>
+      <p class="tip">Strong storms can light up the aurora far from the poles. <a href="/planetwatchlive/#aurora" target="_top" style="color:var(--acc)">See the aurora forecast →</a></p></div>
+    <div class="box"><h2>Latest official alerts</h2><div id="alerts"><p class="tip">Loading…</p></div></div>
+    <div class="box"><p class="tip" style="margin:0">Data: NOAA Space Weather Prediction Center · Images: NASA SDO and ESA/NASA SOHO. Updated every few minutes.</p></div>
+    <div class="adslot" id="ad"></div>
+  </div>
+</aside>
+<div id="toasts"></div>
+
+<script src="/assets/live.js?v=1"></script>
+<script>
+{
+const {$,esc,ago,sheet}=HW;
+const SW='https://services.swpc.noaa.gov/';
+const IMG={'0193':'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_0193.jpg','0304':'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_0304.jpg','HMIIC':'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_HMIIC.jpg','c3':'https://soho.nascom.nasa.gov/data/realtime/c3/1024/latest.jpg'};
+let view='0193';
+function sunImg(){$('#sun').src=IMG[view]+'?t='+Math.floor(Date.now()/9e5);$('#sun').style.borderRadius=view==='c3'?'16px':'50%'}
+document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('#views button').forEach(x=>x.classList.toggle('on',x===b));sunImg()});
+const cls=f=>{if(!(f>0))return['–',0];const L=[['A',1e-8],['B',1e-7],['C',1e-6],['M',1e-5],['X',1e-4]];let c=L[0];for(const x of L)if(f>=x[1])c=x;return[c[0]+(f/c[1]).toFixed(1),'ABCMX'.indexOf(c[0])]};
+const FCOL=['#6b7d8c','#7fd3a0','#ffd34d','#ff8a2e','#ff3b4a'];
+const FTXT=['Very quiet','Quiet','Small flares','Strong flare!','Extreme flare!'];
+const SCOL=['#3ad07a','#ffd34d','#ffb23d','#ff7a2e','#ff3b3b','#d42b8c'];
+async function xray(){
+  try{const [d,l]=await Promise.all([fetch(SW+'json/goes/primary/xrays-6-hour.json').then(r=>r.json()),fetch(SW+'json/goes/primary/xray-flares-latest.json').then(r=>r.json())]);
+    const s=d.filter(x=>x.energy==='0.1-0.8nm'&&x.flux>0).map(x=>[Date.parse(x.time_tag),x.flux]);
+    const now=s[s.length-1],[c,i]=cls(now?.[1]);
+    $('#stX').textContent=c;$('#stX').style.color=FCOL[i];
+    $('#flare').textContent=c;$('#flare').style.background=FCOL[i];$('#fTitle').textContent=FTXT[i];
+    const lf=l[0];$('#fSub').textContent=lf?.max_class?`Biggest recent flare: ${lf.max_class} (${ago(Date.parse(lf.max_time))})`:'';
+    chart(s);
+  }catch{}
+}
+function chart(s){
+  const svg=$('#chart'),W=svg.clientWidth||320,H=svg.clientHeight||120;if(!s.length)return;
+  const t0=s[0][0],t1=s[s.length-1][0],y=f=>H-((Math.log10(Math.max(f,1e-9))+9)/6)*H,x=t=>(t-t0)/(t1-t0||1)*W;
+  const bands=['A','B','C','M','X'].map((b,i)=>{const yy=y(10**(-8+i));return`<line x1="0" x2="${W}" y1="${yy}" y2="${yy}" stroke="#2e231b"/><text x="4" y="${yy-3}" fill="#ab9a8a" font-size="10">${b}</text>`}).join('');
+  const p=s.filter((_,i)=>i%2===0||i===s.length-1).map(([t,f],i)=>(i?'L':'M')+x(t).toFixed(1)+' '+y(f).toFixed(1)).join('');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=bands+`<path d="${p}" fill="none" stroke="#ffb020" stroke-width="2"/><circle cx="${x(t1)}" cy="${y(s[s.length-1][1])}" r="4" fill="#ffb020"/>`;
+}
+async function scales(){
+  try{const j=await (await fetch(SW+'products/noaa-scales.json')).json();const n=j['0'];
+    $('#scales').innerHTML=[['R','Radio',n.R],['S','Radiation',n.S],['G','Geomagnetic',n.G]].map(([k,t,v])=>{const sc=+v.Scale||0;return`<div class="sc"><b style="color:${SCOL[sc]}">${k}${sc}</b><span>${t}<br>${esc(v.Text==='none'?'quiet':v.Text)}</span></div>`}).join('');
+    $('#fc').innerHTML=['1','2','3'].map(k=>{const f=j[k];if(!f)return'';const d=new Date(f.DateStamp+'T12:00Z').toLocaleDateString([], {weekday:'long'});
+      return`<span>${esc(d)}</span><b>M-flare ${f.R?.MinorProb??'–'}% · X-flare ${f.R?.MajorProb??'–'}% · ${f.G?.Scale&&f.G.Scale!=='0'?'G'+esc(f.G.Scale)+' storm':'no storm'}</b>`}).join('');
+  }catch{}
+}
+async function kp(){
+  try{const f=await (await fetch(SW+'products/noaa-planetary-k-index-forecast.json')).json();
+    const rows=(Array.isArray(f[0])?f.slice(1).map(r=>({time_tag:r[0],kp:r[1]})):f).map(r=>({t:Date.parse(r.time_tag+'Z'),kp:+r.kp}));
+    const now=Date.now(),c=rows.find(r=>now>=r.t&&now<r.t+108e5)||rows.filter(r=>r.t<=now).pop();
+    if(c){$('#stKp').textContent=c.kp.toFixed(1);$('#stKp').style.color=SCOL[Math.max(0,Math.min(5,Math.floor(c.kp)-4))]}
+  }catch{}
+}
+async function wind(){
+  try{const [s,m]=await Promise.all(['products/summary/solar-wind-speed.json','products/summary/solar-wind-mag-field.json'].map(u=>fetch(SW+u).then(r=>r.json())));
+    const sp=+(s[0]?.proton_speed??s.WindSpeed),bz=+(m[0]?.bz_gsm??m.Bz),bt=+(m[0]?.bt??m.Bt);
+    $('#stW').textContent=isFinite(sp)?Math.round(sp)+' km/s':'–';
+    $('#sw').innerHTML=`<span>Speed</span><b>${isFinite(sp)?Math.round(sp)+' km/s':'–'}</b><span>Magnetic field Bz</span><b>${isFinite(bz)?bz.toFixed(1)+' nT':'–'}</b><span>Field strength Bt</span><b>${isFinite(bt)?bt.toFixed(1)+' nT':'–'}</b>`;
+  }catch{}
+}
+async function alerts(){
+  try{const j=await (await fetch(SW+'products/alerts.json')).json();
+    const a=j.slice(0,8).map(x=>{const L=String(x.message).split(/\r?\n/).map(s=>s.trim());const ti=L.find(s=>/^(ALERT|WARNING|WATCH|SUMMARY|EXTENDED WARNING|CANCEL)/.test(s))||x.product_id;
+      return`<div class="al">${esc(ti.charAt(0)+ti.slice(1).toLowerCase())}<small>${new Date(x.issue_datetime.replace(' ','T')+'Z').toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}</small></div>`});
+    $('#alerts').innerHTML=a.join('')||'<p class="tip">No alerts.</p>';
+  }catch{}
+}
+async function all(){await Promise.all([xray(),scales(),kp(),wind(),alerts()]);$('#live').classList.add('on');$('#liveTxt').textContent='Live · '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}
+sunImg();all();sheet();
+setInterval(xray,6e4);setInterval(()=>{scales();kp();wind();alerts()},5*6e4);setInterval(sunImg,15*6e4);
+addEventListener('resize',()=>xray());
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RocketLaunchesNow — Next Rocket Launch Schedule & Countdown</title>
+<meta name="description" content="RocketLaunchesNow: every upcoming rocket launch in the world with a live countdown. SpaceX, NASA, ESA, China, Rocket Lab and more, with launch sites on a 3D globe.">
+<meta name="theme-color" content="#08070f">
+<link rel="icon" href="logo.svg?v=1">
+<link rel="canonical" href="https://halewoodsystems.com/planetwatchlive/#launches">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/live.css?v=1">
+<style>
+/* VOICE: launch control, countdown energy without hype
+   IDEA: a launch control room's schedule board
+   PICTURE: the next rocket's photo with a big countdown, pads glowing on the globe
+   COLOUR: night violet-black, ignition orange accent, status green/amber
+   TYPE/LAYOUT: Inter Tight countdown; side console + full-bleed globe */
+:root{--bg:#08070f;--panel:#11101cf2;--line:#25223a;--ink:#f1eefc;--mute:#9a94b8;--acc:#ff7a2e}
+.hero{position:relative;border-bottom:1px solid var(--line);cursor:pointer}
+.hero img{display:block;width:100%;height:150px;object-fit:cover;opacity:.75}
+.hero .ov{position:absolute;inset:0;background:linear-gradient(transparent 20%,#11101c 92%);display:flex;flex-direction:column;justify-content:flex-end;padding:12px 14px}
+.hero small{color:var(--mute);font-size:12px}.hero h3{margin:2px 0;font:700 17px/1.2 'Inter Tight';text-wrap:balance}
+.cd{font:800 30px/1.05 'Inter Tight';font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:11px;color:var(--mute);font-weight:600;font-size:13px;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--ink);border-color:var(--acc)}
+.stt{display:inline-block;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:700;color:#111}
+.q .ic{font-size:11px;line-height:1.1;text-align:center;color:#fff;background:#25223a}
+.bell{border:0;background:none;font-size:18px;width:40px;height:40px}
+@media(max-width:760px){.hero img{height:110px}}
+</style>
+<script>if(window.self!==window.top)document.documentElement.classList.add('embed');else location.replace('/planetwatchlive/#launches')</script>
+<style>html.embed .logo{display:none!important}html.embed a.logo+*{margin-left:0}</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/" title="Halewood Systems"><img src="logo.svg?v=1" alt=""><span>RocketLaunchesNow</span></a>
+  <div class="live" id="live"><i></i><em id="liveTxt" style="font-style:normal">Loading…</em></div>
+  <div class="stats">
+    <div class="stat"><b id="stNext">–</b><span>next launch</span></div>
+    <div class="stat"><b id="st7">–</b><span>next 7 days</span></div>
+    <div class="stat"><b id="stYear">–</b><span>orbital tries this year</span></div>
+  </div>
+</header>
+<div id="map" role="application" aria-label="Launch sites map"></div>
+<aside id="side">
+  <button id="sheetBtn" aria-label="Expand or collapse list"><i></i></button>
+  <div id="hero"></div>
+  <div class="tabs"><button class="on" data-t="up">Upcoming</button><button data-t="past">Recent</button></div>
+  <div id="list"><div class="empty">Loading launches…</div></div>
+  <div class="box" style="border-top:1px solid var(--line);border-bottom:0"><p class="tip" style="margin:0">Data: The Space Devs (Launch Library 2). Times shown in your time zone. Tap 🔔 on a launch to get a reminder 10 minutes before.</p></div>
+  <div class="adslot" id="ad"></div>
+</aside>
+<section id="detail" aria-live="polite"></section>
+<div id="toasts"></div>
+
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script src="/assets/live.js?v=1"></script>
+<script>
+{
+const {$,esc,ago,toast,store,mapInit,sheet,minOnMobile}=HW;
+const API='https://ll.thespacedevs.com/2.3.0/launches/';
+const st=store('rl_');
+const S={up:[],past:[],tab:'up',rem:new Set(st.get('rem',[])),fired:new Set()};
+const SCOL={Go:'#3ad07a',TBC:'#ffd23f',TBD:'#9a94b8',Hold:'#ff9a1f',Success:'#3ad07a',Failure:'#ff4b4b','In Flight':'#2fb6ff',Partial:'#ffb23d'};
+let ready=false;
+const map=mapInit({center:[-60,25],zoom:1.5,onLoad:()=>{
+  map.addSource('p',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+  map.addLayer({id:'pg',type:'circle',source:'p',paint:{'circle-color':'#ff7a2e','circle-radius':['interpolate',['linear'],['zoom'],1,9,8,22],'circle-blur':1,'circle-opacity':.6}});
+  map.addLayer({id:'p',type:'circle',source:'p',paint:{'circle-color':'#ffb27a','circle-radius':['interpolate',['linear'],['zoom'],1,4,8,8],'circle-stroke-color':'#08070f','circle-stroke-width':1.5}});
+  map.addLayer({id:'pl',type:'symbol',source:'p',minzoom:3,layout:{'text-field':['get','n'],'text-size':12,'text-offset':[0,1.2],'text-anchor':'top','text-font':['Noto Sans Regular']},paint:{'text-color':'#ffd9c4','text-halo-color':'#08070f','text-halo-width':1.5}});
+  map.on('click','p',e=>open(e.features[0].properties.id));
+  map.on('mouseenter','p',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','p',()=>map.getCanvas().style.cursor='');
+  ready=true;draw()}});
+
+const norm=r=>({id:r.id,name:r.name,mission:r.mission?.name||r.name.split('|').pop().trim(),rocket:r.rocket?.configuration?.full_name||r.rocket?.configuration?.name||r.name.split('|')[0].trim(),
+  lsp:r.launch_service_provider?.name||'',net:Date.parse(r.net),prec:r.net_precision?.abbrev||'',status:r.status?.abbrev||'',statusName:r.status?.name||'',
+  pad:r.pad?.name||'',loc:r.pad?.location?.name||'',lat:+r.pad?.latitude,lon:+r.pad?.longitude,img:r.image?.thumbnail_url||r.image?.image_url||'',imgBig:r.image?.image_url||'',
+  desc:r.mission?.description||'',orbit:r.mission?.orbit?.name||'',prob:r.probability,weather:r.weather_concerns,url:r.url,live:r.webcast_live,year:r.orbital_launch_attempt_count_year});
+async function get(kind,ttl){
+  const c=st.get('c_'+kind,null);if(c&&Date.now()-c.t<ttl)return c.d;
+  try{const j=await (await fetch(API+(kind==='up'?'upcoming/?limit=40&mode=normal&hide_recent_previous=true':'previous/?limit=25&mode=normal'))).json();
+    if(!j.results)throw 0;const d=j.results.map(norm);st.set('c_'+kind,{t:Date.now(),d});return d}catch{return c?c.d:null}
+}
+async function load(){
+  const [u,p]=await Promise.all([get('up',8*6e4),get('past',30*6e4)]);
+  if(u)S.up=u.filter(x=>x.net>Date.now()-3*36e5).sort((a,b)=>a.net-b.net);if(p)S.past=p.sort((a,b)=>b.net-a.net);
+  if(!u&&!p){$('#list').innerHTML='<div class="empty">Launch data is busy right now. Trying again in a few minutes…</div>';return}
+  $('#live').classList.add('on');$('#liveTxt').textContent='Live · updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  draw();
+}
+const when=t=>new Date(t).toLocaleString([], {weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function cd(t){let s=Math.round((t-Date.now())/1e3);const neg=s<0;s=Math.abs(s);const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;
+  return(neg?'T+ ':'T− ')+(d?d+'d ':'')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')}
+function hero(){
+  const n=S.up.find(x=>x.net>Date.now()-15*6e4);if(!n){$('#hero').innerHTML='';return}
+  $('#hero').innerHTML=`<div class="hero" data-id="${esc(n.id)}">${n.img?`<img src="${esc(n.imgBig||n.img)}" alt="">`:''}<div class="ov"><small>Next launch · ${esc(n.lsp)}</small><h3>${esc(n.mission)}</h3>
+    <div class="cd" id="cd">${cd(n.net)}</div><small>${esc(n.rocket)} · ${esc(n.loc)} · ${when(n.net)}${n.prec&&n.prec!=='Sec'&&n.prec!=='Min'?' (approx.)':''}</small></div></div>`;
+  $('#hero .hero').onclick=()=>open(n.id);
+}
+function draw(){
+  const now=Date.now(),n=S.up.find(x=>x.net>now-15*6e4);
+  $('#stNext').textContent=n?ago(n.net).replace('in ',''):'–';$('#st7').textContent=S.up.filter(x=>x.net>now&&x.net<now+7*864e5).length||'–';
+  $('#stYear').textContent=S.past[0]?.year??'–';
+  hero();
+  if(ready){const pads=new Map();for(const l of S.up)if(isFinite(l.lat)&&!pads.has(l.pad))pads.set(l.pad,l);
+    map.getSource('p').setData({type:'FeatureCollection',features:[...pads.values()].map(l=>({type:'Feature',geometry:{type:'Point',coordinates:[l.lon,l.lat]},properties:{id:l.id,n:l.loc.split(',')[0]}}))})}
+  const a=S.tab==='up'?S.up:S.past;
+  $('#list').innerHTML=a.length?a.map(l=>`<div class="q" data-id="${esc(l.id)}" tabindex="0"><div class="ic">${new Date(l.net).toLocaleDateString([], {day:'numeric'})}<br>${new Date(l.net).toLocaleDateString([], {month:'short'})}</div>
+    <div><h4>${esc(l.mission)}</h4><p><span class="stt" style="background:${SCOL[l.status]||'#9a94b8'}">${esc(l.status||'?')}</span> ${esc(l.rocket)} · ${esc(l.lsp)}</p></div>
+    <div class="ago">${S.tab==='up'?`<button class="bell" data-bell="${esc(l.id)}" aria-label="Remind me">${S.rem.has(l.id)?'🔔':'🔕'}</button>`:ago(l.net)}</div></div>`).join(''):'<div class="empty">Loading launches…</div>';
+}
+function open(id){
+  const l=[...S.up,...S.past].find(x=>x.id===id);if(!l)return;
+  if(isFinite(l.lat))map.flyTo({center:[l.lon,l.lat],zoom:Math.max(map.getZoom(),5),speed:1.3});
+  const d=$('#detail');
+  d.innerHTML=`<button class="x" aria-label="Close">×</button>${l.img?`<img src="${esc(l.img)}" alt="" style="width:100%;height:140px;object-fit:cover;border-radius:12px;margin-bottom:12px">`:''}
+  <div class="dh" style="display:block"><h3>${esc(l.mission)}</h3><small>${esc(l.rocket)} · ${esc(l.lsp)}</small></div>
+  <dl><dt>Status</dt><dd><span class="stt" style="background:${SCOL[l.status]||'#9a94b8'}">${esc(l.statusName)}</span></dd><dt>Launch time</dt><dd>${when(l.net)}</dd>
+  ${l.net>Date.now()?`<dt>Countdown</dt><dd id="dcd">${cd(l.net)}</dd>`:''}<dt>Launch site</dt><dd>${esc(l.pad)}<br><small style="color:var(--mute)">${esc(l.loc)}</small></dd>
+  ${l.orbit?`<dt>Orbit</dt><dd>${esc(l.orbit)}</dd>`:''}${l.prob!=null&&l.prob>=0?`<dt>Weather go</dt><dd>${l.prob}%</dd>`:''}</dl>
+  ${l.desc?`<p class="tip" style="margin:0 0 12px;color:var(--ink);opacity:.85">${esc(l.desc)}</p>`:''}
+  <div class="acts"><a class="pri" href="https://www.youtube.com/results?search_query=${encodeURIComponent(l.name+' launch live')}" target="_blank" rel="noopener">Watch live</a>${l.net>Date.now()?`<button data-bell="${esc(l.id)}">${S.rem.has(l.id)?'🔔 Reminder on':'🔕 Remind me'}</button>`:''}</div>`;
+  d.classList.add('show');d.querySelector('.x').onclick=()=>d.classList.remove('show');minOnMobile();d.dataset.id=id;
+}
+async function bell(id){
+  if(S.rem.has(id))S.rem.delete(id);else{S.rem.add(id);if('Notification'in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch{}}toast('Reminder set: 10 minutes before launch (keep this tab open)')}
+  st.set('rem',[...S.rem]);draw();if($('#detail').classList.contains('show')&&$('#detail').dataset.id===id)open(id);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bell]');if(b){e.stopPropagation();bell(b.dataset.bell);return}const q=e.target.closest('.q');if(q)open(q.dataset.id)},true);
+$('#list').addEventListener('keydown',e=>{if(e.key==='Enter')open(e.target.dataset.id)});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));draw()});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#detail').classList.remove('show')});
+setInterval(()=>{const n=S.up.find(x=>x.net>Date.now()-15*6e4);if(n&&$('#cd'))$('#cd').textContent=cd(n.net);
+  const did=$('#detail').dataset.id,dl=S.up.find(x=>x.id===did);if(dl&&$('#dcd'))$('#dcd').textContent=cd(dl.net);
+  for(const l of S.up)if(S.rem.has(l.id)&&!S.fired.has(l.id)&&l.net-Date.now()<10*6e4&&l.net>Date.now()){S.fired.add(l.id);toast(`🚀 ${l.mission} launches in ${Math.ceil((l.net-Date.now())/6e4)} min`,15000);
+    if('Notification'in window&&Notification.permission==='granted'){try{new Notification('Launch in 10 minutes',{body:l.mission+' · '+l.rocket,icon:'logo.svg?v=1'})}catch{}}}},1000);
+sheet();load();setInterval(load,8*6e4);
+}
+</script>
+</body>
+</html>

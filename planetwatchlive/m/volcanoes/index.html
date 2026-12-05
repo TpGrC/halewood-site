@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VolcanoesLive — Live Volcano Activity Map</title>
+<meta name="description" content="VolcanoesLive: which volcanoes are erupting right now. Live world volcano map with alert levels, latest reports and volcanoes near you.">
+<meta name="theme-color" content="#0f0b0a">
+<link rel="icon" href="logo.svg?v=2">
+<link rel="canonical" href="https://halewoodsystems.com/planetwatchlive/#volcanoes">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: observatory bulletin, sober and exact
+   IDEA: a volcano observatory's status board
+   PICTURE: the globe with glowing vents along the Ring of Fire
+   COLOUR: basalt black, lava orange, official alert colours (green/yellow/orange/red)
+   TYPE/LAYOUT: Inter Tight numbers; side console + full-bleed map */
+:root{--bg:#0f0b0a;--panel:#171110;--line:#2e2320;--ink:#f3ece8;--mute:#a1928c;--acc:#ff5a1f;
+--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>if(window.self!==window.top)document.documentElement.classList.add('embed');else location.replace('/planetwatchlive/#volcanoes')</script>
+<style>html.embed .logo{display:none!important}html.embed a.logo+*{margin-left:0}</style>
+</head>
+<body>
+
+<style>
+header{position:fixed;inset:0 0 auto 0;z-index:5;display:flex;align-items:center;gap:14px;padding:calc(10px + var(--st)) 16px 10px;background:linear-gradient(#0f0b0aee,#0f0b0a00);pointer-events:none}
+header>*{pointer-events:auto}
+.logo{display:flex;align-items:center;gap:9px;font:800 20px/1 'Inter Tight',sans-serif;letter-spacing:-.02em;color:inherit;text-decoration:none}
+.logo img{width:30px;height:30px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);background:#171110cc;border:1px solid var(--line);padding:4px 9px;border-radius:99px;white-space:nowrap}
+.live i{width:8px;height:8px;border-radius:50%;background:#555}
+.live.on i{background:#30d158;box-shadow:0 0 0 0 #30d15880;animation:lp 2s infinite}
+@keyframes lp{70%{box-shadow:0 0 0 8px #30d15800}}
+.stats{margin-left:auto;display:flex;gap:8px}
+.stat{background:#171110dd;border:1px solid var(--line);border-radius:10px;padding:6px 11px;text-align:right;white-space:nowrap}
+.stat b{display:block;font:700 17px/1.1 'Inter Tight',sans-serif}.stat span{font-size:11px;color:var(--mute)}
+@media(max-width:760px){.stats .stat:nth-child(3){display:none}.logo span{display:none}}
+#map{position:fixed;inset:0}
+.maplibregl-ctrl-attrib{font-size:10px}.maplibregl-ctrl-bottom-right{bottom:var(--sb)}
+</style>
+<header>
+  <a class="logo" href="/" title="Halewood Systems"><img src="logo.svg?v=2" alt=""><span>VolcanoesLive</span></a>
+  <div class="live" id="live"><i></i><em id="liveTxt" style="font-style:normal">Loading…</em></div>
+  <div class="stats">
+    <div class="stat"><b id="stActive">–</b><span>active now</span></div>
+    <div class="stat"><b id="stAlert">–</b><span>on alert (US)</span></div>
+    <div class="stat"><b id="stNew">–</b><span>latest report</span></div>
+  </div>
+</header>
+<div id="map" role="application" aria-label="Volcano map"></div>
+
+<style>
+#side{position:fixed;z-index:4;left:12px;top:calc(70px + var(--st));bottom:12px;width:360px;display:flex;flex-direction:column;background:#171110f2;border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(8px);overflow:hidden}
+.ctl{padding:12px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+input[type=search]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 11px;font-size:12.5px;color:var(--mute);min-height:34px}
+.chip.on{border-color:var(--acc);color:var(--ink);background:#ff5a1f18}
+#list{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.q{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid #231a17;cursor:pointer}
+.q:hover,.q.sel{background:#22191600}
+.q:hover{background:#221916}
+.ic{width:40px;height:40px;border-radius:9px;display:grid;place-items:center}
+.q h4{margin:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q p{margin:2px 0 0;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ago{font-size:12px;color:var(--mute);white-space:nowrap;text-align:right}
+.empty{padding:30px 16px;color:var(--mute);text-align:center}
+.lv{display:inline-block;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:700;color:#111}
+#sheetBtn{display:none}
+@media(max-width:760px){
+ #side{left:0;right:0;width:auto;top:auto;bottom:0;height:46vh;border-radius:18px 18px 0 0;border-bottom:0;transition:height .25s;padding-bottom:var(--sb)}
+ #side.min{height:132px}
+ #sheetBtn{display:block;border:0;background:none;padding:8px 0 2px}
+ #sheetBtn i{display:block;margin:auto;width:42px;height:5px;border-radius:9px;background:#4a3a34}
+}
+#detail{position:fixed;z-index:6;right:12px;top:calc(76px + var(--st));width:340px;background:#171110f7;border:1px solid var(--line);border-radius:16px;padding:16px;display:none;box-shadow:0 20px 50px #0008}
+#detail.show{display:block}
+.dh{display:flex;gap:14px;align-items:center}.dh .ic{width:56px;height:56px;border-radius:12px}
+.dh h3{margin:0;font:700 18px/1.2 'Inter Tight';text-wrap:balance}.dh small{color:var(--mute)}
+.x{position:absolute;right:8px;top:8px;border:0;background:none;color:var(--mute);font-size:22px;width:40px;height:40px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0;font-size:13.5px}
+dt{color:var(--mute)}dd{margin:0;text-align:right}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts a,.acts button{display:block;text-align:center;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:600;min-height:44px}
+.acts .pri{background:var(--acc);border-color:var(--acc);color:#fff}
+@media(max-width:760px){#detail{left:8px;right:8px;width:auto;top:auto;bottom:calc(140px + var(--sb))}}
+#legend{position:fixed;z-index:3;right:12px;bottom:calc(30px + var(--sb));background:#171110dd;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:11.5px;color:var(--mute);display:grid;gap:4px}
+#legend span{display:flex;align-items:center;gap:6px}#legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+@media(max-width:760px){#legend{display:none}}
+#toasts{position:fixed;z-index:9;left:50%;transform:translateX(-50%);top:calc(68px + var(--st));display:grid;gap:8px;width:min(420px,92vw)}
+.toast{background:#221916;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px #0009;font-size:13.5px}
+</style>
+<aside id="side">
+  <button id="sheetBtn" aria-label="Expand or collapse list"><i></i></button>
+  <div class="ctl">
+    <input type="search" id="q" placeholder="Search volcano or country" autocomplete="off">
+    <div class="chips"><button class="chip" id="cNear">📍 Near me</button><button class="chip on" id="cGlobe">3D globe</button></div>
+  </div>
+  <div id="list"><div class="empty">Loading volcano reports…</div></div>
+</aside>
+<section id="detail" aria-live="polite"></section>
+<div id="legend">
+  <span><i style="background:#ff5a1f"></i>Erupting / active (global report)</span>
+  <span><i style="background:#e5212b"></i>Warning · red</span>
+  <span><i style="background:#ff9a1f"></i>Watch · orange</span>
+  <span><i style="background:#ffd23f"></i>Advisory · yellow</span>
+</div>
+<div id="toasts"></div>
+
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LV={RED:'#e5212b',ORANGE:'#ff9a1f',YELLOW:'#ffd23f',GREEN:'#3fbf6a'};
+const S={v:[],me:null,q:'',globe:true,t:0};
+function km(a,b,c,d){const R=Math.PI/180,x=Math.sin((c-a)*R/2)**2+Math.cos(a*R)*Math.cos(c*R)*Math.sin((d-b)*R/2)**2;return 12742*Math.asin(Math.sqrt(x))}
+const fmtKm=k=>Math.round(k).toLocaleString('en')+' km';
+function ago(ms){const s=(Date.now()-ms)/1e3;if(s<3600)return Math.max(1,Math.round(s/60))+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';const d=Math.round(s/86400);return d<45?d+' d ago':Math.round(d/30)+' mo ago'}
+const ICON=c=>`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="${c}22"/><path d="M8 31l9-15h6l9 15z" fill="${c}"/><path d="M17 16c-1-4 1-6 3-8 0 3 2 4 3 8z" fill="${c}" opacity=".7"/></svg>`;
+
+const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/dark',center:[150,10],zoom:1.6,attributionControl:{compact:true}});
+map.addControl(new maplibregl.NavigationControl(),'bottom-right');
+const pad=()=>map.setPadding(innerWidth>760?{left:372,top:60,right:0,bottom:0}:{left:0,top:60,right:0,bottom:innerHeight*.4});pad();addEventListener('resize',pad);
+let ready=false;
+map.on('style.load',()=>{
+  try{map.setProjection({type:'globe'})}catch{}
+  map.addSource('v',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+  map.addLayer({id:'glow',type:'circle',source:'v',paint:{'circle-color':['get','c'],'circle-radius':['interpolate',['linear'],['zoom'],1,10,8,28],'circle-blur':1,'circle-opacity':.55}});
+  map.addLayer({id:'v',type:'circle',source:'v',paint:{'circle-color':['get','c'],'circle-radius':['interpolate',['linear'],['zoom'],1,4,8,9],'circle-stroke-color':'#0f0b0a','circle-stroke-width':1.5}});
+  map.addLayer({id:'lbl',type:'symbol',source:'v',minzoom:3.5,layout:{'text-field':['get','n'],'text-size':12,'text-offset':[0,1.2],'text-anchor':'top','text-font':['Noto Sans Regular']},paint:{'text-color':'#ffd9c4','text-halo-color':'#0f0b0a','text-halo-width':1.5}});
+  map.on('click','v',e=>open(e.features[0].properties.id));
+  map.on('mouseenter','v',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','v',()=>map.getCanvas().style.cursor='');
+  ready=true;draw();
+});
+/* pulse */
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let la=0;
+(function anim(t){if(ready&&!still&&t-la>50){la=t;map.setPaintProperty('glow','circle-opacity',.3+.3*Math.sin(t/500))}requestAnimationFrame(anim)})(0);
+
+async function load(){
+  const out=new Map();let ok=false;
+  try{const j=await (await fetch('https://eonet.gsfc.nasa.gov/api/v3/events?category=volcanoes&status=open')).json();ok=true;
+    for(const e of j.events){const g=e.geometry[e.geometry.length-1],c=g.type==='Point'?g.coordinates:g.coordinates[0][0];
+      const m=e.title.match(/^(.*?)(?: Volcano)?,\s*(.+)$/)||[0,e.title,''];
+      out.set('e'+e.id,{id:'e'+e.id,name:m[1].replace(/ Volcano$/,''),country:m[2],lat:c[1],lon:c[0],ms:Date.parse(g.date),level:null,src:(e.sources[0]||{}).url||'',srcName:'Smithsonian Global Volcanism Program'})}}catch{}
+  try{const h=await (await fetch('https://volcanoes.usgs.gov/hans-public/api/volcano/getElevatedVolcanoes')).json();ok=true;
+    const det=await Promise.all(h.map(v=>fetch('https://volcanoes.usgs.gov/hans-public/api/volcano/getVolcano/'+v.vnum).then(r=>r.json()).catch(()=>null)));
+    h.forEach((v,i)=>{const d=det[i];if(!d||!isFinite(d.latitude))return;
+      for(const [k,o] of out)if(km(o.lat,o.lon,d.latitude,d.longitude)<15)out.delete(k);
+      out.set('u'+v.vnum,{id:'u'+v.vnum,name:v.volcano_name,country:'United States · '+(d.region||''),lat:d.latitude,lon:d.longitude,elev:d.elevation_meters,
+        ms:v.sent_unixtime*1e3,level:v.color_code,alert:v.alert_level,src:v.notice_url,srcName:v.obs_fullname})})}catch{}
+  if(!ok){$('#list').innerHTML='<div class="empty">Could not reach the volcano services. Retrying soon…</div>';return}
+  S.v=[...out.values()].sort((a,b)=>b.ms-a.ms);S.t=Date.now();draw();
+}
+const colOf=v=>LV[v.level]||'#ff5a1f';
+function draw(){
+  const q=S.q.trim().toLowerCase();let a=S.v.filter(v=>!q||(v.name+' '+v.country).toLowerCase().includes(q));
+  if(S.me){a.forEach(v=>v.d=km(S.me[1],S.me[0],v.lat,v.lon));a=a.slice().sort((x,y)=>x.d-y.d)}
+  if(ready)map.getSource('v').setData({type:'FeatureCollection',features:S.v.map(v=>({type:'Feature',geometry:{type:'Point',coordinates:[v.lon,v.lat]},properties:{id:v.id,n:v.name,c:colOf(v)}}))});
+  $('#stActive').textContent=S.v.length||'–';$('#stAlert').textContent=S.v.filter(v=>v.level&&v.level!=='GREEN').length||'0';
+  $('#stNew').textContent=S.v.length?ago(Math.max(...S.v.map(v=>v.ms))).replace(' ago',''):'–';
+  $('#live').classList.toggle('on',!!S.t);$('#liveTxt').textContent=S.t?'Live · checked '+new Date(S.t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'Loading…';
+  if(!S.v.length)return;
+  $('#list').innerHTML=a.length?a.map(v=>`<div class="q" data-id="${esc(v.id)}" tabindex="0"><div class="ic">${ICON(colOf(v))}</div>
+    <div><h4>${esc(v.name)}</h4><p>${v.level?`<span class="lv" style="background:${colOf(v)}">${esc(v.alert)}</span> `:''}${esc(v.country)}${S.me?' · '+fmtKm(v.d):''}</p></div>
+    <div class="ago">${ago(v.ms)}</div></div>`).join(''):'<div class="empty">No volcano matches.</div>';
+}
+function open(id){
+  const v=S.v.find(x=>x.id===id);if(!v)return;
+  map.flyTo({center:[v.lon,v.lat],zoom:Math.max(map.getZoom(),7),speed:1.4});
+  const d=$('#detail');
+  d.innerHTML=`<button class="x" aria-label="Close">×</button><div class="dh"><div class="ic">${ICON(colOf(v)).replace('width="40" height="40"','width="56" height="56"')}</div><div><h3>${esc(v.name)}</h3><small>${esc(v.country)}</small></div></div>
+  <dl>${v.level?`<dt>Alert level</dt><dd><span class="lv" style="background:${colOf(v)}">${esc(v.alert)} · ${esc(v.level)}</span></dd>`:'<dt>Status</dt><dd>Active (latest weekly report)</dd>'}
+  <dt>Last report</dt><dd>${new Date(v.ms).toLocaleDateString(undefined,{dateStyle:'medium'})} (${ago(v.ms)})</dd>
+  ${v.elev?`<dt>Elevation</dt><dd>${v.elev.toLocaleString('en')} m</dd>`:''}<dt>Location</dt><dd>${v.lat.toFixed(3)}, ${v.lon.toFixed(3)}</dd>
+  ${S.me?`<dt>Distance</dt><dd>${fmtKm(km(S.me[1],S.me[0],v.lat,v.lon))} from you</dd>`:''}<dt>Source</dt><dd>${esc(v.srcName)}</dd></dl>
+  <div class="acts">${v.src?`<a class="pri" href="${esc(v.src)}" target="_blank" rel="noopener">Official report</a>`:''}<a href="https://earthquake.usgs.gov/earthquakes/map/?extent=${v.lat-1},${v.lon-1}&extent=${v.lat+1},${v.lon+1}" target="_blank" rel="noopener">Nearby quakes</a></div>`;
+  d.classList.add('show');d.querySelector('.x').onclick=()=>d.classList.remove('show');
+  if(innerWidth<=760)$('#side').classList.add('min');
+}
+$('#list').addEventListener('click',e=>{const q=e.target.closest('.q');if(q)open(q.dataset.id)});
+$('#list').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.click()});
+let qt;$('#q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value;draw()},150)};
+$('#cGlobe').onclick=()=>{S.globe=!S.globe;$('#cGlobe').classList.toggle('on',S.globe);try{map.setProjection({type:S.globe?'globe':'mercator'})}catch{}};
+$('#sheetBtn').onclick=()=>$('#side').classList.toggle('min');
+let mk;
+$('#cNear').onclick=()=>{
+  if(S.me){S.me=null;mk?.remove();$('#cNear').classList.remove('on');draw();return}
+  if(!navigator.geolocation)return;
+  navigator.geolocation.getCurrentPosition(p=>{S.me=[p.coords.longitude,p.coords.latitude];$('#cNear').classList.add('on');
+    const el=document.createElement('div');el.style.cssText='width:16px;height:16px;border-radius:50%;background:#3d9bff;border:3px solid #fff;box-shadow:0 0 0 6px #3d9bff44';
+    mk?.remove();mk=new maplibregl.Marker({element:el}).setLngLat(S.me).addTo(map);map.flyTo({center:S.me,zoom:4});draw()},
+  ()=>{const d=document.createElement('div');d.className='toast';d.textContent='Allow location access to see volcanoes near you';$('#toasts').append(d);setTimeout(()=>d.remove(),5000)},{timeout:1e4})};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#detail').classList.remove('show')});
+load();setInterval(load,15*6e4);
+}
+</script>
+<script src="/assets/ads.js?v=1" async></script>
+</body>
+</html>

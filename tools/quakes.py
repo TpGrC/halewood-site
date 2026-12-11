@@ -206,9 +206,16 @@ def gr_slug(q):
     near = nearest(q['lat'], q['lon'], 1)[0][1]
     return f"{d:%Y-%m-%d-%H%M}-{str(q['mag']).replace('.', '-')}-richter-{slugify(near)}"
 
+ABROAD = [('ALBANIA','στην Αλβανία'),('MACEDONIA','στη Βόρεια Μακεδονία'),('BULGARIA','στη Βουλγαρία'),('TURKEY','στην Τουρκία'),('TURKIYE','στην Τουρκία'),
+          ('ITALY','στην Ιταλία'),('SICILY','στη Σικελία'),('SERBIA','στη Σερβία'),('CYPRUS','στην Κύπρο'),('LIBYA','στη Λιβύη'),('EGYPT','στην Αίγυπτο'),('MONTENEGRO','στο Μαυροβούνιο')]
+
 def gr_title(q):
     (dk, dn, dr) = nearest(q['lat'], q['lon'], 1)[0]
     where = f'{round(dk)} χλμ. {dr} από {dn}' if dk >= 3 else f'στην περιοχή {dn}'
+    if dk > 45:
+        for k, v in ABROAD:
+            if k in q.get('reg', '').upper():
+                return f'{v} ({where})'
     return where
 
 def gr_list(items, cur=None):
@@ -276,12 +283,12 @@ def gr_landing(recent):
 {FOOT_EL}
 <script>
 const B={gr},MC=m=>m<3?'#3fb6a8':m<4?'#9bd34a':m<5?'#ffd23f':m<6?'#ff9a2e':'#ff4b2b';
-const T={json.dumps([[n,a,b] for n,a,b in TOWNS], ensure_ascii=False)},D=['Β','ΒΑ','Α','ΝΑ','Ν','ΝΔ','Δ','ΒΔ'];
+const AB={json.dumps(dict(ABROAD), ensure_ascii=False)},T={json.dumps([[n,a,b] for n,a,b in TOWNS], ensure_ascii=False)},D=['Β','ΒΑ','Α','ΝΑ','Ν','ΝΔ','Δ','ΒΔ'];
 function near(la,lo){{let b=null;for(const[n,a,c]of T){{const p=Math.PI/180,x=Math.sin((la-a)*p/2)**2+Math.cos(a*p)*Math.cos(la*p)*Math.sin((lo-c)*p/2)**2,k=12742*Math.asin(Math.sqrt(x));if(!b||k<b[0]){{const y=Math.sin((lo-c)*p)*Math.cos(la*p),z=Math.cos(a*p)*Math.sin(la*p)-Math.sin(a*p)*Math.cos(la*p)*Math.cos((lo-c)*p);b=[k,n,D[Math.floor(((Math.atan2(y,z)*180/Math.PI+360)%360+22.5)/45)%8]]}}}}return b}}
 async function load(){{try{{const s=new Date(Date.now()-3*864e5).toISOString().slice(0,19);
 const r=await fetch(`https://www.seismicportal.eu/fdsnws/event/1/query?format=json&limit=60&orderby=time&minmag=2&starttime=${{s}}&minlat=${{B.minlat}}&maxlat=${{B.maxlat}}&minlon=${{B.minlon}}&maxlon=${{B.maxlon}}`);
-const j=await r.json();const f=new Intl.DateTimeFormat('el-GR',{{timeZone:'Europe/Athens',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}});
-document.getElementById('live').innerHTML='<ul class="list">'+j.features.map(e=>{{const p=e.properties,n=near(p.lat,p.lon),w=n[0]>=3?`${{Math.round(n[0])}} χλμ. ${{n[2]}} από ${{n[1]}}`:`στην περιοχή ${{n[1]}}`,m=(+p.mag).toFixed(1);
+const j=await r.json();const f=new Intl.DateTimeFormat('el-GR',{{timeZone:'Europe/Athens',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}});
+document.getElementById('live').innerHTML='<ul class="list">'+j.features.map(e=>{{const p=e.properties,n=near(p.lat,p.lon),w0=n[0]>=3?`${{Math.round(n[0])}} χλμ. ${{n[2]}} από ${{n[1]}}`:`στην περιοχή ${{n[1]}}`,ab=n[0]>45?Object.keys(AB).find(k=>(p.flynn_region||'').toUpperCase().includes(k)):null,w=ab?`${{AB[ab]}} (${{w0}})`:w0,m=(+p.mag).toFixed(1);
 const ago=Math.round((Date.now()-new Date(p.time))/6e4),a=ago<60?`πριν ${{ago}}′`:ago<1440?`πριν ${{Math.round(ago/60)}} ώρες`:'';
 return `<li><span class="m" style="background:${{MC(+p.mag)}}">${{m.replace('.',',')}}</span><a href="/tectorra/">${{w}}<small>${{f.format(new Date(p.time))}} · βάθος ${{Math.round(p.depth)}} χλμ. ${{a?'· '+a:''}}</small></a></li>`}}).join('')+'</ul>';
 document.getElementById('upd').textContent='Ζωντανά · τελευταία ενημέρωση '+new Date().toLocaleTimeString('el-GR',{{timeZone:'Europe/Athens'}})}}catch(e){{}}}}

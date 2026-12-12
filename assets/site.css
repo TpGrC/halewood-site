@@ -279,3 +279,92 @@ a.card,.card{transition:border-color .2s,box-shadow .2s,transform .2s}a.card:hov
 .show.pw{background:radial-gradient(120% 140% at 100% 0%,#2fd0a6 0%,transparent 55%),linear-gradient(135deg,#0b3a40,#070b12);margin:0 0 22px}
 .show.pw:hover .tqa svg{transform:rotate(-4deg) scale(1.03)}
 .socials{display:flex;gap:10px;margin:14px 0 0}.socials a{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);color:var(--txt);background:#fff;transition:transform .15s,color .15s}.socials a:hover{transform:translateY(-2px);color:var(--acc,#2563eb)}
+
+/* =====================================================================
+   Corporate look (2026-12-12): black header, hero and footer, crisp edges,
+   one electric-blue accent. Overrides the rules above; content is unchanged.
+   ===================================================================== */
+:root{--acc:#1f6bff;--acc-d:#0f55e0;--ink:#05070a;--ink2:#0d1117;--edge:#232a35;--soft:#9aa5b4;--r:4px;--bg2:#f4f6f9;--line:#e3e7ed}
+body{letter-spacing:-.003em}
+h1,h2{letter-spacing:-.03em;font-weight:800}
+h3{font-weight:700}
+/* header */
+.nav{background:rgba(5,7,10,.96);border-bottom:1px solid var(--edge);backdrop-filter:saturate(1.2) blur(10px)}
+.nav .wrap{height:68px}
+.nav .brand b{color:#fff}.nav .brand small{color:var(--soft)}
+.menu a{color:#d5dbe4;border-radius:0;font-weight:600;position:relative}
+.menu>li>a:after{content:"";position:absolute;left:12px;right:12px;bottom:-2px;height:2px;background:var(--acc);transform:scaleX(0);transition:transform .2s}
+.menu>li>a:hover,.menu a.on{background:transparent;color:#fff}
+.menu>li>a:hover:after,.menu>li>a.on:after{transform:scaleX(1)}
+.menu .sub{background:#0b0f15;border:1px solid var(--edge);border-radius:var(--r);box-shadow:0 24px 50px -10px rgba(0,0,0,.7)}
+.menu .sub a,.menu .sub a.lvi b{color:#e6ebf2}.menu .sub small{color:var(--soft)}
+.menu .sub a:hover,.menu .sub a.lvi:hover{background:#151b24;border-radius:2px;color:#fff}
+.menu .sub a.lvi img{border-radius:6px}
+.langpick,.burger{background:#0b0f15;color:#e6ebf2;border:1px solid var(--edge);border-radius:var(--r)}
+/* buttons */
+.btn{border-radius:var(--r);font-weight:700;letter-spacing:.01em}
+.btn.p{background:var(--acc)}.btn.p:hover{background:var(--acc-d);box-shadow:0 8px 24px -8px rgba(31,107,255,.7)}
+.btn.g{border-color:#c4ccd8;background:transparent}
+.btn.w{background:#fff;color:var(--ink)}
+.btn.off{background:#eceff3}
+/* dark heroes (text pages such as About and Legal stay light) */
+.hero:not(:has(.doc)){background:radial-gradient(70% 90% at 85% 0%,rgba(31,107,255,.22),transparent 60%),linear-gradient(180deg,#05070a,#0b0f15);color:#fff;border-bottom:1px solid var(--edge)}
+.hero:not(:has(.doc)) .lead,.hero:not(:has(.doc)) .meta,.hero:not(:has(.doc)) .updated{color:#b4bfcc}
+.hero:not(:has(.doc)) .ticks li{color:#d5dbe4}
+.hero:not(:has(.doc)) .crumb{color:var(--soft)}.hero:not(:has(.doc)) .crumb a{color:#8fb4ff}
+.hero:not(:has(.doc)) .btn.g{color:#fff;border-color:#3a4452}.hero:not(:has(.doc)) .btn.g:hover{border-color:#8792a8}
+.hero:not(:has(.doc)) .btn.off{background:#161c25;color:#7f8a99}
+.hero:not(:has(.doc)) .dl{background:#0d1219;border-color:var(--edge)}
+.hero:not(:has(.doc)) .shot{border-color:var(--edge);box-shadow:0 40px 90px -30px rgba(0,0,0,.9)}
+.hero:not(:has(.doc)) .badge{background:transparent}
+.hero:not(:has(.doc)) .badge.live{color:#3ddc97;border-color:#1d5c43}.hero:not(:has(.doc)) .badge.soon{color:#ffb547;border-color:#5c4419}.hero:not(:has(.doc)) .badge.free{color:#8fb4ff;border-color:#24407a}
+.hero:not(:has(.doc)) .pphone,.hero:not(:has(.doc)) .stage .phone{background:#1a212c}
+.hero:not(:has(.doc)) h1 a{color:#fff}
+/* small corporate kicker above every dark hero title */
+.hero:not(:has(.doc)) h1:before{content:"Halewood Systems";display:block;font-size:13px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--acc);margin-bottom:18px;line-height:1}
+.hero:not(:has(.doc)):has(.crumb) h1:before{display:none}
+/* home */
+.hero.hmin{padding:96px 0 72px;border-bottom:0}
+.hero.hmin h1{font-size:clamp(40px,6vw,76px);line-height:1.02;max-width:980px}
+.hero.hmin .lead{font-size:20px;max-width:700px}
+.hero.hmin+.shows{background:#0b0f15;padding:8px 0 80px}
+.show{border-radius:var(--r);border:1px solid rgba(255,255,255,.08);transition:border-color .25s,transform .25s}
+.show:hover{border-color:rgba(255,255,255,.28);transform:translateY(-3px)}
+.show h2{font-size:clamp(28px,3.2vw,40px)}
+.show .st:before{content:"";display:block;width:36px;height:3px;background:#fff;margin-bottom:18px;opacity:.85}
+.wra img,.kfa img{border-radius:var(--r) var(--r) 0 0}.dnm{border-radius:var(--r)}
+.gma img{border-radius:12px}
+/* sections, cards, tables */
+section{padding:88px 0}
+.alt{background:var(--bg2)}
+.card,.plan,.cat,.gallery figure,.tablewrap,details,.dlist,.dl,.box{border-radius:var(--r)}
+.card,.plan{border-color:#dfe4eb}
+a.card:hover,.card.hov:hover,.cat:hover{border-color:var(--ink);box-shadow:0 18px 40px -24px rgba(5,7,10,.45)}
+.plan.hl{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+th{background:#f0f2f5;text-transform:uppercase;font-size:12.5px;letter-spacing:.06em}
+.famhead{border-bottom-color:var(--ink)}
+.rows li{border-radius:2px}
+.ico,.ico img{border-radius:10px}
+/* closing bands */
+.band{background:linear-gradient(180deg,#0b0f15,#05070a);border-top:1px solid var(--edge);padding:88px 28px}
+.band+.band{background:#05070a;padding-top:0}
+.band h2{font-size:clamp(28px,3.4vw,42px)}
+.band .lead a{color:#8fb4ff!important}
+/* footer */
+.foot{background:#05070a;color:#8d98a8;border-top:1px solid var(--edge)}
+.foot .brand b{color:#fff}.foot .brand small{color:var(--soft)}
+.foot h4{color:#fff;text-transform:uppercase;letter-spacing:.14em;font-size:12px}
+.foot a:hover{color:#fff}
+.foot .base{border-top-color:var(--edge);font-size:13px}
+.foot .mail{color:#8fb4ff;font-weight:600}
+.socials a{background:transparent;border-color:var(--edge);color:#d5dbe4;border-radius:var(--r)}
+:focus-visible{outline-color:#5b93ff}
+@media(max-width:900px){
+  .menu{top:68px;background:#05070a;border-bottom:1px solid var(--edge)}
+  .menu>li>a:after{display:none}
+  .menu .sub{background:transparent;border:0;box-shadow:none}
+  .hero.hmin{padding:64px 0 48px}
+}
+.show:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,7,10,.62) 0%,rgba(5,7,10,.35) 45%,rgba(5,7,10,0) 75%);z-index:0;pointer-events:none}
+.show .sa{z-index:1}
+.hero.hmin h1{font-size:clamp(38px,5.2vw,66px)}

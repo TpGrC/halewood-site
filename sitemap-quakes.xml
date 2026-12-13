@@ -2,6 +2,14 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://halewoodsystems.com/seismos-tora/</loc><changefreq>always</changefreq></url>
 <url><loc>https://halewoodsystems.com/tectorra/earthquakes/</loc><changefreq>hourly</changefreq></url>
+<url><loc>https://halewoodsystems.com/seismos/2026-12-13-1100-3-7-richter-kythira/</loc><lastmod>2026-12-13</lastmod></url>
+<url><loc>https://halewoodsystems.com/seismos/2026-12-13-0848-2-5-richter-lixoyri/</loc><lastmod>2026-12-13</lastmod></url>
+<url><loc>https://halewoodsystems.com/seismos/2026-12-13-0837-3-5-richter-amaliada/</loc><lastmod>2026-12-13</lastmod></url>
+<url><loc>https://halewoodsystems.com/seismos/2026-12-13-0828-3-3-richter-kasos/</loc><lastmod>2026-12-13</lastmod></url>
+<url><loc>https://halewoodsystems.com/seismos/2026-12-13-0720-3-5-richter-kasos/</loc><lastmod>2026-12-13</lastmod></url>
+<url><loc>https://halewoodsystems.com/seismos/2026-12-13-0528-2-9-richter-florina/</loc><lastmod>2026-12-13</lastmod></url>
+<url><loc>https://halewoodsystems.com/seismos/2026-12-13-0215-2-7-richter-kerkyra/</loc><lastmod>2026-12-13</lastmod></url>
+<url><loc>https://halewoodsystems.com/seismos/2026-12-13-0206-2-8-richter-kythira/</loc><lastmod>2026-12-13</lastmod></url>
 <url><loc>https://halewoodsystems.com/seismos/2026-12-13-0125-2-6-richter-lesvos/</loc><lastmod>2026-12-12</lastmod></url>
 <url><loc>https://halewoodsystems.com/seismos/2026-12-13-0108-2-6-richter-lesvos/</loc><lastmod>2026-12-12</lastmod></url>
 <url><loc>https://halewoodsystems.com/seismos/2026-12-12-2321-2-6-richter-alonnisos/</loc><lastmod>2026-12-12</lastmod></url>
@@ -318,6 +326,9 @@
 <url><loc>https://halewoodsystems.com/seismos/2026-11-11-0548-3-0-richter-kissamos/</loc><lastmod>2026-11-11</lastmod></url>
 <url><loc>https://halewoodsystems.com/seismos/2026-11-11-0532-3-3-richter-kissamos/</loc><lastmod>2026-11-11</lastmod></url>
 <url><loc>https://halewoodsystems.com/seismos/2026-11-11-0423-3-0-richter-ierapetra/</loc><lastmod>2026-11-11</lastmod></url>
+<url><loc>https://halewoodsystems.com/tectorra/earthquakes/2026-12-13-0855-m5-0-mariana-islands-region/</loc><lastmod>2026-12-13</lastmod></url>
+<url><loc>https://halewoodsystems.com/tectorra/earthquakes/2026-12-13-0839-m5-1-santa-cruz-islands/</loc><lastmod>2026-12-13</lastmod></url>
+<url><loc>https://halewoodsystems.com/tectorra/earthquakes/2026-12-13-0115-m5-0-mariana-islands-region/</loc><lastmod>2026-12-13</lastmod></url>
 <url><loc>https://halewoodsystems.com/tectorra/earthquakes/2026-12-12-2152-m5-3-south-of-fiji-islands/</loc><lastmod>2026-12-12</lastmod></url>
 <url><loc>https://halewoodsystems.com/tectorra/earthquakes/2026-12-12-1309-m5-1-reykjanes-ridge/</loc><lastmod>2026-12-12</lastmod></url>
 <url><loc>https://halewoodsystems.com/tectorra/earthquakes/2026-12-12-1120-m5-4-molucca-sea/</loc><lastmod>2026-12-12</lastmod></url>

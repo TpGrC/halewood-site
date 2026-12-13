@@ -208,7 +208,7 @@ def main_html(lang, old):
     wr, gm, tq, ig, pw = (link(old, c) for c in ('wr', 'gm', 'tq', 'ig', 'pw'))
     dn = link(old, 'dn')
     svc = re.search(r'<a class="btn p" href="([^"]+)"', old).group(1)
-    sup = re.search(r'<a class="btn p" href="([^"]+support[^"]*)"', old).group(1)
+    sup = pre + '/contact/'
     nw = news(lang)
     a = lambda h, txt, cls='': f'<a class="{cls}" href="{h}">{txt}{ARROW}</a>'
     extra = '<li>' + a('/seismos-tora/', 'Σεισμός τώρα – Ελλάδα') + '</li>' if lang == 'el' else ''

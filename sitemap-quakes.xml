@@ -2,6 +2,9 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://halewoodsystems.com/seismos-tora/</loc><changefreq>always</changefreq></url>
 <url><loc>https://halewoodsystems.com/tectorra/earthquakes/</loc><changefreq>hourly</changefreq></url>
+<url><loc>https://halewoodsystems.com/seismos/2026-12-14-2210-2-8-richter-zakynthos/</loc><lastmod>2026-12-14</lastmod></url>
+<url><loc>https://halewoodsystems.com/seismos/2026-12-14-1951-2-5-richter-lesvos/</loc><lastmod>2026-12-14</lastmod></url>
+<url><loc>https://halewoodsystems.com/seismos/2026-12-14-1336-2-6-richter-kissamos/</loc><lastmod>2026-12-14</lastmod></url>
 <url><loc>https://halewoodsystems.com/seismos/2026-12-14-0301-3-0-richter-kissamos/</loc><lastmod>2026-12-14</lastmod></url>
 <url><loc>https://halewoodsystems.com/seismos/2026-12-14-0212-2-7-richter-zakynthos/</loc><lastmod>2026-12-14</lastmod></url>
 <url><loc>https://halewoodsystems.com/seismos/2026-12-14-0152-2-7-richter-livadeia/</loc><lastmod>2026-12-13</lastmod></url>
@@ -38,6 +41,7 @@
 <url><loc>https://halewoodsystems.com/seismos/2026-12-12-0254-2-8-richter-samos/</loc><lastmod>2026-12-12</lastmod></url>
 <url><loc>https://halewoodsystems.com/seismos/2026-12-12-0059-3-1-richter-kissamos/</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://halewoodsystems.com/seismos/2026-12-12-0014-3-0-richter-mesologgi/</loc><lastmod>2026-12-11</lastmod></url>
+<url><loc>https://halewoodsystems.com/seismos/2026-12-11-2336-2-5-richter-kissamos/</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://halewoodsystems.com/seismos/2026-12-11-2213-2-6-richter-siteia/</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://halewoodsystems.com/seismos/2026-12-11-1713-3-5-richter-siteia/</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://halewoodsystems.com/seismos/2026-12-11-1643-2-5-richter-kissamos/</loc><lastmod>2026-12-11</lastmod></url>
@@ -335,6 +339,9 @@
 <url><loc>https://halewoodsystems.com/seismos/2026-11-11-0548-3-0-richter-kissamos/</loc><lastmod>2026-11-11</lastmod></url>
 <url><loc>https://halewoodsystems.com/seismos/2026-11-11-0532-3-3-richter-kissamos/</loc><lastmod>2026-11-11</lastmod></url>
 <url><loc>https://halewoodsystems.com/seismos/2026-11-11-0423-3-0-richter-ierapetra/</loc><lastmod>2026-11-11</lastmod></url>
+<url><loc>https://halewoodsystems.com/tectorra/earthquakes/2026-12-14-1453-m5-2-off-east-coast-of-kamchatka/</loc><lastmod>2026-12-14</lastmod></url>
+<url><loc>https://halewoodsystems.com/tectorra/earthquakes/2026-12-14-1008-m5-7-kamchatka-peninsula-russia/</loc><lastmod>2026-12-14</lastmod></url>
+<url><loc>https://halewoodsystems.com/tectorra/earthquakes/2026-12-14-0455-m5-1-solomon-islands/</loc><lastmod>2026-12-14</lastmod></url>
 <url><loc>https://halewoodsystems.com/tectorra/earthquakes/2026-12-14-0209-m5-2-tonga/</loc><lastmod>2026-12-14</lastmod></url>
 <url><loc>https://halewoodsystems.com/tectorra/earthquakes/2026-12-13-2209-m5-2-oaxaca-mexico/</loc><lastmod>2026-12-13</lastmod></url>
 <url><loc>https://halewoodsystems.com/tectorra/earthquakes/2026-12-13-2113-m5-4-gansu-ningxia-border-reg-china/</loc><lastmod>2026-12-13</lastmod></url>

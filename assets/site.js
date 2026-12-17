@@ -63,3 +63,6 @@
 (function(){if(document.body&&document.body.classList.contains('sp-page'))return;var a=document.createElement('script');a.src='/assets/ads.js?v=1';a.async=true;document.head.appendChild(a)})();
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#hwConsent');if(!a)return;e.preventDefault();window.googlefc=window.googlefc||{};googlefc.callbackQueue=googlefc.callbackQueue||[];googlefc.callbackQueue.push({'CONSENT_DATA_READY':function(){googlefc.showRevocationMessage()}});});
 (function(){if(!document.querySelector('link[href^="/assets/shop.css"]')){var c=document.createElement('link');c.rel='stylesheet';c.href='/assets/shop.css?v=1';document.head.appendChild(c)}var j=document.createElement('script');j.src='/assets/shop.js?v=1';document.body.appendChild(j)})();
+
+/* in-page dropdowns (native select popups closed right after opening on some devices) */
+(function(){var s=document.createElement("script");s.src="/assets/dd.js?v=1";s.defer=true;document.head.appendChild(s);})();

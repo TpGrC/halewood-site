@@ -211,7 +211,6 @@ def main_html(lang, old):
     sup = pre + '/contact/'
     nw = news(lang)
     a = lambda h, txt, cls='': f'<a class="{cls}" href="{h}">{txt}{ARROW}</a>'
-    extra = '<li>' + a('/seismos-tora/', 'Σεισμός τώρα – Ελλάδα') + '</li>' if lang == 'el' else ''
     news_cards = ''.join(f'<a class="cn" href="{h}"><span class="cnk">{t["nk"]}</span><h3>{html.escape(ti)}</h3><p>{html.escape(de)}</p><span class="cnl">{t["more"]}{ARROW}</span></a>' for h, ti, de in nw)
     return f'''<main class="corp">
 <section class="c-hero">
@@ -230,7 +229,7 @@ def main_html(lang, old):
 <div class="c-pillars">
 <article class="c-pil"><a href="{wr}" class="c-pil-img c-pil-earth"><img alt="" src="/img/windrova/hero.jpg" loading="lazy" width="1440" height="810"/></a>
 <div class="c-pil-body"><span class="c-num">01</span><h3>{t["p1h"]}</h3><p>{t["p1t"]}</p>
-<ul class="c-links"><li>{a(wr,"Windrova")}</li><li>{a(tq,"Tectorra")}</li><li>{a(ig,"WildfireLive")}</li><li>{a(pw,"PlanetWatchLive")}</li>{extra}</ul></div></article>
+<ul class="c-links"><li>{a(wr,"Windrova")}</li></ul></div></article>
 <article class="c-pil"><a href="{svc}" class="c-pil-img c-pil-biz"><div class="c-doc"><b>Maria Lopez · 2026</b><i><i></i></i><p><span>Payslips</span><em class="ok">✓</em></p><p><span>Bank statements</span><em class="ok">✓</em></p><p><span>Receipts</span><em>…</em></p><p><span>Photo ID</span><em>…</em></p></div></a>
 <div class="c-pil-body"><span class="c-num">02</span><h3>{t["p2h"]}</h3><p>{t["p2t"]}</p>
 <ul class="c-links"><li>{a(dn,"DocNudge")}</li><li>{a(svc,t["b1"])}</li></ul></div></article>

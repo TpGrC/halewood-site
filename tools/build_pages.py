@@ -398,6 +398,13 @@ legal('cookies','Cookies','Cookie information for Halewood Systems websites.',f'
 
 # ---------- news, help, download centre ----------
 NEWS=[
+ ('windrova-spots','20 December 2026','Wind forecasts for 300 water-sport spots, and a free widget','Kitesurf, windsurf, surf and sailing forecasts in knots, in five languages, plus a wind widget any school or club can put on its site.',
+  '''<p><a href="https://windrova.com/spots/" target="_blank" rel="noopener">Windrova Spots</a> gives every rider and sailor a simple answer: is it on today?</p>
+<ul><li>299 spots around the world, from Tarifa and Dakhla to Maui, Cumbuco and Paros.</li><li>Wind and gusts in knots, wind direction, and the best hours marked in green for your sport.</li><li>Pages in English, Spanish, Portuguese, French and German.</li></ul>
+<h2>A free widget for schools and clubs</h2>
+<p>Kite schools, surf shops, sailing clubs and marinas can show the live forecast for their spot on their own website. Pick the spot, copy the code, paste it: <a href="https://windrova.com/widget/" target="_blank" rel="noopener">windrova.com/widget</a>. Free, no sign-up, no ads.</p>
+<h2>Windrova Premium</h2>
+<p>Premium adds wave height, wave period and swell maps, satellite, live lightning and hurricane tracking, from €2.49 a month.</p>'''),
  ('google-play','20 November 2026','Our games are coming to Google Play','Starfuse, Potion Sort, Triple Bloom, Skystack and Slipgate are getting real Android apps. Here is what changes and when.',
   '''<p>All five Halewood games are getting their own Android apps on Google Play: <a href="/products/starfuse/">Starfuse</a>, <a href="/products/potion-sort/">Potion Sort</a>, <a href="/products/triple-bloom/">Triple Bloom</a>, <a href="/products/skystack/">Skystack</a> and <a href="/products/slipgate/">Slipgate</a>. The Windrova weather app comes along with them.</p>
 <h2>What is different in the app?</h2>

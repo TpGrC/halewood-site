@@ -30,8 +30,10 @@
   const LIVE = [['/products/windrova/', 'Windrova', '/img/windrova-icon.png', 'Live weather map'], ['https://windrova.com/?show=quakes', 'Windrova · Earthquakes', '/img/windrova-icon.png', 'Live earthquakes worldwide'], ['https://windrova.com/?show=fires', 'Windrova · Wildfires', '/img/windrova-icon.png', 'Live wildfires worldwide']];
   const SVL = {en:'Services',el:'Υπηρεσίες',de:'Dienste',es:'Servicios',fr:'Services',it:'Servizi',pl:'Usługi',pt:'Serviços',ru:'Услуги',tr:'Hizmetler'};
   const WEB = L === 'el' ? ['/ypiresies/', 'Ιστοσελίδες & SEO'] : L === 'en' ? ['/services/', 'Websites & SEO'] : null;
-  const SV = [['/security/', 'Halewood Security'], ['/products/archstride/', 'Archstride'], ['/juno/', 'Juno · AI booking'], ['https://olive.halewoodsystems.com/', 'Olive · AI QR menu'], ['https://nod.halewoodsystems.com/', 'Nod · AI review replies'], ...(WEB ? [WEB] : [])];
-  const links = [[WEB ? WEB[0] : SV[0][0], SVL[L] || SVL.en, SV], ['/products/windrova/', LV[L] || LV.en, LIVE], ['/support/', W[2]]];
+  const SV = [['https://windrova.com/business/', 'Windrova Business', '/img/windrova-icon.png', 'Weather API, solar & risk alerts']];
+  const ARL = {en:'Archive',el:'Αρχείο',de:'Archiv',es:'Archivo',fr:'Archives',it:'Archivio',pl:'Archiwum',pt:'Arquivo',ru:'Архив',tr:'Arşiv'};
+  const AR = [['/security/', 'Halewood Security'], ['/products/archstride/', 'Archstride'], ['/juno/', 'Juno · AI booking'], ['https://olive.halewoodsystems.com/', 'Olive · AI QR menu'], ['https://nod.halewoodsystems.com/', 'Nod · AI review replies'], ...(WEB ? [WEB] : [])].map(x => [x[0], x[1] + ' <em style="opacity:.6;font-style:normal;font-size:.8em">· legacy</em>']);
+  const links = [['https://windrova.com/business/', SVL[L] || SVL.en, SV], ['/products/windrova/', LV[L] || LV.en, LIVE], [AR[0][0], ARL[L] || ARL.en, AR], ['/support/', W[2]]];
   const nav = document.getElementById('nav');
   if (nav) {
     nav.className = 'nav';

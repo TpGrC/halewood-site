@@ -141,6 +141,7 @@ def warnings():
         for it in v['items'][:3]:
             items.append((it['level'], cfeat.get(k, k), it['type'], it['area']))
     items.sort(key=lambda x: -x[0])
+    seen = set(); items = [it for it in items if not ((it[1], it[2]) in seen or seen.add((it[1], it[2])))]
     lvname = {2: 'Yellow', 3: 'Orange', 4: 'Red'}
     worst = items[0]
     lines = [f"{lvname.get(l, '')} · {c}: {ty}"[:46] for l, c, ty, a in items[:5]]
@@ -162,14 +163,15 @@ def hazards():
         if (NOW - to).days > 3 or p.get('eventtype') == 'DR': continue
         ty = {'EQ': 'Earthquake', 'TC': 'Tropical cyclone', 'FL': 'Flood', 'VO': 'Volcano', 'WF': 'Wildfire', 'DR': 'Drought'}.get(p.get('eventtype'), p.get('eventtype'))
         lo, la = f['geometry']['coordinates'][:2]
-        ev.append((lv, ty, (p.get('name') or p.get('country') or '')[:40], lo, la))
+        nm = (p.get('name') or p.get('country') or '').replace('Earthquake in ', '').replace('Earthquake ', '')
+        ev.append((lv, ty, nm[:40], lo, la))
     try:
         e = get('https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=7')
         for x in e['events']:
             gg = x['geometry'][-1]
             if gg['type'] != 'Point': continue
             c = (x['categories'][0] or {}).get('title', '')
-            if c in ('Wildfires', 'Severe Storms', 'Volcanoes'):
+            if c in ('Wildfires', 'Severe Storms', 'Volcanoes') and 'prescribed' not in x['title'].lower():
                 ev.append((2, c.rstrip('s') if c != 'Severe Storms' else 'Severe storm', x['title'][:40], gg['coordinates'][0], gg['coordinates'][1]))
     except Exception:
         pass

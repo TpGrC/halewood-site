@@ -101,7 +101,7 @@ function list(findings){var fail=findings.filter(function(f){return !f.ok&&f.sev
   if(f.days!==undefined)extra+=' <code>'+f.days+' days · '+esc(f.issuer||'')+'</code>';
   if(f.count)extra+=' <code>'+f.count+'</code>';
   if(f.provider)extra+=' <code>'+esc(f.provider)+'</code>';
-  var icon=f.ok?'<span class="hs-ok">✓</span>':(f.sev==='high'?'<span class="hs-hi">!</span>':'<span class="hs-x">✕</span>');
+  var icon=f.sev==='info'?'<span class="hs-ok" style="background:#98a2b3">i</span>':f.ok?'<span class="hs-ok">✓</span>':(f.sev==='high'?'<span class="hs-hi">!</span>':'<span class="hs-x">✕</span>');
   return '<details class="hs-row'+(f.ok?'':' bad')+'"><summary>'+icon+'<span>'+esc(d[0])+'</span><em class="sev-'+f.sev+'">'+(f.ok?'':f.sev)+'</em></summary><div class="hs-det"><p><b>'+T.why+':</b> '+esc(d[1])+'</p>'+(!f.ok&&d[2]?'<p><b>'+T.fix+':</b> '+esc(d[2])+'</p>':'')+(extra?'<p>'+extra+'</p>':'')+'</div></details>'}
  return (fail.length?'<h3>'+T.failed+' ('+fail.length+')</h3>'+fail.map(row).join(''):'')+'<h3>'+T.passed+' ('+pass.length+')</h3>'+pass.map(row).join('')}
 function errMsg(r){if(r._s===429)return T.limit;if(r.error==='host')return T.badHost;return T.err}

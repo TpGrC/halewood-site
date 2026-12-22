@@ -14,7 +14,7 @@
 .ag .chat{background:#0b0d12;color:#e9eef3;border-radius:14px;padding:20px;max-width:620px;margin-top:30px;font-size:15px;box-shadow:0 20px 60px rgba(40,30,120,.2)}.ag .chat .u{color:#9fb3ff}.ag .chat .t{color:#7d8b9c;font-size:13px;margin:8px 0}.ag .chat .k{color:#7ef0b0}
 .ag section.s{padding:60px 0;border-top:1px solid var(--ln)}.ag h2{font-size:34px;letter-spacing:-.01em;margin:0 0 10px}.ag .sub{color:var(--mu);max-width:720px;margin:0 0 26px}
 .ag .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.ag .card{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:22px}.ag .card h3{margin:6px 0 8px}.ag .card p{color:var(--mu);margin:0}
-.ag .chk{display:flex;gap:10px;max-width:640px}.ag input,.ag select,.ag textarea{font:inherit;padding:11px 13px;border:1px solid #cfd5de;border-radius:8px;width:100%;background:#fff}.ag textarea{min-height:70px}
+.ag .chk{display:flex;gap:10px;max-width:640px}.ag main input,.ag main select,.ag main textarea{font:inherit;padding:11px 13px;border:1px solid #cfd5de;border-radius:8px;width:100%;background:#fff}.ag main textarea{min-height:70px}
 .ag .btn{display:inline-block;background:var(--a);color:#fff;border:0;border-radius:8px;padding:12px 18px;font-weight:700;cursor:pointer;font:inherit;font-weight:700;white-space:nowrap;text-decoration:none}.ag .btn.g{background:#fff;color:var(--ink);border:1px solid var(--ln)}.ag .btn.sm{padding:7px 12px;font-size:14px}.ag .btn.d{background:#fff;color:#c62828;border:1px solid #f1c6c6}
 .ag .score{display:flex;gap:20px;align-items:center;margin:20px 0}.ag .gr{width:84px;height:84px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;color:#fff}
 .ag .ck{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln)}.ag .ck i{font-style:normal;width:22px}.ag .ck small{color:var(--mu);display:block}
@@ -66,10 +66,10 @@
     <p style="margin-top:14px"><button class="btn" id="aUp">Create account</button> <button class="btn g" id="aIn">Log in</button></p><p class="bad" id="aMsg"></p>
   </div>
   <div id="dash" style="display:none">
-    <div class="row" style="align-items:center"><div><b id="dEmail"></b></div><div style="flex:0;display:flex;gap:8px"><select id="dBiz" style="min-width:220px"></select><button class="btn g sm" id="dNew">+ New business</button><button class="btn g sm" id="dOut">Log out</button></div></div>
+    <div class="row" style="align-items:center"><div><b id="dEmail"></b></div><div style="flex:2;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><select id="dBiz" style="width:auto;min-width:200px"></select><button class="btn g sm" id="dNew">+ New business</button><button class="btn g sm" id="dOut">Log out</button></div></div>
     <div class="tabs"><button data-t="profile" class="on">Profile</button><button data-t="offer">Services &amp; prices</button><button data-t="hours">Hours</button><button data-t="requests">Requests</button><button data-t="connect">Connect AI</button><button data-t="stats">Analytics</button></div>
     <div id="pane"></div>
-    <p style="margin-top:20px"><button class="btn" id="dSave">Save</button> <label style="margin-left:12px"><input type="checkbox" id="dPub" style="width:auto"> Published (visible to AI agents)</label> <span class="muted" id="dMsg"></span></p>
+    <p style="margin-top:20px"><button class="btn" id="dSave">Save</button> <label style="margin-left:12px"><input type="checkbox" id="dPub" style="width:auto;padding:0"> Published (visible to AI agents)</label> <span class="muted" id="dMsg"></span></p>
   </div>
 </div></section>
 </main>
@@ -126,6 +126,6 @@ $('dSave').onclick=function(){collect();B.published=$('dPub').checked;if(!B.name
 T=ls('ha-tok');if(T)boot();
 })();
 </script>
-<script src="/assets/site.js?v=35"></script>
+<script src="/assets/site.js?v=36"></script>
 </body>
 </html>

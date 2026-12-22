@@ -29,14 +29,14 @@
 <main class="sp">
 <section class="s-hero"><div class="c-wrap jv"><div><p class="c-eye">Juno · Ραντεβού online</p><h1>Οι πελάτες κλείνουν μόνοι τους. 24/7.</h1><p class="c-lead">Σελίδα κρατήσεων και AI βοηθός που κλείνει ραντεβού για εσάς — από Instagram, Google Maps, το site σας ή QR στο ταμείο. Εσείς απλά παίρνετε ειδοποίηση.</p>
 <div class="c-cta"><a class="c-btn c-btn-p" href="#signup">Δωρεάν δοκιμή 14 ημερών</a> <a class="c-btn" href="#login">Σύνδεση</a></div></div>
-<div><video src="/assets/promo/juno-promo-el.mp4" controls playsinline muted loop preload="metadata"></video></div></div></section>
+<div><video src="/assets/promo/juno-promo-el.mp4" controls autoplay playsinline muted loop preload="auto"></video></div></div></section>
 <section class="s-sec g"><div class="c-wrap"><h2 class="c-h2">Πώς λειτουργεί</h2><div class="cg"><div class="cc"><h3>1. Φτιάχνετε λογαριασμό</h3><p>Email, κωδικός και όνομα επιχείρησης. Έτοιμο σε ένα λεπτό.</p></div><div class="cc"><h3>2. Ρυθμίζετε την επιχείρηση</h3><p>Υπηρεσίες, τιμές, ωράριο, αργίες και κανόνες ραντεβού — από την εφαρμογή.</p></div><div class="cc"><h3>3. Μοιράζεστε το link</h3><p>Στο bio του Instagram, στο Google Maps ή τυπώνετε το QR.</p></div><div class="cc"><h3>4. Παίρνετε ραντεβού</h3><p>Ο πελάτης διαλέγει ελεύθερη ώρα, εσείς παίρνετε ειδοποίηση στο κινητό.</p></div></div></div></section>
 <section class="s-sec"><div class="c-wrap"><h2 class="c-h2">Τι περιλαμβάνει</h2><div class="cg"><div class="cc"><h3>AI βοηθός</h3><p>Απαντά για τιμές και ωράριο στα ελληνικά, αγγλικά, γερμανικά και άλλες γλώσσες.</p></div><div class="cc"><h3>Χωρίς διπλοκρατήσεις</h3><p>Φαίνονται μόνο οι ελεύθερες ώρες. Ορίζετε πόσοι πελάτες χωράνε την ίδια ώρα.</p></div><div class="cc"><h3>Και ραντεβού από τηλέφωνο</h3><p>Σας πήραν τηλέφωνο; Το περνάτε στο ίδιο πρόγραμμα σε 5 δευτερόλεπτα.</p></div><div class="cc"><h3>Εφαρμογή για κινητό & PC</h3><p>Πρόγραμμα για Windows, εφαρμογή Android ή εγκατάσταση από τον browser σε iPhone.</p></div></div>
 <h2 class="c-h2" style="margin-top:48px">Τιμή</h2><p class="c-lead" style="color:#5b6472">14 μέρες δωρεάν, χωρίς κάρτα. Μετά €4,99/μήνα. Ακύρωση όποτε θέλετε.</p></div></section>
 <section class="s-sec g" id="signup"><div class="c-wrap">
 <div id="jdone" class="jok" hidden><h2>Ο λογαριασμός σας είναι έτοιμος!</h2><p>Το ID της επιχείρησής σας είναι <code id="jid"></code></p>
 <p><a class="c-btn c-btn-p" id="jopen" href="#">Άνοιγμα εφαρμογής</a></p>
-<h3 style="margin-top:28px">Κατεβάστε την εφαρμογή</h3><p><a class="c-btn" href="/downloads/JunoSetup.exe">Windows (Setup.exe)</a> <a class="c-btn" href="https://github.com/TpGrC/gustline/releases/download/apps/Juno.apk">Android (APK)</a></p><p style="color:#5b6472">iPhone: ανοίξτε την εφαρμογή στο Safari → Κοινοποίηση → Προσθήκη στην οθόνη Αφετηρίας.</p></div>
+<h3 style="margin-top:28px">Κατεβάστε την εφαρμογή</h3><p><a class="c-btn c-btn-p" href="/downloads/JunoSetup.exe">Windows (Setup.exe)</a> <a class="c-btn c-btn-p" href="https://github.com/TpGrC/gustline/releases/download/apps/Juno.apk">Android (APK)</a></p><p style="color:#5b6472">iPhone: ανοίξτε την εφαρμογή στο Safari → Κοινοποίηση → Προσθήκη στην οθόνη Αφετηρίας.</p></div>
 <div class="ja" id="jforms">
 <form class="hw-form" id="fsu" novalidate><div class="full"><h2>Δημιουργία λογαριασμού</h2><p class="sub">Ξεκινήστε τη δωρεάν δοκιμή 14 ημερών.</p></div>
 <label class="full">Όνομα επιχείρησης *<input name="name" required maxlength="60" autocomplete="organization"/></label>
@@ -62,10 +62,10 @@ function send(f,url,body,msg,ok){var b=f.querySelector('button');b.disabled=true
 fetch(API+url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(r){b.disabled=false;if(r.ok)ok(r);else msg.textContent=E[r.error]||E.gen}).catch(function(){b.disabled=false;msg.textContent=E.gen})}
 var su=document.getElementById('fsu');su.onsubmit=function(e){e.preventDefault();var d=Object.fromEntries(new FormData(su));d.timezone=Intl.DateTimeFormat().resolvedOptions().timeZone;
 if((d.name||'').trim().length<2){document.getElementById('msu').textContent=E.name;return}if((d.password||'').length<8){document.getElementById('msu').textContent=E.password;return}
-send(su,'/account/signup',d,document.getElementById('msu'),function(r){document.getElementById('jforms').hidden=true;var o=document.getElementById('jdone');o.hidden=false;document.getElementById('jid').textContent=r.shop;document.getElementById('jopen').href=API+'/app#login='+r.shop+'.'+r.key;o.scrollIntoView({behavior:'smooth'})})};
+send(su,'/account/signup',d,document.getElementById('msu'),function(r){document.getElementById('jforms').style.display='none';var o=document.getElementById('jdone');o.hidden=false;document.getElementById('jid').textContent=r.shop;document.getElementById('jopen').href=API+'/app#login='+r.shop+'.'+r.key;o.scrollIntoView({behavior:'smooth'})})};
 var li=document.getElementById('login');li.onsubmit=function(e){e.preventDefault();send(li,'/account/login',Object.fromEntries(new FormData(li)),document.getElementById('mli'),go)};
 })();
 </script>
-<script src="/assets/site.js?v=33"></script>
+<script src="/assets/site.js?v=32"></script>
 </body>
 </html>

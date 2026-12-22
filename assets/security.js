@@ -144,8 +144,11 @@ function renderAcc(a){if(!a||a._s===401){$('accOut').hidden=true;$('accIn').hidd
  $('accIn').hidden=true;$('accOut').hidden=false;
  var pl=T.plan[a.plan]||a.plan;$('accPlan').innerHTML='<b>'+esc(a.email)+'</b> · <span class="hs-pill">'+pl+(a.daysLeft?' · '+a.daysLeft+' '+T.daysLeft:'')+'</span>';
  $('accBuy').hidden=a.plan==='pro';$('accBuy').querySelector('a').href=(a.buyUrl||'#')+'?wanted=true&email='+encodeURIComponent(a.email);
- $('accNtfy').textContent=a.ntfy;
+ $('accNtfy').textContent=a.ntfy;loadTeam(a);
  $('accSites').innerHTML=(a.sites||[]).map(function(s){var l=s.last;return '<div class="hs-site"><div><b>'+esc(s.host)+'</b> <span class="hs-pill '+(s.verified?'ok':'')+'">'+(s.verified?T.verified:T.notVerified)+'</span><div class="hs-sc">'+T.lastGrade+': '+(l?('Web '+l.grade+' · Email '+l.mailGrade+' · '+new Date(l.at).toLocaleDateString()):T.never)+'</div>'+(s.verified?'':'<p class="hs-note">'+T.vhow+'</p><div class="hs-rec"><code>'+esc(s.token)+'</code><button type="button" class="hs-copy" data-c="'+esc(s.token)+'">'+T.copy+'</button></div><p class="hs-err" id="ve-'+esc(s.host)+'"></p>')+'</div><div class="hs-sbtn">'+(s.verified?'':'<button type="button" class="c-btn c-btn-p" data-verify="'+esc(s.host)+'">'+T.verify+'</button>')+'<button type="button" class="c-btn" data-del="'+esc(s.host)+'">'+T.remove+'</button></div></div>'}).join('')}
+function loadTeam(a){var box=$('accTeam');if(!box||!a.team)return;api('/me/team').then(function(r){if(!r.team)return;var url=location.origin+box.dataset.pre+'/security/training/?team='+r.team;var cols=box.dataset.cols.split('|');
+ box.innerHTML='<p>'+esc(box.dataset.link)+'</p><div class="hs-rec"><code>'+esc(url)+'</code><button type="button" class="hs-copy" data-c="'+esc(url)+'">'+T.copy+'</button></div>'+(r.results&&r.results.length?'<table class="hs-tab"><tbody><tr>'+cols.map(function(c){return '<td><b>'+esc(c)+'</b></td>'}).join('')+'</tr>'+r.results.slice().reverse().slice(0,200).map(function(x){return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.module)+'</td><td>'+x.score+'%</td><td>'+new Date(x.at).toLocaleDateString()+'</td></tr>'}).join('')+'</tbody></table>':'')})}
+document.addEventListener('click',function(e){if(e.target&&e.target.id==='teamGo'){api('/me/team',{}).then(function(r){if(r.ok)loadAcc();else alert(r.error||'Error')})}});
 function loadAcc(){if(!TOKEN){renderAcc(null);return}api('/me').then(renderAcc).catch(function(){})}
 window.HWS_loadAcc=loadAcc;
 function formJson(f){var o={};new FormData(f).forEach(function(v,k){o[k]=v});return o}

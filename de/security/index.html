@@ -8,7 +8,7 @@
 <meta content="Halewood Security — website, email & phishing protection for businesses" property="og:title"/><meta content="Free security check for your website and email domain: SSL, security headers, SPF, DKIM, DMARC, lookalike phishing domains and end-to-end encrypted file sharing. Daily monitoring with alerts." property="og:description"/><meta content="https://halewoodsystems.com/img/og.jpg" property="og:image"/>
 <meta content="#05070a" name="theme-color"/>
 <link href="/favicon-48.png" rel="icon" type="image/png"/><link href="/apple-touch-icon.png" rel="apple-touch-icon"/>
-<link href="/assets/site.css?v=25" rel="stylesheet"/><link href="/assets/shop.css?v=1" rel="stylesheet"/><link href="/assets/security.css?v=1" rel="stylesheet"/>
+<link href="/assets/site.css?v=25" rel="stylesheet"/><link href="/assets/shop.css?v=1" rel="stylesheet"/><link href="/assets/security.css?v=3" rel="stylesheet"/>
 <link href="https://halewoodsystems.com/security/" rel="canonical"/>
 <link href="https://halewoodsystems.com/security/" hreflang="en" rel="alternate"/><link href="https://halewoodsystems.com/el/security/" hreflang="el" rel="alternate"/>
 </head>
@@ -18,7 +18,7 @@
 <section class="s-hero"><div class="c-wrap"><p class="c-eye">Halewood Security</p><h1>Security checks built for businesses, not just governments.</h1><p class="c-lead">Find the holes attackers look for — in your website, your email domain and fake sites that copy your name. Clear grades, plain-language fixes, and daily monitoring with alerts.</p>
 <div class="c-cta"><a class="c-btn c-btn-p" href="#website" data-go="website">Check my website</a> <a class="c-btn" href="#account" data-go="account">Create free account</a></div></div></section>
 <section class="s-sec" id="tools"><div class="c-wrap">
-<div class="hs-tabs" role="tablist"><button type="button" data-tab="website">Website</button><button type="button" data-tab="email">Email spoofing</button><button type="button" data-tab="lookalikes">Lookalike domains</button><button type="button" data-tab="send">Secure send</button><button type="button" data-tab="account">Account</button></div>
+<div class="hs-tabs" role="tablist"><button type="button" data-tab="website">Website</button><button type="button" data-tab="email">Email spoofing</button><button type="button" data-tab="lookalikes">Lookalike domains</button><button type="button" data-tab="send">Secure send</button><button type="button" data-tab="account">Account</button><a class="hs-tl" href="/security/training/">🎓 Staff training</a></div>
 <div class="hs-panel" id="p-website"><h2>Website security check</h2><p class="hs-p">SSL, redirects, HSTS, Content Security Policy, clickjacking, cookies, mixed content, exposed software versions, DNSSEC, CAA and certificate expiry. Verified domains also get a check for exposed files (.env, .git, backups).</p>
 <form class="hs-form" id="fWeb"><input id="iWeb" required placeholder="yourcompany.com" autocapitalize="off" spellcheck="false"><button class="c-btn c-btn-p">Scan</button></form><div id="oWeb" class="hs-out"></div></div>
 <div class="hs-panel" id="p-email" hidden><h2>Can someone send email as you?</h2><p class="hs-p">We check SPF, DKIM, DMARC, MTA-STS and TLS reporting — the records that stop criminals sending invoices and payment requests that look like they come from you. You get ready-made records to copy into your DNS.</p>
@@ -39,6 +39,7 @@
 <label class="full">Password<input name="password" type="password" required autocomplete="current-password"></label><p class="jmsg" id="mLogin"></p><div class="fx"><button class="c-btn c-btn-p">Log in</button></div></form></div>
 <div id="accOut" hidden><p class="hs-banner good" id="accMsg" style="display:none"></p><p id="accPlan"></p><p id="accBuy"><a class="c-btn c-btn-p" target="_blank" href="#">Upgrade to Pro — €9.99/month</a></p>
 <h3>Monitored domains</h3><p class="hs-p">We re-check your domains every day and alert you if the grade drops, the SSL certificate is about to expire, files get exposed or new lookalike domains appear.</p><form class="hs-form" id="fSite"><input id="iSite" required placeholder="yourcompany.com" autocapitalize="off"><button class="c-btn c-btn-p">Add domain</button></form><p class="jmsg" id="mSite"></p><div id="accSites"></div>
+<h3>Staff training</h3><p class="hs-p">Create a company code, share the training link with your staff, and see who completed each lesson and their score.</p><div id="accTeam" data-pre="" data-link="Training link for your staff:" data-cols="Name|Lesson|Score|Date"><button type="button" class="c-btn" id="teamGo">Create company code</button></div>
 <h3>Alerts on your phone</h3><p class="hs-p">Install the free ntfy app (Android / iPhone) and subscribe to this topic: <code id="accNtfy"></code></p>
 <h3>Licence key</h3><p class="hs-p">After you subscribe, paste the licence key from your Gumroad receipt here.</p><form class="hs-form" id="fLic"><input id="iLic" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX"><button class="c-btn">Activate</button></form><p class="jmsg" id="mLic"></p>
 <p><button type="button" class="c-btn" id="logout">Log out</button></p></div></div>
@@ -50,7 +51,7 @@
 <p style="margin-top:24px;color:#5b6472">halewoodsystems@gmail.com</p></div></section>
 </main>
 <footer id="foot"></footer>
-<script src="/assets/security.js?v=1"></script>
+<script src="/assets/security.js?v=3"></script>
 <script src="/assets/site.js?v=33"></script>
 </body>
 </html>

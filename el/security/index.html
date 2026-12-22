@@ -8,7 +8,7 @@
 <meta content="Halewood Security — προστασία site, email και phishing για επιχειρήσεις" property="og:title"/><meta content="Δωρεάν έλεγχος ασφάλειας για το site και το email σας: SSL, headers ασφαλείας, SPF, DKIM, DMARC, ψεύτικα domain phishing και κρυπτογραφημένη αποστολή αρχείων. Καθημερινή παρακολούθηση με ειδοποιήσεις." property="og:description"/><meta content="https://halewoodsystems.com/img/og.jpg" property="og:image"/>
 <meta content="#05070a" name="theme-color"/>
 <link href="/favicon-48.png" rel="icon" type="image/png"/><link href="/apple-touch-icon.png" rel="apple-touch-icon"/>
-<link href="/assets/site.css?v=25" rel="stylesheet"/><link href="/assets/shop.css?v=1" rel="stylesheet"/><link href="/assets/security.css?v=1" rel="stylesheet"/>
+<link href="/assets/site.css?v=25" rel="stylesheet"/><link href="/assets/shop.css?v=1" rel="stylesheet"/><link href="/assets/security.css?v=3" rel="stylesheet"/>
 <link href="https://halewoodsystems.com/el/security/" rel="canonical"/>
 <link href="https://halewoodsystems.com/security/" hreflang="en" rel="alternate"/><link href="https://halewoodsystems.com/el/security/" hreflang="el" rel="alternate"/>
 </head>
@@ -18,7 +18,7 @@
 <section class="s-hero"><div class="c-wrap"><p class="c-eye">Halewood Security</p><h1>Έλεγχοι ασφάλειας για κάθε επιχείρηση, όχι μόνο για κυβερνήσεις.</h1><p class="c-lead">Βρείτε τα κενά που ψάχνουν οι επιτιθέμενοι — στο site σας, στο email σας και σε ψεύτικα sites που αντιγράφουν το όνομά σας. Καθαρός βαθμός, απλές οδηγίες διόρθωσης και καθημερινή παρακολούθηση με ειδοποιήσεις.</p>
 <div class="c-cta"><a class="c-btn c-btn-p" href="#website" data-go="website">Έλεγχος του site μου</a> <a class="c-btn" href="#account" data-go="account">Δωρεάν λογαριασμός</a></div></div></section>
 <section class="s-sec" id="tools"><div class="c-wrap">
-<div class="hs-tabs" role="tablist"><button type="button" data-tab="website">Site</button><button type="button" data-tab="email">Πλαστά email</button><button type="button" data-tab="lookalikes">Ψεύτικα domain</button><button type="button" data-tab="send">Ασφαλής αποστολή</button><button type="button" data-tab="account">Λογαριασμός</button></div>
+<div class="hs-tabs" role="tablist"><button type="button" data-tab="website">Site</button><button type="button" data-tab="email">Πλαστά email</button><button type="button" data-tab="lookalikes">Ψεύτικα domain</button><button type="button" data-tab="send">Ασφαλής αποστολή</button><button type="button" data-tab="account">Λογαριασμός</button><a class="hs-tl" href="/el/security/training/">🎓 Εκπαίδευση προσωπικού</a></div>
 <div class="hs-panel" id="p-website"><h2>Έλεγχος ασφάλειας site</h2><p class="hs-p">SSL, ανακατευθύνσεις, HSTS, Content Security Policy, clickjacking, cookies, μικτό περιεχόμενο, εκδόσεις λογισμικού, DNSSEC, CAA και λήξη πιστοποιητικού. Στα επιβεβαιωμένα domain ελέγχουμε και για εκτεθειμένα αρχεία (.env, .git, backups).</p>
 <form class="hs-form" id="fWeb"><input id="iWeb" required placeholder="etaireia.gr" autocapitalize="off" spellcheck="false"><button class="c-btn c-btn-p">Έλεγχος</button></form><div id="oWeb" class="hs-out"></div></div>
 <div class="hs-panel" id="p-email" hidden><h2>Μπορεί κάποιος να στείλει email σαν εσάς;</h2><p class="hs-p">Ελέγχουμε SPF, DKIM, DMARC, MTA-STS και αναφορές TLS — τις ρυθμίσεις που εμποδίζουν τους απατεώνες να στέλνουν τιμολόγια και αιτήματα πληρωμής που φαίνεται να έρχονται από εσάς. Παίρνετε έτοιμες εγγραφές για να τις αντιγράψετε στο DNS.</p>
@@ -39,6 +39,7 @@
 <label class="full">Κωδικός<input name="password" type="password" required autocomplete="current-password"></label><p class="jmsg" id="mLogin"></p><div class="fx"><button class="c-btn c-btn-p">Σύνδεση</button></div></form></div>
 <div id="accOut" hidden><p class="hs-banner good" id="accMsg" style="display:none"></p><p id="accPlan"></p><p id="accBuy"><a class="c-btn c-btn-p" target="_blank" href="#">Αναβάθμιση σε Pro — €9,99/μήνα</a></p>
 <h3>Domain υπό παρακολούθηση</h3><p class="hs-p">Ξαναελέγχουμε τα domain σας κάθε μέρα και σας ειδοποιούμε αν πέσει ο βαθμός, αν λήγει το SSL, αν εκτεθούν αρχεία ή αν εμφανιστούν νέα ψεύτικα domain.</p><form class="hs-form" id="fSite"><input id="iSite" required placeholder="etaireia.gr" autocapitalize="off"><button class="c-btn c-btn-p">Προσθήκη domain</button></form><p class="jmsg" id="mSite"></p><div id="accSites"></div>
+<h3>Εκπαίδευση προσωπικού</h3><p class="hs-p">Φτιάξτε κωδικό εταιρείας, στείλτε το link της εκπαίδευσης στο προσωπικό και δείτε ποιος ολοκλήρωσε κάθε μάθημα και με τι βαθμό.</p><div id="accTeam" data-pre="/el" data-link="Link εκπαίδευσης για το προσωπικό:" data-cols="Όνομα|Μάθημα|Βαθμός|Ημερομηνία"><button type="button" class="c-btn" id="teamGo">Δημιουργία κωδικού εταιρείας</button></div>
 <h3>Ειδοποιήσεις στο κινητό</h3><p class="hs-p">Κατεβάστε τη δωρεάν εφαρμογή ntfy (Android / iPhone) και κάντε εγγραφή σε αυτό το θέμα: <code id="accNtfy"></code></p>
 <h3>Κωδικός άδειας</h3><p class="hs-p">Μετά τη συνδρομή, επικολλήστε εδώ τον κωδικό άδειας από την απόδειξη του Gumroad.</p><form class="hs-form" id="fLic"><input id="iLic" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX"><button class="c-btn">Ενεργοποίηση</button></form><p class="jmsg" id="mLic"></p>
 <p><button type="button" class="c-btn" id="logout">Αποσύνδεση</button></p></div></div>
@@ -50,7 +51,7 @@
 <p style="margin-top:24px;color:#5b6472">halewoodsystems@gmail.com</p></div></section>
 </main>
 <footer id="foot"></footer>
-<script src="/assets/security.js?v=1"></script>
+<script src="/assets/security.js?v=3"></script>
 <script src="/assets/site.js?v=33"></script>
 </body>
 </html>

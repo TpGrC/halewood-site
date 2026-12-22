@@ -17,6 +17,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with: { ref: main }
       - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg fonts-dejavu-core >/dev/null
       - run: pip install -q pillow
       - run: python tools/social/build.py ${{ github.event.inputs.slot }}

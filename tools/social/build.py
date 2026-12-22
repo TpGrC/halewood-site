@@ -36,7 +36,7 @@ def geo(name):
 
 
 class Map:
-    def __init__(self, bbox, w=W, h=1180):
+    def __init__(self, bbox, w=W, h=1080):
         self.w, self.h = w, h
         lo0, la0, lo1, la1 = bbox
         # keep aspect: equirectangular with cos(lat) correction
@@ -60,7 +60,7 @@ class Map:
         for r in rings:
             yield [self.xy(x, y) for x, y in r]
 
-    def land(self, fill=(34, 44, 56), outline=(70, 86, 104)):
+    def land(self, fill=(52, 66, 82), outline=(110, 128, 150)):
         for f in geo('land')['features']:
             for p in self.polys(f):
                 if len(p) > 2: self.d.polygon(p, fill=fill, outline=outline)
@@ -87,7 +87,7 @@ def frame(mapimg, badge, title, sub, lines, foot, accent):
     d = ImageDraw.Draw(c)
     d.rectangle([0, 0, W, 330], fill=(8, 12, 18))
     f = font(1, 34); tw = d.textlength(badge, font=f)
-    d.rounded_rectangle([60, 60, 60 + tw + 40, 118], radius=12, fill=accent); d.text((80, 68), badge, font=f, fill='white')
+    d.rounded_rectangle([60, 80, 60 + tw + 40, 138], radius=12, fill=accent); d.text((80, 88), badge, font=f, fill='white')
     tf = font(1, 70 if len(title) < 22 else 56); d.text((60, 140), title, font=tf, fill='white')
     d.text((60, 245), sub, font=font(0, 38), fill=(200, 210, 222))
     y = 330 + mapimg.height
@@ -95,8 +95,8 @@ def frame(mapimg, badge, title, sub, lines, foot, accent):
     y += 30
     for ln in lines[:5]:
         d.text((60, y), ln[:46], font=font(0, 36), fill=(225, 232, 240)); y += 52
-    d.text((60, H - 140), 'windrova.com', font=font(1, 56), fill=(77, 163, 255))
-    d.text((60, H - 70), foot, font=font(0, 26), fill=(130, 145, 160))
+    d.text((60, H - 190), 'windrova.com', font=font(1, 56), fill=(77, 163, 255))
+    d.text((60, H - 115), foot, font=font(0, 26), fill=(130, 145, 160))
     return c
 
 
@@ -117,7 +117,7 @@ def quakes():
         col = (255, 59, 59) if age < 3 else (255, 159, 26) if age < 12 else (255, 215, 106)
         m.d.ellipse([x - r, y - r, x + r, y + r], fill=col, outline=(0, 0, 0))
     x, y = m.xy(lon, lat)
-    for rr in (40, 70): m.d.ellipse([x - rr, y - rr, x + rr, y + rr], outline=(255, 90, 54), width=5)
+    for rr in (34, 52): m.d.ellipse([x - rr, y - rr, x + rr, y + rr], outline=(255, 90, 54), width=4)
     n45 = sum(1 for f in fs if f['properties']['mag'] >= 4.5)
     place = p['place'] or 'Unknown location'
     region = place.split(', ')[-1] if ', ' in place else place
@@ -236,7 +236,7 @@ def wind():
 def render(img, out):
     tmp = out + '.png'; img.save(tmp)
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-loop', '1', '-framerate', '30', '-i', tmp, '-vf',
-                    "scale=1188:2112,zoompan=z='1+0.0007*on':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':d=300:s=720x1280:fps=30,format=yuv420p,fade=t=in:st=0:d=0.4",
+                    "scale=1188:2112,zoompan=z='1+0.00018*on':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':d=300:s=720x1280:fps=30,format=yuv420p,fade=t=in:st=0:d=0.4",
                     '-t', '10', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '24', '-movflags', '+faststart', out + '.part.mp4'], check=True)
     os.replace(out + '.part.mp4', out); os.remove(tmp)
 

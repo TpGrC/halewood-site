@@ -1,0 +1,27 @@
+name: Social clip (Windrova)
+on:
+  schedule:
+    - cron: '35 5 * * *'
+    - cron: '35 10 * * *'
+    - cron: '35 15 * * *'
+    - cron: '35 19 * * *'
+  workflow_dispatch:
+    inputs:
+      slot: { description: 'topic 0-3', required: false, default: '' }
+permissions:
+  contents: write
+concurrency: { group: social, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg fonts-dejavu-core >/dev/null
+      - run: pip install -q pillow
+      - run: python tools/social/build.py ${{ github.event.inputs.slot }}
+      - run: |
+          git config user.name "windrova-bot"; git config user.email "windrova-bot@users.noreply.github.com"
+          git add assets/social/auto
+          git commit -qm "social clip $(date -u +%Y-%m-%dT%H:%MZ)" || exit 0
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Halewood Flight — drone mission planning, weather go/no-go and airspace checks</title>
+<meta name="description" content="Plan drone missions in the browser: waypoint and survey (mapping) flights, live weather go/no-go at flight altitude, geomagnetic (GPS) conditions, nearby airports, and export to QGroundControl, Litchi and KML. Free.">
+<link rel="canonical" href="https://halewoodsystems.com/drone/">
+<meta property="og:title" content="Halewood Flight — drone mission planning"><meta property="og:image" content="https://halewoodsystems.com/img/og.jpg">
+<link rel="icon" href="/favicon-48.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#0a0e13;--p:#10161e;--p2:#151d27;--ln:#233041;--tx:#e6edf4;--mu:#8696a8;--ac:#24c8a0;--ok:#22c55e;--wa:#f5a524;--er:#ef4444}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:13px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit}
+#app{display:grid;grid-template-columns:340px 1fr 360px;grid-template-rows:50px 1fr;height:100vh}
+header{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 14px;background:var(--p);border-bottom:1px solid var(--ln)}
+.brand{font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:12px}.brand b{color:var(--ac)}.brand a{color:inherit;text-decoration:none}
+.sp{flex:1}.muted{color:var(--mu)}
+.btn{background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:7px 11px;cursor:pointer;font-weight:600;font-size:12px;white-space:nowrap}.btn:hover{border-color:var(--ac)}.btn.pr{background:var(--ac);border-color:var(--ac);color:#041a14}.btn.on{border-color:var(--ac);color:var(--ac)}.btn.dn{color:var(--er)}
+aside{background:var(--p);overflow:auto}aside.l{border-right:1px solid var(--ln)}aside.r{border-left:1px solid var(--ln)}
+.sec{padding:12px 14px;border-bottom:1px solid var(--ln)}h4{margin:0 0 8px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+label{display:block;font-size:11px;color:var(--mu);margin:8px 0 3px}input,select{width:100%;background:#0a0f15;border:1px solid var(--ln);border-radius:6px;padding:7px 9px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stats div{background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:8px 10px}.stats b{display:block;font-size:17px}.stats span{color:var(--mu);font-size:11px}
+#map{height:100%}
+.gng{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;margin-bottom:10px;font-weight:800;font-size:18px}.gng.go{background:#0f2e1d;color:#4ade80}.gng.ca{background:#33270b;color:#fbbf24}.gng.no{background:#3a1212;color:#f87171}.gng small{display:block;font-weight:500;font-size:12px;color:var(--tx);opacity:.85}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:5px 4px;border-bottom:1px solid var(--ln);text-align:center}th{color:var(--mu);font-weight:600;font-size:10.5px}td.h{text-align:left;color:var(--mu)}
+.d{display:inline-block;width:9px;height:9px;border-radius:50%}.d.g{background:var(--ok)}.d.a{background:var(--wa)}.d.r{background:var(--er)}
+.ap{padding:7px 0;border-bottom:1px solid var(--ln)}.ap b{display:block}
+.wp{display:grid;grid-template-columns:28px 1fr 70px 26px;gap:6px;align-items:center;margin:4px 0}.wp input{padding:4px 6px}
+.num{background:var(--ac);color:#041a14;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;border:2px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.4)}
+.hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:900;background:var(--ac);color:#041a14;padding:7px 13px;border-radius:6px;font-weight:700;display:none}
+.note{font-size:11px;color:var(--mu);margin-top:8px}
+.leaflet-container{background:#0b0f14;font-family:inherit}.leaflet-control-layers{background:var(--p2)!important;color:var(--tx);border:1px solid var(--ln)!important}
+@media(max-width:1050px){#app{grid-template-columns:1fr;grid-template-rows:50px 55vh auto auto;height:auto}#mapw{grid-row:2}aside.l{grid-row:3}aside.r{grid-row:4}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div class="brand"><a href="/">Halewood</a> <b>Flight</b></div><span class="muted">Drone mission planner</span><div class="sp"></div>
+<input id="q" placeholder="Search place…" style="width:220px"><button class="btn" id="geo">📍</button><button class="btn" id="share">Share</button>
+<select id="exp" style="width:auto"><option value="">Export…</option><option value="plan">QGroundControl (.plan)</option><option value="litchi">Litchi (CSV)</option><option value="kml">Google Earth (KML)</option><option value="geojson">GeoJSON</option></select></header>
+<aside class="l">
+  <div class="sec"><h4>Mission</h4>
+    <div class="row"><button class="btn on" data-m="wp">Waypoints</button><button class="btn" data-m="survey">Survey area</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn pr" id="draw">✏️ Draw on map</button><button class="btn dn" id="clear">Clear</button></div>
+    <p class="note" id="mhint">Click “Draw on map”, then click to add waypoints. Drag to move.</p>
+  </div>
+  <div class="sec"><h4>Drone</h4>
+    <select id="drone"></select>
+    <div class="row"><div><label>Altitude (m AGL)</label><input id="alt" type="number" value="60" min="5" max="500"></div><div><label>Speed (m/s)</label><input id="spd" type="number" value="8" min="1" max="25"></div></div>
+    <div class="row"><div><label>Max wind (m/s)</label><input id="maxw" type="number" value="10.7"></div><div><label>Flight time (min)</label><input id="ftime" type="number" value="30"></div></div>
+    <div id="svopt" style="display:none"><div class="row"><div><label>Front overlap %</label><input id="ovf" type="number" value="75"></div><div><label>Side overlap %</label><input id="ovs" type="number" value="65"></div></div><div class="row"><div><label>Line angle (°, blank = auto)</label><input id="ang" placeholder="auto"></div><div><label>Camera HFOV (°)</label><input id="fov" type="number" value="82"></div></div></div>
+  </div>
+  <div class="sec"><h4>Plan</h4><div class="stats"><div><b id="sDist">0 m</b><span>flight distance</span></div><div><b id="sTime">0 min</b><span>flight time</span></div><div><b id="sBat">0</b><span>batteries</span></div><div><b id="sPts">0</b><span id="sPtsL">waypoints</span></div><div><b id="sArea">–</b><span>area</span></div><div><b id="sGsd">–</b><span>ground resolution</span></div></div></div>
+  <div class="sec" id="wpsec"><h4>Waypoints</h4><div id="wps" class="muted">None yet.</div></div>
+</aside>
+<div id="mapw" style="position:relative"><div id="map"></div><div class="hint" id="hint"></div></div>
+<aside class="r">
+  <div class="sec"><h4>Go / No-go <span id="wloc" style="text-transform:none;letter-spacing:0"></span></h4><div id="gng"><p class="muted">Add a waypoint or area to check conditions at the mission site.</p></div><div id="wtab"></div></div>
+  <div class="sec"><h4>Space weather (GPS)</h4><div id="kp" class="muted">Loading…</div></div>
+  <div class="sec"><h4>Airspace — nearby aerodromes</h4><div id="air" class="muted">—</div><p class="note">Always check your national drone geozones and rules before flying (e.g. EASA / your aviation authority). Airports shown are a guide, not legal advice.</p></div>
+</aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},API='https://windrova-api.thomaslipknot1.workers.dev',R=Math.PI/180;
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var DRONES={mini4:['DJI Mini 4 Pro',10.7,30,82,16,4/3,4032],air3:['DJI Air 3',12,40,82,20,4/3,4032],mavic3:['DJI Mavic 3 / 3E',12,40,84,20,4/3,5280],m30:['DJI Matrice 30',15,40,84,20,4/3,4000],p4rtk:['Phantom 4 RTK',10,28,84,14,3/2,5472],evo2:['Autel EVO II Pro',12,38,82,20,3/2,5472],custom:['Custom',10,25,80,15,4/3,4000]};
+$('drone').innerHTML=Object.keys(DRONES).map(function(k){return '<option value="'+k+'">'+DRONES[k][0]+'</option>'}).join('');
+var M={mode:'wp',pts:[],poly:[],drone:'mini4'};
+try{var sv=JSON.parse(localStorage.getItem('hf-mission')||'null');if(sv)M=sv}catch(e){}
+if(location.hash.length>5){try{M=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))))}catch(e){}}
+// ---- map
+var map=L.map('map',{zoomControl:true}).setView([38.0,23.7],6);
+var sat=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'Esri, Maxar · OurAirports · MET Norway · NOAA SWPC'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19})]).addTo(map);
+var topo=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'Esri'});
+L.control.layers({'Satellite':sat,'Topographic':topo},null,{position:'topright'}).addTo(map);
+var G={plan:L.layerGroup().addTo(map),air:L.layerGroup().addTo(map)},drawing=false;
+// ---- geometry
+function dist(a,b){var x=Math.sin((b[0]-a[0])*R/2),y=Math.sin((b[1]-a[1])*R/2),h=x*x+Math.cos(a[0]*R)*Math.cos(b[0]*R)*y*y;return 12742000*Math.asin(Math.min(1,Math.sqrt(h)))}
+function toXY(p,o){return[(p[1]-o[1])*R*6371000*Math.cos(o[0]*R),(p[0]-o[0])*R*6371000]}
+function toLL(q,o){return[o[0]+q[1]/(6371000*R),o[1]+q[0]/(6371000*R*Math.cos(o[0]*R))]}
+function area(poly){if(poly.length<3)return 0;var o=poly[0],s=0,P=poly.map(function(p){return toXY(p,o)});for(var i=0;i<P.length;i++){var a=P[i],b=P[(i+1)%P.length];s+=a[0]*b[1]-b[0]*a[1]}return Math.abs(s)/2}
+function surveyLines(poly,spacing,angDeg){if(poly.length<3)return[];var o=poly[0],P=poly.map(function(p){return toXY(p,o)});
+ var ang;if(angDeg===''||angDeg==null||isNaN(+angDeg)){var best=0,bl=0;for(var i=0;i<P.length;i++){var a=P[i],b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>bl){bl=l;best=Math.atan2(b[1]-a[1],b[0]-a[0])}}ang=best}else ang=(90-(+angDeg))*R;
+ var c=Math.cos(-ang),s=Math.sin(-ang),rot=P.map(function(p){return[p[0]*c-p[1]*s,p[0]*s+p[1]*c]});var ys=rot.map(function(p){return p[1]}),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys),out=[],k=0;
+ for(var y=y0+spacing/2;y<y1;y+=spacing,k++){var xs=[];for(var i=0;i<rot.length;i++){var a=rot[i],b=rot[(i+1)%rot.length];if((a[1]<=y&&b[1]>y)||(b[1]<=y&&a[1]>y))xs.push(a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1]))}xs.sort(function(p,q){return p-q});
+  for(var j=0;j+1<xs.length;j+=2){var seg=[[xs[j],y],[xs[j+1],y]];if(k%2)seg.reverse();out.push(seg)}}
+ var c2=Math.cos(ang),s2=Math.sin(ang);return out.map(function(seg){return seg.map(function(q){return toLL([q[0]*c2-q[1]*s2,q[0]*s2+q[1]*c2],o)})})}
+function route(){if(M.mode==='wp')return M.pts.map(function(p){return[p[0],p[1],p[2]||+$('alt').value]});
+ var D=DRONES[$('drone').value],h=+$('alt').value,fov=+$('fov').value,fw=2*h*Math.tan(fov/2*R),spacing=fw*(1-(+$('ovs').value)/100);
+ var lines=surveyLines(M.poly,Math.max(2,spacing),$('ang').value),r=[];lines.forEach(function(l){r.push([l[0][0],l[0][1],h]);r.push([l[1][0],l[1][1],h])});return r}
+// ---- render
+function render(){G.plan.clearLayers();var r=route(),h=+$('alt').value,D=DRONES[$('drone').value];
+ if(M.mode==='survey'&&M.poly.length){L.polygon(M.poly,{color:'#24c8a0',weight:2,fillOpacity:.12,dashArray:'6 4'}).addTo(G.plan);M.poly.forEach(function(p,i){L.circleMarker(p,{radius:5,color:'#fff',fillColor:'#24c8a0',fillOpacity:1,weight:2}).addTo(G.plan)})}
+ if(r.length>1)L.polyline(r.map(function(p){return[p[0],p[1]]}),{color:M.mode==='survey'?'#f5d524':'#24c8a0',weight:M.mode==='survey'?2:3}).addTo(G.plan);
+ if(M.mode==='wp')M.pts.forEach(function(p,i){L.marker([p[0],p[1]],{draggable:true,icon:L.divIcon({className:'',html:'<div class="num">'+(i+1)+'</div>',iconSize:[22,22],iconAnchor:[11,11]})}).on('dragend',function(e){var ll=e.target.getLatLng();M.pts[i][0]=ll.lat;M.pts[i][1]=ll.lng;save();render()}).addTo(G.plan)});
+ var d=0;for(var i=1;i<r.length;i++)d+=dist(r[i-1],r[i]);var spd=+$('spd').value,t=d/spd/60+(r.length?1.5:0);
+ $('sDist').textContent=d>2000?(d/1000).toFixed(2)+' km':Math.round(d)+' m';$('sTime').textContent=t.toFixed(1)+' min';$('sBat').textContent=r.length?Math.ceil(t/(+$('ftime').value*0.8)):0;
+ var fov=+$('fov').value,fw=2*h*Math.tan(fov/2*R),gsd=fw/D[6]*100;$('sGsd').textContent=gsd.toFixed(2)+' cm/px';
+ if(M.mode==='survey'){var A=area(M.poly);$('sArea').textContent=A>1e4?(A/1e4).toFixed(2)+' ha':Math.round(A)+' m²';var fh=fw/D[5],step=fh*(1-(+$('ovf').value)/100);$('sPts').textContent=step>0?Math.ceil(d/step):0;$('sPtsL').textContent='photos (every '+step.toFixed(1)+' m)'}
+ else{$('sArea').textContent='–';$('sPts').textContent=M.pts.length;$('sPtsL').textContent='waypoints'}
+ $('wpsec').style.display=M.mode==='wp'?'':'none';
+ $('wps').innerHTML=M.pts.length?M.pts.map(function(p,i){return '<div class="wp"><div class="num">'+(i+1)+'</div><span class="muted">'+p[0].toFixed(5)+', '+p[1].toFixed(5)+'</span><input type="number" value="'+(p[2]||h)+'" data-alt="'+i+'" title="altitude m"><button class="btn dn" data-del="'+i+'" style="padding:3px 6px">✕</button></div>'}).join(''):'None yet.';
+ document.querySelectorAll('[data-alt]').forEach(function(e){e.onchange=function(){M.pts[+e.dataset.alt][2]=+e.value;save();render()}});
+ document.querySelectorAll('[data-del]').forEach(function(e){e.onclick=function(){M.pts.splice(+e.dataset.del,1);save();render()}});
+ site()}
+function center(){var a=M.mode==='wp'?M.pts:M.poly;if(!a.length)return null;var la=0,lo=0;a.forEach(function(p){la+=p[0];lo+=p[1]});return[la/a.length,lo/a.length]}
+function save(){M.drone=$('drone').value;M.alt=$('alt').value;M.spd=$('spd').value;try{localStorage.setItem('hf-mission',JSON.stringify(M))}catch(e){}}
+// ---- interactions
+document.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){M.mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(function(x){x.classList.toggle('on',x===b)});$('svopt').style.display=M.mode==='survey'?'':'none';$('mhint').textContent=M.mode==='wp'?'Click “Draw on map”, then click to add waypoints. Drag to move.':'Click “Draw on map”, then click the corners of the area. Click “Done” to finish.';save();render()}});
+$('draw').onclick=function(){drawing=!drawing;$('draw').textContent=drawing?'✔ Done':'✏️ Draw on map';$('hint').style.display=drawing?'block':'none';$('hint').textContent=M.mode==='wp'?'Click to add waypoints':'Click the corners of the survey area';$('map').style.cursor=drawing?'crosshair':''};
+map.on('click',function(e){if(!drawing)return;if(M.mode==='wp')M.pts.push([e.latlng.lat,e.latlng.lng,+$('alt').value]);else M.poly.push([e.latlng.lat,e.latlng.lng]);save();render()});
+$('clear').onclick=function(){if(M.mode==='wp')M.pts=[];else M.poly=[];save();render()};
+$('drone').onchange=function(){var D=DRONES[$('drone').value];$('maxw').value=D[1];$('ftime').value=D[2];$('fov').value=D[3];$('spd').value=Math.min(+$('spd').value,D[4]);save();render();wx()};
+['alt','spd','maxw','ftime','ovf','ovs','ang','fov'].forEach(function(id){$(id).onchange=function(){save();render();if(id==='alt'||id==='maxw')wx()}});
+$('geo').onclick=function(){navigator.geolocation&&navigator.geolocation.getCurrentPosition(function(p){map.setView([p.coords.latitude,p.coords.longitude],16)})};
+$('q').onkeydown=function(e){if(e.key!=='Enter')return;fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent($('q').value)).then(function(r){return r.json()}).then(function(r){if(r[0])map.setView([+r[0].lat,+r[0].lon],15)})};
+$('share').onclick=function(){save();var u=location.origin+location.pathname+'#'+btoa(unescape(encodeURIComponent(JSON.stringify(M))));navigator.clipboard&&navigator.clipboard.writeText(u);$('share').textContent='Link copied';setTimeout(function(){$('share').textContent='Share'},2000)};
+// ---- export
+function dl(name,txt,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:type}));a.download=name;a.click()}
+$('exp').onchange=function(){var f=$('exp').value;$('exp').value='';var r=route();if(r.length<2){alert('Plan a mission first.');return}var spd=+$('spd').value;
+ if(f==='plan'){var items=[{type:'SimpleItem',autoContinue:true,command:22,doJumpId:1,frame:3,params:[0,0,0,null,r[0][0],r[0][1],r[0][2]]}];r.forEach(function(p,i){items.push({type:'SimpleItem',autoContinue:true,command:16,doJumpId:i+2,frame:3,params:[0,0,0,null,p[0],p[1],p[2]]})});items.push({type:'SimpleItem',autoContinue:true,command:20,doJumpId:r.length+2,frame:2,params:[0,0,0,0,0,0,0]});
+  dl('mission.plan',JSON.stringify({fileType:'Plan',version:1,groundStation:'Halewood Flight',geoFence:{circles:[],polygons:[],version:2},rallyPoints:{points:[],version:2},mission:{version:2,firmwareType:12,vehicleType:2,cruiseSpeed:spd,hoverSpeed:spd,plannedHomePosition:[r[0][0],r[0][1],0],items:items}},null,2),'application/json')}
+ if(f==='litchi'){var h='latitude,longitude,altitude(m),heading(deg),curvesize(m),rotationdir,gimbalmode,gimbalpitchangle,actiontype1,actionparam1,altitudemode,speed(m/s),poi_latitude,poi_longitude,poi_altitude(m),poi_altitudemode,photo_timeinterval,photo_distinterval\n';dl('mission-litchi.csv',h+r.map(function(p){return [p[0].toFixed(7),p[1].toFixed(7),p[2],0,0,0,2,M.mode==='survey'?-90:-30,-1,0,1,spd,0,0,0,0,-1,-1].join(',')}).join('\n'),'text/csv')}
+ if(f==='kml')dl('mission.kml','<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Halewood Flight mission</name><Placemark><name>Route</name><LineString><altitudeMode>relativeToGround</altitudeMode><coordinates>'+r.map(function(p){return p[1]+','+p[0]+','+p[2]}).join(' ')+'</coordinates></LineString></Placemark></Document></kml>','application/vnd.google-earth.kml+xml');
+ if(f==='geojson')dl('mission.geojson',JSON.stringify({type:'FeatureCollection',features:[{type:'Feature',properties:{name:'route',speed:spd},geometry:{type:'LineString',coordinates:r.map(function(p){return[p[1],p[0],p[2]]})}}].concat(M.mode==='survey'&&M.poly.length>2?[{type:'Feature',properties:{name:'area'},geometry:{type:'Polygon',coordinates:[M.poly.concat([M.poly[0]]).map(function(p){return[p[1],p[0]]})]}}]:[])}),'application/geo+json')};
+// ---- airspace
+var AP=null,lastSite='';
+function site(){var c=center();if(!c){$('air').innerHTML='—';G.air.clearLayers();return}var key=c[0].toFixed(3)+','+c[1].toFixed(3);if(key===lastSite)return;lastSite=key;air(c);wx()}
+function air(c){(AP?Promise.resolve(AP):fetch('/drone/airports.json').then(function(r){return r.json()}).then(function(a){AP=a;return a})).then(function(a){G.air.clearLayers();var near=a.map(function(x){return{x:x,d:dist(c,[x[0],x[1]])}}).filter(function(o){return o.d<15000}).sort(function(p,q){return p.d-q.d});
+ var zone=[3000,3000,5000,8000];near.forEach(function(o){var z=zone[o.x[2]];L.circle([o.x[0],o.x[1]],{radius:z,color:o.d<z?'#ef4444':'#f5a524',weight:1.5,fillOpacity:.08,interactive:false}).addTo(G.air);L.circleMarker([o.x[0],o.x[1]],{radius:4,color:'#fff',fillColor:'#ef4444',fillOpacity:1,weight:1}).bindTooltip(esc(o.x[3])+' ('+esc(o.x[4])+')').addTo(G.air)});
+ var T=['Heliport','Small aerodrome','Airport','Major airport'];$('air').innerHTML=near.length?near.slice(0,8).map(function(o){var inside=o.d<zone[o.x[2]];return '<div class="ap"><b>'+(inside?'<span class="d r"></span> ':'<span class="d a"></span> ')+esc(o.x[3])+'</b><span class="muted">'+T[o.x[2]]+' · '+esc(o.x[4])+' · '+(o.d/1000).toFixed(1)+' km'+(inside?' · inside typical restricted radius':'')+'</span></div>'}).join(''):'<span class="d g"></span> No aerodromes within 15 km.'})}
+// ---- weather go/no-go
+function sun(d,lat,lon){var J=d/864e5+2440587.5-2451545,n=Math.round(J-0.0009-lon/360),Js=n+0.0009-lon/360,M2=(357.5291+0.98560028*Js)%360,C=1.9148*Math.sin(M2*R)+0.02*Math.sin(2*M2*R),lam=(M2+C+180+102.9372)%360,Jt=Js+0.0053*Math.sin(M2*R)-0.0069*Math.sin(2*lam*R),dec=Math.asin(Math.sin(lam*R)*Math.sin(23.44*R)),w=Math.acos((Math.sin(-0.83*R)-Math.sin(lat*R)*Math.sin(dec))/(Math.cos(lat*R)*Math.cos(dec)));if(isNaN(w))return null;var f=function(j){return new Date((j+2451545-2440587.5)*864e5)};return{rise:f(Jt-w/R/360),set:f(Jt+w/R/360)}}
+var KP=null;
+function wx(){var c=center();if(!c)return;var h=+$('alt').value,maxw=+$('maxw').value;$('wloc').textContent=c[0].toFixed(3)+', '+c[1].toFixed(3);$('gng').innerHTML='<p class="muted">Checking weather…</p>';
+ fetch(API+'/v1/forecast?hours=30&lat='+c[0].toFixed(3)+'&lon='+c[1].toFixed(3)+'&key=demo').then(function(r){return r.json()}).then(function(f){if(f.error){$('gng').innerHTML='<p class="muted">Weather unavailable: '+esc(f.error)+'</p>';return}
+  var k=Math.pow(Math.max(h,10)/10,0.14),now=Date.now(),s=sun(now,c[0],c[1]),rows=f.hourly.filter(function(x){return Date.parse(x.time)>now-36e5}).slice(0,24).map(function(x){var wa=(x.wind||0)/3.6*k,ga=(x.gust!=null?x.gust:(x.wind||0)*1.5)/3.6*k,t=Date.parse(x.time),ss=sun(t,c[0],c[1]),day=ss?t>ss.rise-18e5&&t<ss.set+18e5:true,
+   lvl=(wa>maxw||ga>maxw*1.25||(x.precip||0)>0.5||x.temp<-10||x.temp>40)?2:(wa>maxw*0.75||ga>maxw||(x.precip||0)>0.05||x.temp<0||!day)?1:0;return{x:x,wa:wa,ga:ga,lvl:lvl,day:day}});
+  var cur=rows[0];if(!cur){$('gng').innerHTML='';return}var kpBad=KP!=null&&KP>=5,L0=Math.max(cur.lvl,kpBad?1:0),why=[];
+  if(cur.wa>maxw*0.75)why.push('wind '+cur.wa.toFixed(1)+' m/s at '+h+' m');if(cur.ga>maxw)why.push('gusts '+cur.ga.toFixed(1)+' m/s');if((cur.x.precip||0)>0.05)why.push('rain');if(cur.x.temp<0)why.push('below freezing (battery)');if(!cur.day)why.push('dark');if(kpBad)why.push('Kp '+KP+' (GPS)');
+  $('gng').innerHTML='<div class="gng '+['go','ca','no'][L0]+'"><span style="font-size:26px">'+['✅','⚠️','⛔'][L0]+'</span><div>'+['GO','CAUTION','NO-GO'][L0]+'<small>'+(why.join(' · ')||'Wind '+cur.wa.toFixed(1)+' m/s at '+h+' m · '+Math.round(cur.x.temp)+'°C')+'</small></div></div>'+(s?'<p class="muted">Sunrise '+s.rise.toTimeString().slice(0,5)+' · Sunset '+s.set.toTimeString().slice(0,5)+' (your local time)</p>':'');
+  $('wtab').innerHTML='<table><tr><th></th><th>Time</th><th>Wind@'+h+'m</th><th>Gust</th><th>Rain</th><th>°C</th></tr>'+rows.map(function(o){return '<tr><td><span class="d '+['g','a','r'][o.lvl]+'"></span></td><td class="h">'+new Date(o.x.time).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'})+'</td><td>'+o.wa.toFixed(1)+'</td><td>'+o.ga.toFixed(1)+'</td><td>'+(o.x.precip||0).toFixed(1)+'</td><td>'+Math.round(o.x.temp)+'</td></tr>'}).join('')+'</table><p class="note">Wind in m/s, estimated at flight altitude from the 10 m forecast. Limits from the selected drone. '+esc(f.attribution)+'.</p>'})}
+fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json').then(function(r){return r.json()}).then(function(a){var now=Date.now(),rows=a.slice(1).map(function(x){return{t:Date.parse(x[0].replace(' ','T')+'Z'),kp:+x[1],obs:x[2]}}),cur=rows.filter(function(x){return x.t<=now}).pop()||rows[0],next=rows.filter(function(x){return x.t>now}).slice(0,8),mx=Math.max.apply(null,next.map(function(x){return x.kp}));KP=cur.kp;
+ var lv=function(k){return k>=5?'r':k>=4?'a':'g'};$('kp').innerHTML='<div><span class="d '+lv(cur.kp)+'"></span> <b>Kp '+cur.kp.toFixed(1)+'</b> now · max '+mx.toFixed(1)+' next 24 h</div><p class="note">Kp ≥ 5 (geomagnetic storm) can degrade GPS accuracy and compass. Source: NOAA SWPC.</p>';wx()}).catch(function(){$('kp').textContent='Unavailable'});
+// ---- boot
+if(M.drone&&DRONES[M.drone])$('drone').value=M.drone;if(M.alt)$('alt').value=M.alt;if(M.spd)$('spd').value=M.spd;
+document.querySelectorAll('[data-m]').forEach(function(x){x.classList.toggle('on',x.dataset.m===M.mode)});$('svopt').style.display=M.mode==='survey'?'':'none';
+var c0=center();if(c0)map.setView(c0,15);render();
+})();
+</script>
+</body>
+</html>

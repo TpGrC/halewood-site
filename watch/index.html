@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Halewood Watch — turn any phone into an AI security camera</title>
+<meta name="description" content="Halewood Watch turns old phones, tablets and laptops into AI security cameras. Detection of people, vehicles and animals runs on the device; you get instant alerts with snapshots on your phone. No cloud video, no subscription to start.">
+<link rel="canonical" href="https://halewoodsystems.com/watch/">
+<meta property="og:title" content="Halewood Watch — AI security cameras from the phones you already have"><meta property="og:image" content="https://halewoodsystems.com/img/og.jpg">
+<link rel="icon" href="/favicon-48.png">
+<style>
+:root{--bg:#07090c;--p:#0f141b;--p2:#151c25;--ln:#232e3c;--tx:#e8eef5;--mu:#8794a5;--ac:#ff5a36;--ok:#22c55e;--er:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--ac)}.w{max-width:1120px;margin:0 auto;padding:0 20px}
+nav{display:flex;align-items:center;gap:14px;height:60px;border-bottom:1px solid var(--ln)}.brand{font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:13px}.brand b{color:var(--ac)}.brand a{color:inherit;text-decoration:none}.sp{flex:1}
+.btn{display:inline-block;background:var(--p2);border:1px solid var(--ln);color:var(--tx);border-radius:8px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}.btn.pr{background:var(--ac);border-color:var(--ac);color:#fff}.btn.sm{padding:6px 11px;font-size:13px}.btn.on{border-color:var(--ok);color:var(--ok)}
+input{font:inherit;background:#0a0e13;border:1px solid var(--ln);color:var(--tx);border-radius:8px;padding:10px 12px;width:100%}
+.hero{padding:70px 0 40px}.hero h1{font-size:clamp(32px,5vw,54px);line-height:1.06;margin:0 0 16px;letter-spacing:-.02em}.hero p{font-size:18px;color:var(--mu);max-width:680px}
+.eye{color:var(--ac);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:30px 0 60px}.card{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:20px}.card h3{margin:6px 0}.card p{color:var(--mu);margin:0}
+.dash{display:grid;grid-template-columns:320px 1fr;gap:18px;padding:20px 0}
+.cam{background:var(--p);border:1px solid var(--ln);border-radius:10px;padding:12px;margin-bottom:10px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#555;margin-right:6px}.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.ev{background:var(--p);border:1px solid var(--ln);border-radius:10px;overflow:hidden;cursor:pointer}.ev img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#000;display:block}.ev div{padding:8px 10px}.ev b{text-transform:capitalize}.ev.new{border-color:var(--ac)}
+.muted{color:var(--mu);font-size:13px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#camview{position:fixed;inset:0;background:#000;display:none;flex-direction:column}#camview video{flex:1;width:100%;object-fit:contain}#camview canvas{display:none}
+#hud{position:absolute;top:0;left:0;right:0;padding:12px;display:flex;gap:10px;align-items:center;background:linear-gradient(#000c,#0000)}
+#boxes{position:absolute;inset:0;pointer-events:none}
+#modal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:9}#modal img{max-width:94vw;max-height:84vh;border-radius:10px}
+@media(max-width:860px){.g3,.dash{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="w"><nav><div class="brand"><a href="/">Halewood</a> <b>Watch</b></div><div class="sp"></div><a class="btn sm" href="/downloads/HalewoodWatchSetup.exe">⬇ Windows app</a><a class="btn sm" href="#" id="toDash" style="display:none">Dashboard</a></nav></div>
+
+<div id="landing" class="w">
+  <section class="hero"><div class="eye">Halewood Watch</div><h1>Turn the phones in your drawer into AI security cameras.</h1>
+  <p>Old phones, tablets and laptops become smart cameras that recognise people, cars and animals — the AI runs on the device itself. You get an instant alert with a snapshot on your phone. No video is uploaded, no hardware to buy.</p>
+  <div class="row" style="margin-top:20px"><input id="sName" placeholder="Name of the place (e.g. Shop, Warehouse, Home)" style="max-width:340px"><button class="btn pr" id="create">Create my system — free</button></div>
+  <p class="muted" id="cMsg"></p></section>
+  <div class="g3">
+    <div class="card"><div style="font-size:26px">🧠</div><h3>AI on the device</h3><p>Detects people, cars, trucks, motorbikes, bicycles and dogs in real time. Ignores leaves, shadows and light changes that trigger normal motion sensors.</p></div>
+    <div class="card"><div style="font-size:26px">🔔</div><h3>Instant alerts</h3><p>Push notification to your phone the moment something is detected, with a snapshot in the dashboard. Arm or disarm everything with one tap.</p></div>
+    <div class="card"><div style="font-size:26px">🔒</div><h3>Private by design</h3><p>No continuous video leaves the camera. Only the event snapshot is sent, and only you have the key to your system.</p></div>
+    <div class="card"><div style="font-size:26px">📱</div><h3>Any device, any number</h3><p>Scan a QR code with a phone and it becomes a camera. Shops, warehouses, construction sites, holiday homes, boats, farms.</p></div>
+    <div class="card"><div style="font-size:26px">🖥️</div><h3>One control room</h3><p>See every camera’s status, battery and the full event history from the browser or the Windows app.</p></div>
+    <div class="card"><div style="font-size:26px">♻️</div><h3>Zero hardware cost</h3><p>Reuse devices you already own. Plug them in, point them at the door, done.</p></div>
+  </div>
+</div>
+
+<div id="dash" class="w" style="display:none">
+  <div class="row" style="margin-top:18px"><h2 id="dName" style="margin:0"></h2><div class="sp"></div><button class="btn" id="arm"></button></div>
+  <div class="dash">
+    <div>
+      <h4>Cameras</h4><div id="cams" class="muted">No cameras yet.</div>
+      <div class="card" style="margin-top:14px"><b>Add a camera</b><p class="muted">Open this link on the phone or laptop you want to use as a camera (or scan the QR code):</p><div id="qr" style="background:#fff;padding:10px;border-radius:8px;width:max-content"></div><input id="camLink" readonly style="margin-top:8px;font-size:12px" onclick="this.select()"></div>
+      <div class="card" style="margin-top:14px"><b>Phone alerts</b><p class="muted">Install the free <b>ntfy</b> app, subscribe to this topic, and save:</p><div class="row"><input id="ntfy" placeholder="topic name"><button class="btn sm" id="saveN">Save</button></div><p class="muted" id="nMsg"></p></div>
+      <div class="card" style="margin-top:14px"><b>Your dashboard link</b><p class="muted">Keep it private — it controls the system.</p><input id="dashLink" readonly style="font-size:12px" onclick="this.select()"></div>
+    </div>
+    <div><div class="row"><h4 style="margin:0">Events</h4><div class="sp"></div><button class="btn sm" id="clr">Clear</button></div><div id="feed" class="feed" style="margin-top:10px"><p class="muted">No events yet.</p></div></div>
+  </div>
+</div>
+
+<div id="camview"><video id="v" playsinline muted autoplay></video><canvas id="c"></canvas><svg id="boxes"></svg>
+  <div id="hud"><b class="brand">Halewood <b>Watch</b></b><span id="cStat" class="muted">Starting…</span><div class="sp"></div><input id="cName" style="width:150px;padding:6px 8px" placeholder="Camera name"><button class="btn sm" id="flip">↺</button><button class="btn sm" id="dim">🌙</button></div></div>
+<div id="modal"><img id="mImg" alt=""></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+(function(){
+var API='https://watch.halewoodsystems.com',$=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+var q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));
+// ===================== CAMERA MODE =====================
+if(q.get('cam')){camera(q.get('s'),q.get('k'));return}
+// ===================== OWNER =====================
+var S=null;if(h.get('s')&&h.get('k')){S={id:h.get('s'),key:h.get('k')};ls('hw-site',S)}else S=ls('hw-site');
+$('create').onclick=function(){this.disabled=true;fetch(API+'/site',{method:'POST',body:JSON.stringify({name:$('sName').value||'My place'})}).then(function(r){return r.json()}).then(function(r){if(!r.id)throw 0;S={id:r.id,key:r.key};ls('hw-site',S);dash()}).catch(function(){$('cMsg').textContent='Could not create, try again.';$('create').disabled=false})};
+if(S){$('toDash').style.display='';$('toDash').onclick=function(e){e.preventDefault();dash()};if(location.hash.indexOf('dash')>=0||h.get('s'))dash()}
+var since=0,EV=[],timer;
+function api(op,b){return fetch(API+'/s/'+S.id+'/'+op+(b?'':'?key='+S.key+'&since='+since),b?{method:'POST',body:JSON.stringify(Object.assign({key:S.key},b))}:undefined).then(function(r){return r.json()})}
+function dash(){$('landing').style.display='none';$('dash').style.display='';history.replaceState(null,'','#dash');var dl=location.origin+location.pathname+'#s='+S.id+'&k='+S.key;$('dashLink').value=dl;poll();clearInterval(timer);timer=setInterval(poll,5000)}
+var first=true;
+function poll(){api('state').then(function(r){if(r.error){$('dName').textContent='Error: '+r.error;return}
+ $('dName').textContent=r.site.name;$('arm').textContent=r.site.armed?'🟢 Armed':'⚪ Disarmed';$('arm').className='btn'+(r.site.armed?' on':'');$('arm').onclick=function(){api('settings',{armed:!r.site.armed}).then(poll)};
+ if(document.activeElement!==$('ntfy'))$('ntfy').value=r.site.ntfy||'';
+ var link=location.origin+location.pathname+'?cam=1&s='+S.id+'&k='+r.ck;if($('camLink').value!==link){$('camLink').value=link;var qr=qrcode(0,'M');qr.addData(link);qr.make();$('qr').innerHTML=qr.createImgTag(4,4)}
+ $('cams').innerHTML=r.cams.length?r.cams.map(function(c){return '<div class="cam"><div class="row"><span class="dot'+(c.online?' on':'')+'"></span><b>'+esc(c.name)+'</b><div class="sp"></div><button class="btn sm" data-arm="'+c.id+'" data-v="'+(c.armed?0:1)+'">'+(c.armed?'On':'Off')+'</button><button class="btn sm" data-rm="'+c.id+'">✕</button></div><div class="muted">'+(c.online?'Online':'Offline · seen '+new Date(c.seen).toLocaleString())+(c.battery!=null?' · 🔋 '+Math.round(c.battery*100)+'%':'')+'</div></div>'}).join(''):'No cameras yet.';
+ document.querySelectorAll('[data-arm]').forEach(function(b){b.onclick=function(){api('cam',{cam:b.dataset.arm,armed:b.dataset.v==='1'}).then(poll)}});
+ document.querySelectorAll('[data-rm]').forEach(function(b){b.onclick=function(){if(confirm('Remove this camera?'))api('cam',{cam:b.dataset.rm,remove:true}).then(poll)}});
+ var names={};r.cams.forEach(function(c){names[c.id]=c.name});
+ if(r.events.length){if(!first&&since){try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}EV=r.events.concat(EV).slice(0,100);since=r.events[0].t}first=false;
+ $('feed').innerHTML=EV.length?EV.map(function(e){return '<div class="ev" data-id="'+e.id+'"><img data-img="'+e.id+'" alt=""><div><b>'+esc(e.label)+'</b> · '+Math.round(e.score*100)+'%<div class="muted">'+esc(names[e.cam]||'camera')+' · '+new Date(e.t).toLocaleString()+'</div></div></div>'}).join(''):'<p class="muted">No events yet.</p>';
+ document.querySelectorAll('[data-img]').forEach(loadImg);document.querySelectorAll('.ev').forEach(function(d){d.onclick=function(){var i=d.querySelector('img');if(i.src){$('mImg').src=i.src;$('modal').style.display='flex'}}})})}
+var IMG={};function loadImg(el){var id=el.dataset.img;if(IMG[id]){el.src=IMG[id];return}fetch(API+'/s/'+S.id+'/img/'+id+'?key='+S.key).then(function(r){return r.json()}).then(function(r){if(r.img){IMG[id]=r.img;el.src=r.img}})}
+$('modal').onclick=function(){this.style.display='none'};
+$('saveN').onclick=function(){api('settings',{ntfy:$('ntfy').value}).then(function(r){$('nMsg').textContent=r.ok?'Saved. Alerts go to ntfy topic “'+(r.site.ntfy||'')+'”.':'Error'})};
+$('clr').onclick=function(){if(confirm('Delete all events?'))api('clear',{}).then(function(){EV=[];since=0;poll()})};
+
+// ===================== camera implementation =====================
+function camera(sid,ck){
+ $('landing').style.display='none';$('camview').style.display='flex';document.querySelector('nav').style.display='none';
+ var cam=ls('hw-cam-'+sid)||{},facing=cam.facing||'environment',model=null,cfg=null,last={},stream=null,wake=null,armed=true;
+ $('cName').value=cam.name||((/iPhone|Android/.test(navigator.userAgent)?'Phone':'Camera')+' '+Math.floor(Math.random()*90+10));
+ function saveCam(){cam.name=$('cName').value;cam.facing=facing;ls('hw-cam-'+sid,cam)}$('cName').onchange=function(){saveCam();hello()};
+ function stat(t){$('cStat').textContent=t}
+ function hello(){var p=navigator.getBattery?navigator.getBattery():Promise.resolve(null);return p.then(function(bt){return fetch(API+'/s/'+sid+'/hello',{method:'POST',body:JSON.stringify({key:ck,cam:cam.id,name:$('cName').value,battery:bt?bt.level:null,info:navigator.userAgent.slice(0,100)})})}).then(function(r){return r.json()}).then(function(r){if(r.error){stat('Not connected: '+r.error);return}cam.id=r.cam;saveCam();cfg=r;armed=r.armed&&r.camArmed})}
+ function start(){if(stream)stream.getTracks().forEach(function(t){t.stop()});return navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false}).then(function(s){stream=s;$('v').srcObject=s})}
+ $('flip').onclick=function(){facing=facing==='environment'?'user':'environment';saveCam();start()};
+ $('dim').onclick=function(){var v=$('v');v.style.opacity=v.style.opacity==='0.03'?'1':'0.03'};
+ function keepAwake(){if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(w){wake=w}).catch(function(){})}
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')keepAwake()});
+ function load(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+ stat('Loading AI model…');
+ Promise.all([start(),hello(),load('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js').then(function(){return load('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js')})]).then(function(){return cocoSsd.load({base:'lite_mobilenet_v2'})}).then(function(m){model=m;keepAwake();loop();setInterval(hello,30000)}).catch(function(e){stat('Error: '+(e&&e.message||e)+' — allow camera access and reload.')});
+ function snap(){var v=$('v'),c=$('c'),w=640,hh=Math.round(640*v.videoHeight/v.videoWidth)||360;c.width=w;c.height=hh;var x=c.getContext('2d');x.drawImage(v,0,0,w,hh);x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,hh-24,w,24);x.fillStyle='#fff';x.font='14px sans-serif';x.fillText($('cName').value+' · '+new Date().toLocaleString(),8,hh-8);return c.toDataURL('image/jpeg',0.62)}
+ function loop(){var v=$('v');if(!model||v.readyState<2){setTimeout(loop,500);return}
+  model.detect(v,10,0.55).then(function(preds){var labels=(cfg&&cfg.labels)||['person','car'],hits=preds.filter(function(p){return labels.indexOf(p.class)>=0});
+   var sw=v.clientWidth/v.videoWidth,shh=v.clientHeight/v.videoHeight,sc=Math.min(sw,shh),ox=(v.clientWidth-v.videoWidth*sc)/2,oy=(v.clientHeight-v.videoHeight*sc)/2;
+   $('boxes').innerHTML=hits.map(function(p){var b=p.bbox;return '<rect x="'+(ox+b[0]*sc)+'" y="'+(oy+b[1]*sc)+'" width="'+b[2]*sc+'" height="'+b[3]*sc+'" fill="none" stroke="#ff5a36" stroke-width="3"/><text x="'+(ox+b[0]*sc+4)+'" y="'+(oy+b[1]*sc+18)+'" fill="#ff5a36" font-size="16" font-weight="700">'+p.class+' '+Math.round(p.score*100)+'%</text>'}).join('');
+   stat((armed?'● Watching':'○ Disarmed')+' · AI on device'+(hits.length?' · '+hits.map(function(p){return p.class}).join(', '):''));
+   var now=Date.now();hits.forEach(function(p){if(armed&&(!last[p.class]||now-last[p.class]>30000)){last[p.class]=now;fetch(API+'/s/'+sid+'/event',{method:'POST',body:JSON.stringify({key:ck,cam:cam.id,label:p.class,score:p.score,img:snap()})})}});
+   setTimeout(loop,600)}).catch(function(){setTimeout(loop,1500)})}
+}
+})();
+</script>
+
+</body>
+</html>

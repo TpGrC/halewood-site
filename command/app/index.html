@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Halewood Command — Operations Console</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon-48.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#07090d;--p:#0d1219;--p2:#121923;--ln:#1e2835;--tx:#d9e2ec;--mu:#7d8b9c;--ac:#2f8cff;--ok:#1fbf75;--wa:#f5a524;--er:#ff4d4f;--s1:#5aa9ff;--s2:#f5d524;--s3:#ff8a1f;--s4:#ff3b3b;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-size:13px}
+button,input,select,textarea{font:inherit;color:inherit}
+.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+#app{display:grid;grid-template-rows:46px 1fr;height:100vh}
+header{display:flex;align-items:center;gap:14px;padding:0 14px;background:var(--p);border-bottom:1px solid var(--ln)}
+.brand{font-weight:800;letter-spacing:.14em;font-size:12px;text-transform:uppercase}.brand b{color:var(--ac)}
+.ws{color:var(--mu);font-size:12px;border-left:1px solid var(--ln);padding-left:14px}
+.sp{flex:1}.clk{font-size:12px;color:var(--mu)}.clk b{color:var(--tx);font-weight:600}
+.lvl{padding:4px 10px;border-radius:3px;font-weight:800;font-size:11px;letter-spacing:.1em}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--mu)}.dot{width:8px;height:8px;border-radius:50%;background:var(--mu)}.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.btn{background:var(--p2);border:1px solid var(--ln);padding:6px 11px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px}
+.btn:hover{border-color:var(--ac)}.btn.pr{background:var(--ac);border-color:var(--ac);color:#fff}.btn.on{background:#13335c;border-color:var(--ac)}.btn.dn{color:var(--er)}
+main{display:grid;grid-template-columns:300px 1fr 370px;min-height:0}
+aside{background:var(--p);overflow:auto;min-height:0}aside.l{border-right:1px solid var(--ln)}aside.r{border-left:1px solid var(--ln);display:flex;flex-direction:column}
+.sec{padding:12px 14px;border-bottom:1px solid var(--ln)}
+h4{margin:0 0 8px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);display:flex;justify-content:space-between;align-items:center}
+.lay{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer}.lay input{accent-color:var(--ac)}.lay span.c{margin-left:auto;color:var(--mu)}
+.sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+.ev{padding:8px 10px;border:1px solid var(--ln);border-left:3px solid var(--mu);border-radius:3px;margin-bottom:6px;cursor:pointer;background:var(--p2)}
+.ev:hover{border-color:var(--ac)}.ev .t{font-weight:600;font-size:12px}.ev .m{color:var(--mu);font-size:11px;margin-top:2px}
+.ev.thr{box-shadow:inset 0 0 0 1px var(--er)}
+#map{min-height:0;background:#0b0f14}
+.tabs{display:flex;border-bottom:1px solid var(--ln)}.tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:10px 4px;cursor:pointer;color:var(--mu);font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase}.tabs button.on{color:var(--tx);border-color:var(--ac)}
+#rp{flex:1;overflow:auto;padding:12px 14px}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0}.row>*{flex:1}
+label.f{display:block;font-size:10.5px;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;margin:10px 0 4px}
+input.i,select.i,textarea.i{width:100%;background:#0a0e14;border:1px solid var(--ln);border-radius:4px;padding:7px 9px}textarea.i{min-height:70px;resize:vertical}
+.st{display:flex;gap:4px;flex-wrap:wrap}.st button{flex:1;min-width:70px}
+.sv{display:inline-block;min-width:24px;text-align:center;font-weight:800;border-radius:3px;padding:1px 5px;color:#000;font-size:11px}
+.log{font-size:11.5px;border-top:1px solid var(--ln);max-height:34%;overflow:auto;padding:8px 14px;background:#090c11}
+.log div{padding:3px 0;color:#aab6c4}.log time{color:var(--mu);margin-right:8px}.log .alert{color:var(--er)}.log .incident{color:#ffd27a}.log .sys{color:var(--mu)}
+.empty{color:var(--mu);padding:16px 0;text-align:center}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:12px}.kv span:nth-child(odd){color:var(--mu)}
+#banner{position:fixed;top:54px;left:50%;transform:translateX(-50%);background:#3a0d10;border:1px solid var(--er);color:#ffd7d7;padding:10px 16px;border-radius:4px;z-index:2000;font-weight:700;display:none;max-width:80vw;cursor:pointer}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:3000;display:none;align-items:center;justify-content:center}
+#modal .box{background:var(--p);border:1px solid var(--ln);border-radius:6px;padding:18px;width:min(440px,92vw);max-height:88vh;overflow:auto}
+#modal h3{margin:0 0 8px;font-size:15px}
+.hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:900;background:var(--ac);color:#fff;padding:6px 12px;border-radius:4px;font-weight:700;display:none}
+#gate{position:fixed;inset:0;background:radial-gradient(ellipse at top,#0f1c30,#07090d 60%);z-index:4000;display:flex;align-items:center;justify-content:center}
+#gate .box{width:min(460px,92vw);background:var(--p);border:1px solid var(--ln);border-radius:8px;padding:26px}
+#gate h1{margin:0 0 4px;font-size:20px;letter-spacing:.04em}#gate p{color:var(--mu);margin:0 0 14px;line-height:1.5}
+.leaflet-container{background:#0b0f14;font-family:inherit}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--p2);color:var(--tx);border:1px solid var(--ln)}.leaflet-popup-content{margin:10px 12px;font-size:12px}
+.leaflet-control-attribution{background:rgba(0,0,0,.5)!important;color:#778!important;font-size:9px}.leaflet-control-attribution a{color:#99a!important}
+.um{background:var(--ac);color:#fff;border:2px solid #fff;border-radius:4px;font-size:10px;font-weight:800;padding:1px 4px;white-space:nowrap;box-shadow:0 0 0 2px rgba(0,0,0,.4)}
+.im{width:22px;height:22px;transform:rotate(45deg);border:2px solid #fff;box-shadow:0 0 12px rgba(0,0,0,.6)}
+.pulse{animation:p 1.6s infinite}@keyframes p{0%{box-shadow:0 0 0 0 rgba(255,59,59,.7)}100%{box-shadow:0 0 0 16px rgba(255,59,59,0)}}
+@media(max-width:1000px){main{grid-template-columns:1fr;grid-template-rows:55vh auto auto}#map{grid-row:1}aside.l{grid-row:2}aside.r{grid-row:3;min-height:60vh}#app{height:auto}header .ws,header .clk{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="brand">Halewood <b>Command</b></div>
+  <div class="ws" id="wsName">—</div>
+  <span class="lvl" id="lvl">LEVEL —</span>
+  <div class="sp"></div>
+  <span class="pill"><span class="dot" id="conn"></span><span id="online">offline</span></span>
+  <div class="clk mono">UTC <b id="utc">--:--:--</b> · LOCAL <b id="loc">--:--:--</b></div>
+  <button class="btn" id="bBrief">AI Brief</button>
+  <button class="btn" id="bShare">Share</button>
+</header>
+<main>
+  <aside class="l">
+    <div class="sec">
+      <h4>Actions</h4>
+      <div class="row"><button class="btn" data-mode="incident">+ Incident</button><button class="btn" data-mode="zone">+ Zone</button><button class="btn" data-mode="unit">+ Unit</button></div>
+    </div>
+    <div class="sec" id="layers">
+      <h4>Live layers <span class="mono" id="upd" style="letter-spacing:0">—</span></h4>
+      <label class="lay"><input type="checkbox" data-l="quake" checked><span class="sw" style="background:#ff8a1f"></span>Earthquakes M2.5+ 24h<span class="c" id="c-quake">0</span></label>
+      <label class="lay"><input type="checkbox" data-l="fire" checked><span class="sw" style="background:#ff3b3b"></span>Wildfires (NASA)<span class="c" id="c-fire">0</span></label>
+      <label class="lay"><input type="checkbox" data-l="storm" checked><span class="sw" style="background:#b26bff"></span>Severe storms<span class="c" id="c-storm">0</span></label>
+      <label class="lay"><input type="checkbox" data-l="volcano" checked><span class="sw" style="background:#ff5e9a"></span>Volcanoes<span class="c" id="c-volcano">0</span></label>
+      <label class="lay"><input type="checkbox" data-l="flood" checked><span class="sw" style="background:#2fb8ff"></span>Floods &amp; other<span class="c" id="c-flood">0</span></label>
+      <label class="lay"><input type="checkbox" data-l="gdacs" checked><span class="sw" style="background:#f5d524"></span>GDACS global alerts<span class="c" id="c-gdacs">0</span></label>
+      <label class="lay"><input type="checkbox" data-l="zonesOnly"><span class="sw" style="border:1px solid var(--er)"></span>Only events in my zones</label>
+    </div>
+    <div class="sec"><h4>Threats in watch zones <span id="thrN">0</span></h4><div id="threats"><div class="empty">Create a watch zone to monitor an area.</div></div></div>
+    <div class="sec"><h4>Global feed</h4><div id="feed"></div></div>
+  </aside>
+  <div id="map" style="position:relative"><div class="hint" id="hint"></div></div>
+  <aside class="r">
+    <div class="tabs"><button data-t="incidents" class="on">Incidents</button><button data-t="units">Units</button><button data-t="zones">Zones</button></div>
+    <div id="rp"></div>
+    <div class="log mono" id="log"></div>
+  </aside>
+</main>
+</div>
+<div id="banner"></div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<div id="gate" style="display:none"><div class="box">
+  <div class="brand" style="margin-bottom:14px">Halewood <b>Command</b></div>
+  <h1>Operations console</h1>
+  <p>Real-time situational awareness for emergency teams: live hazards, incidents, field units and watch zones on one shared map.</p>
+  <label class="f">Your callsign</label><input class="i" id="gWho" placeholder="e.g. Control 1" maxlength="40">
+  <label class="f">New workspace name</label><input class="i" id="gName" placeholder="e.g. Civil Protection — North" maxlength="60">
+  <div class="row" style="margin-top:14px"><button class="btn pr" id="gCreate">Create workspace</button></div>
+  <p style="margin-top:14px;font-size:12px">Joining a team? Open the share link you received.</p>
+  <p class="mono" id="gErr" style="color:var(--er)"></p>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+var API='https://ops.halewoodsystems.com',$=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+var SEVC=['','var(--s1)','var(--s2)','var(--s3)','var(--s4)'],SEVH=['','#5aa9ff','#f5d524','#ff8a1f','#ff3b3b'];
+var ITYPES={fire:'Wildfire',flood:'Flood',quake:'Earthquake',storm:'Storm',accident:'Accident',hazmat:'Hazmat',medical:'Medical',rescue:'Search & rescue',infra:'Infrastructure',other:'Other'};
+var UKINDS={fire:'Fire crew',ems:'Ambulance',police:'Police',rescue:'Rescue team',drone:'Drone',air:'Aircraft',team:'Field team',command:'Command post'};
+var W=null,S=null,sock=null,who='',mode=null,sel=null,tab='incidents',feed=[],seenThreat={},gpsWatch=null,gpsUnit=null,lastGps=0;
+
+// ---- clock
+setInterval(function(){var d=new Date();$('utc').textContent=d.toISOString().slice(11,19);$('loc').textContent=d.toTimeString().slice(0,8)},1000);
+
+// ---- map
+var map=L.map('map',{zoomControl:true,worldCopyJump:true,preferCanvas:true}).setView([38.5,23.5],6);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap © CARTO · USGS · NASA EONET · GDACS'}).addTo(map);
+var G={quake:L.layerGroup().addTo(map),fire:L.layerGroup().addTo(map),storm:L.layerGroup().addTo(map),volcano:L.layerGroup().addTo(map),flood:L.layerGroup().addTo(map),gdacs:L.layerGroup().addTo(map),zones:L.layerGroup().addTo(map),spread:L.layerGroup().addTo(map),inc:L.layerGroup().addTo(map),units:L.layerGroup().addTo(map)};
+
+function hav(a,b,c,d){var R=6371,r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2);var h=x*x+Math.cos(a*r)*Math.cos(c*r)*y*y;return 2*R*Math.asin(Math.min(1,Math.sqrt(h)))}
+function dest(lat,lng,brg,km){var R=6371,r=Math.PI/180,d=km/R,b=brg*r,la=lat*r,lo=lng*r;var la2=Math.asin(Math.sin(la)*Math.cos(d)+Math.cos(la)*Math.sin(d)*Math.cos(b));var lo2=lo+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(la),Math.cos(d)-Math.sin(la)*Math.sin(la2));return[la2/r,lo2/r]}
+function ago(t){var m=Math.round((Date.now()-t)/60000);return m<1?'now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'}
+
+// ---- feeds
+function addFeed(o){feed.push(o)}
+function loadFeeds(){
+ feed=[];var jobs=[
+  fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson').then(function(r){return r.json()}).then(function(j){j.features.forEach(function(f){var m=f.properties.mag||0;addFeed({id:'q'+f.id,cat:'quake',title:'M'+m.toFixed(1)+' — '+(f.properties.place||'Earthquake'),lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0],t:f.properties.time,sev:m>=6.5?4:m>=5.5?3:m>=4.5?2:1,mag:m,depth:f.geometry.coordinates[2],url:f.properties.url})})}),
+  fetch('https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=21').then(function(r){return r.json()}).then(function(j){j.events.forEach(function(e){var g=e.geometry[e.geometry.length-1];if(!g||g.type!=='Point')return;var c=(e.categories[0]||{}).id||'';var cat=c==='wildfires'?'fire':c==='severeStorms'?'storm':c==='volcanoes'?'volcano':'flood';var mv=g.magnitudeValue;addFeed({id:'e'+e.id,cat:cat,title:e.title,lat:g.coordinates[1],lng:g.coordinates[0],t:Date.parse(g.date),sev:cat==='storm'?(mv>=100?4:mv>=64?3:2):cat==='volcano'?3:cat==='fire'?(mv>=5000?3:2):2,url:(e.sources[0]||{}).url,extra:mv?mv+' '+(g.magnitudeUnit||''):''})})}),
+  fetch(API+'/feed/gdacs').then(function(r){return r.json()}).then(function(j){(j.features||[]).forEach(function(f){var p=f.properties||{};if(!f.geometry||f.geometry.type!=='Point')return;var lv=p.alertlevel;addFeed({id:'g'+p.eventtype+p.eventid,cat:'gdacs',title:(p.name||p.eventname||p.eventtype)+(p.country?' — '+p.country:''),lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0],t:Date.parse(p.fromdate||p.datemodified)||Date.now(),sev:lv==='Red'?4:lv==='Orange'?3:1,url:(p.url||{}).report,extra:'GDACS '+lv+' · '+p.eventtype})})})
+ ];
+ Promise.allSettled(jobs).then(function(){$('upd').textContent='upd '+new Date().toTimeString().slice(0,5);drawFeeds();checkThreats()});
+}
+var CATC={quake:'#ff8a1f',fire:'#ff3b3b',storm:'#b26bff',volcano:'#ff5e9a',flood:'#2fb8ff',gdacs:'#f5d524'};
+function inZones(e){if(!S)return null;for(var i=0;i<S.zones.length;i++){var z=S.zones[i];var d=hav(z.lat,z.lng,e.lat,e.lng);if(d<=z.r)return{z:z,d:d}}return null}
+function layerOn(c){var b=document.querySelector('[data-l='+c+']');return b&&b.checked}
+function drawFeeds(){
+ Object.keys(CATC).forEach(function(c){G[c].clearLayers();$('c-'+c).textContent=feed.filter(function(e){return e.cat===c}).length});
+ var only=layerOn('zonesOnly');
+ feed.forEach(function(e){if(only&&!inZones(e))return;var r=e.cat==='quake'?Math.max(4,(e.mag||3)*2.6):e.sev>=3?8:6;
+  var m=L.circleMarker([e.lat,e.lng],{radius:r,color:CATC[e.cat],weight:1.5,fillColor:CATC[e.cat],fillOpacity:e.sev>=3?.55:.3});
+  m.bindPopup('<b>'+esc(e.title)+'</b><br><span style="color:#7d8b9c">'+ago(e.t)+(e.depth!=null?' · depth '+e.depth.toFixed(0)+' km':'')+(e.extra?' · '+esc(e.extra):'')+'</span>'+(e.url?'<br><a href="'+esc(e.url)+'" target="_blank" rel="noopener" style="color:#4da3ff">Source</a>':'')+'<br><a href="#" data-conv="'+esc(e.id)+'" style="color:#ffd27a">Open as incident →</a>');
+  m.addTo(G[e.cat])});
+ var list=feed.filter(function(e){return e.sev>=3||e.cat!=='quake'}).sort(function(a,b){return b.sev-a.sev||b.t-a.t}).slice(0,40);
+ $('feed').innerHTML=list.length?list.map(function(e){return '<div class="ev" data-go="'+esc(e.id)+'" style="border-left-color:'+CATC[e.cat]+'"><div class="t">'+esc(e.title)+'</div><div class="m">'+e.cat.toUpperCase()+' · '+ago(e.t)+(e.extra?' · '+esc(e.extra):'')+'</div></div>'}).join(''):'<div class="empty">Loading…</div>';
+}
+map.on('popupopen',function(ev){var a=ev.popup.getElement().querySelector('[data-conv]');if(a)a.onclick=function(x){x.preventDefault();var e=feed.find(function(f){return f.id===a.dataset.conv});if(e){map.closePopup();openForm('incident',{lat:e.lat,lng:e.lng},{title:e.title,type:{quake:'quake',fire:'fire',storm:'storm',flood:'flood',volcano:'other',gdacs:'other'}[e.cat],sev:e.sev})}}});
+document.addEventListener('click',function(x){var g=x.target.closest('[data-go]');if(g){var e=feed.find(function(f){return f.id===g.dataset.go});if(e)map.flyTo([e.lat,e.lng],8)}});
+document.querySelectorAll('[data-l]').forEach(function(b){b.onchange=function(){var c=b.dataset.l;if(G[c]){if(b.checked)map.addLayer(G[c]);else map.removeLayer(G[c])}else drawFeeds()}});
+
+// ---- threats & alerting
+var actx;function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(function(t){var o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.value=880;g.gain.value=.06;o.connect(g);g.connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+.15)})}catch(e){}}
+function banner(t){var b=$('banner');b.textContent='⚠ '+t;b.style.display='block';clearTimeout(banner.h);banner.h=setTimeout(function(){b.style.display='none'},12000)}
+$('banner').onclick=function(){this.style.display='none'};
+function threatList(){if(!S)return[];var out=[];feed.forEach(function(e){var h=inZones(e);if(h)out.push({e:e,z:h.z,d:h.d})});S.incidents.forEach(function(i){if(i.status==='closed')return;var h=inZones(i);if(h)out.push({e:{id:'i'+i.id,title:i.title,sev:i.sev,cat:'incident',lat:i.lat,lng:i.lng,t:i.created},z:h.z,d:h.d})});return out.sort(function(a,b){return b.e.sev-a.e.sev||a.d-b.d})}
+function checkThreats(){var th=threatList();$('thrN').textContent=th.length;
+ $('threats').innerHTML=th.length?th.slice(0,30).map(function(x){return '<div class="ev thr" data-go2="'+x.e.lat+','+x.e.lng+'" style="border-left-color:'+SEVH[x.e.sev]+'"><div class="t">'+esc(x.e.title)+'</div><div class="m">'+esc(x.z.name)+' · '+x.d.toFixed(1)+' km from centre · '+x.e.cat.toUpperCase()+'</div></div>'}).join(''):'<div class="empty">'+(S&&S.zones.length?'No active threats in your zones.':'Create a watch zone to monitor an area.')+'</div>';
+ var fresh=th.filter(function(x){return !seenThreat[x.e.id+x.z.id]});
+ th.forEach(function(x){seenThreat[x.e.id+x.z.id]=1});
+ if(fresh.length&&checkThreats.ready){beep();banner(fresh[0].e.title+' inside zone '+fresh[0].z.name+(fresh.length>1?' (+'+(fresh.length-1)+' more)':''));
+  fresh.slice(0,3).forEach(function(x){var txt='ZONE ALERT '+x.z.name+': '+x.e.title;if(!S.log.some(function(l){return l.text.indexOf(txt)>=0}))send({op:'log',kind:'alert',text:txt})})}
+ checkThreats.ready=true;level()}
+document.addEventListener('click',function(x){var g=x.target.closest('[data-go2]');if(g){var p=g.dataset.go2.split(',');map.flyTo([+p[0],+p[1]],10)}});
+function level(){if(!S)return;var open=S.incidents.filter(function(i){return i.status!=='closed'});var mx=Math.max.apply(null,[0].concat(open.map(function(i){return i.sev}),threatList().map(function(t){return t.e.sev})));
+ var L_=['NORMAL','LEVEL 1 · WATCH','LEVEL 2 · ALERT','LEVEL 3 · WARNING','LEVEL 4 · EMERGENCY'][mx],c=['#1fbf75','#5aa9ff','#f5d524','#ff8a1f','#ff3b3b'][mx];var e=$('lvl');e.textContent=L_;e.style.background=c;e.style.color='#000'}
+
+// ---- workspace connection
+function send(o){if(sock&&sock.readyState===1)sock.send(JSON.stringify(o));else fetch(API+'/w/'+W.id+'/op?key='+W.key,{method:'POST',body:JSON.stringify(o)})}
+function connect(){
+ sock=new WebSocket(API.replace('https','wss')+'/w/'+W.id+'/connect?key='+encodeURIComponent(W.key)+'&who='+encodeURIComponent(who));
+ sock.onopen=function(){$('conn').classList.add('on')};
+ sock.onclose=function(){$('conn').classList.remove('on');$('online').textContent='reconnecting…';setTimeout(connect,3000)};
+ sock.onmessage=function(m){var o=JSON.parse(m.data);
+  if(o.type==='state'){S=o.state;$('online').textContent=S.online+' online';$('wsName').textContent=S.name;renderAll()}
+  else if(o.type==='patch'){Object.assign(S,o.patch);if(o.log){S.log.push(o.log);if(o.log.kind==='alert'&&o.log.text.indexOf(who+':')!==0){beep();banner(o.log.text)}}renderAll()}
+  else if(o.type==='presence'){S&&(S.online=o.online);$('online').textContent=o.online+' online'}
+  else if(o.type==='error'){banner('Error: '+o.error)}}}
+
+// ---- render
+function renderAll(){drawState();renderPanel();renderLog();drawFeeds();checkThreats()}
+function drawState(){
+ G.inc.clearLayers();G.units.clearLayers();G.zones.clearLayers();
+ S.zones.forEach(function(z){L.circle([z.lat,z.lng],{radius:z.r*1000,color:'#ff4d4f',weight:1.2,dashArray:'6 5',fillOpacity:.04}).bindTooltip(esc(z.name),{permanent:true,direction:'top',className:'',opacity:.75}).addTo(G.zones)});
+ S.incidents.forEach(function(i){if(i.status==='closed')return;var ic=L.divIcon({className:'',html:'<div class="im'+(i.sev>=3&&i.status==='open'?' pulse':'')+'" style="background:'+SEVH[i.sev]+'"></div>',iconSize:[22,22],iconAnchor:[11,11]});
+  L.marker([i.lat,i.lng],{icon:ic,draggable:true}).bindTooltip(esc(i.title)).on('click',function(){select('incidents',i.id)}).on('dragend',function(ev){var p=ev.target.getLatLng();send({op:'incident.update',id:i.id,lat:p.lat,lng:p.lng})}).addTo(G.inc)});
+ S.units.forEach(function(u){if(u.lat==null)return;var col=u.status==='available'?'#1fbf75':u.status==='en-route'?'#f5a524':u.status==='on-scene'?'#2f8cff':'#666';
+  L.marker([u.lat,u.lng],{icon:L.divIcon({className:'',html:'<div class="um" style="background:'+col+'">'+esc(u.name)+'</div>',iconSize:null,iconAnchor:[10,10]}),draggable:true}).on('click',function(){select('units',u.id)}).on('dragend',function(ev){var p=ev.target.getLatLng();send({op:'unit.update',id:u.id,lat:p.lat,lng:p.lng})}).addTo(G.units)});
+ drawSpread();
+}
+function select(t,id){tab=t;sel=id;document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});renderPanel()}
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){tab=b.dataset.t;sel=null;document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});renderPanel()}});
+function uname(id){var u=S.units.find(function(x){return x.id===id});return u?u.name:'?'}
+function renderPanel(){if(!S)return;var rp=$('rp'),h='';
+ if(tab==='incidents'){var it=sel&&S.incidents.find(function(x){return x.id===sel});
+  if(it){h='<p><a href="#" id="pBack" style="color:var(--ac)">← All incidents</a></p><label class="f">Title</label><input class="i" id="eTitle" value="'+esc(it.title)+'">'+
+   '<div class="row"><div><label class="f">Type</label><select class="i" id="eType">'+Object.keys(ITYPES).map(function(k){return '<option value="'+k+'"'+(k===it.type?' selected':'')+'>'+ITYPES[k]+'</option>'}).join('')+'</select></div><div><label class="f">Severity</label><select class="i" id="eSev">'+[1,2,3,4].map(function(n){return '<option'+(n===it.sev?' selected':'')+'>'+n+'</option>'}).join('')+'</select></div></div>'+
+   '<label class="f">Status</label><div class="st">'+['open','responding','contained','closed'].map(function(s){return '<button class="btn'+(it.status===s?' on':'')+'" data-st="'+s+'">'+s+'</button>'}).join('')+'</div>'+
+   '<label class="f">Assigned units</label><div>'+(S.units.length?S.units.map(function(u){return '<label class="lay"><input type="checkbox" data-asg="'+u.id+'"'+(it.units.indexOf(u.id)>=0?' checked':'')+'>'+esc(u.name)+' <span class="c">'+u.status+(u.lat!=null?' · '+hav(u.lat,u.lng,it.lat,it.lng).toFixed(1)+' km':'')+'</span></label>'}).join(''):'<div class="empty">No units yet.</div>')+'</div>'+
+   '<label class="f">Notes</label><textarea class="i" id="eNotes">'+esc(it.notes)+'</textarea>'+
+   '<div id="wx" style="margin-top:12px"></div>'+
+   '<div class="kv" style="margin-top:12px"><span>Position</span><span class="mono">'+it.lat.toFixed(4)+', '+it.lng.toFixed(4)+'</span><span>Opened</span><span>'+new Date(it.created).toLocaleString()+' by '+esc(it.by)+'</span><span>Updated</span><span>'+ago(it.updated)+'</span></div>'+
+   '<div class="row" style="margin-top:14px"><button class="btn pr" id="eSave">Save</button><button class="btn" id="eGo">Locate</button><button class="btn dn" id="eDel">Delete</button></div>';
+   rp.innerHTML=h;
+   $('pBack').onclick=function(e){e.preventDefault();sel=null;renderPanel()};
+   rp.querySelectorAll('[data-st]').forEach(function(b){b.onclick=function(){send({op:'incident.update',id:it.id,status:b.dataset.st})}});
+   rp.querySelectorAll('[data-asg]').forEach(function(c){c.onchange=function(){var ids=[].slice.call(rp.querySelectorAll('[data-asg]:checked')).map(function(x){return x.dataset.asg});send({op:'incident.update',id:it.id,units:ids});if(c.checked){var u=S.units.find(function(x){return x.id===c.dataset.asg});if(u&&u.status==='available')send({op:'unit.update',id:u.id,status:'en-route'})}}});
+   $('eSave').onclick=function(){send({op:'incident.update',id:it.id,title:$('eTitle').value,type:$('eType').value,sev:+$('eSev').value,notes:$('eNotes').value})};
+   $('eGo').onclick=function(){map.flyTo([it.lat,it.lng],12)};
+   $('eDel').onclick=function(){if(confirm('Delete this incident?')){send({op:'incident.del',id:it.id});sel=null}};
+   weather(it);return}
+  var arr=S.incidents.slice().sort(function(a,b){return (a.status==='closed')-(b.status==='closed')||b.sev-a.sev||b.updated-a.updated});
+  h='<h4>Incidents <span>'+arr.filter(function(i){return i.status!=='closed'}).length+' open</span></h4>'+(arr.length?arr.map(function(i){return '<div class="ev" data-sel="'+i.id+'" style="border-left-color:'+SEVH[i.sev]+(i.status==='closed'?';opacity:.5':'')+'"><div class="t"><span class="sv" style="background:'+SEVH[i.sev]+'">S'+i.sev+'</span> '+esc(i.title)+'</div><div class="m">'+(ITYPES[i.type]||i.type)+' · '+i.status.toUpperCase()+' · '+i.units.length+' unit(s) · '+ago(i.updated)+'</div></div>'}).join(''):'<div class="empty">No incidents. Use “+ Incident” and click the map, or open one from a live event.</div>')}
+ else if(tab==='units'){var u=sel&&S.units.find(function(x){return x.id===sel});
+  if(u){var asg=S.incidents.filter(function(i){return i.units.indexOf(u.id)>=0&&i.status!=='closed'});
+   h='<p><a href="#" id="pBack" style="color:var(--ac)">← All units</a></p><label class="f">Callsign</label><input class="i" id="uName" value="'+esc(u.name)+'"><label class="f">Type</label><select class="i" id="uKind">'+Object.keys(UKINDS).map(function(k){return '<option value="'+k+'"'+(k===u.kind?' selected':'')+'>'+UKINDS[k]+'</option>'}).join('')+'</select>'+
+   '<label class="f">Status</label><div class="st">'+['available','en-route','on-scene','off-duty'].map(function(s){return '<button class="btn'+(u.status===s?' on':'')+'" data-us="'+s+'">'+s+'</button>'}).join('')+'</div>'+
+   '<label class="f">Assignments</label>'+(asg.length?asg.map(function(i){return '<div class="ev" data-isel="'+i.id+'"><div class="t">'+esc(i.title)+'</div><div class="m">S'+i.sev+' · '+i.status+(u.lat!=null?' · '+hav(u.lat,u.lng,i.lat,i.lng).toFixed(1)+' km':'')+'</div></div>'}).join(''):'<div class="empty">Not assigned.</div>')+
+   '<label class="f">Live position</label><div class="kv"><span>Last fix</span><span>'+(u.lat!=null?u.lat.toFixed(4)+', '+u.lng.toFixed(4)+' · '+ago(u.seen):'—')+'</span></div>'+
+   '<div class="row" style="margin-top:10px"><button class="btn'+(gpsUnit===u.id?' on':'')+'" id="uGps">'+(gpsUnit===u.id?'■ Stop sharing my GPS':'📡 Share this device’s GPS as '+esc(u.name))+'</button></div>'+
+   '<div class="row" style="margin-top:14px"><button class="btn pr" id="uSave">Save</button><button class="btn" id="uGo">Locate</button><button class="btn dn" id="uDel">Delete</button></div>';
+   rp.innerHTML=h;$('pBack').onclick=function(e){e.preventDefault();sel=null;renderPanel()};
+   rp.querySelectorAll('[data-us]').forEach(function(b){b.onclick=function(){send({op:'unit.update',id:u.id,status:b.dataset.us})}});
+   rp.querySelectorAll('[data-isel]').forEach(function(b){b.onclick=function(){select('incidents',b.dataset.isel)}});
+   $('uSave').onclick=function(){send({op:'unit.update',id:u.id,name:$('uName').value,kind:$('uKind').value})};
+   $('uGo').onclick=function(){if(u.lat!=null)map.flyTo([u.lat,u.lng],13)};
+   $('uDel').onclick=function(){if(confirm('Delete this unit?')){send({op:'unit.del',id:u.id});sel=null}};
+   $('uGps').onclick=function(){toggleGps(u.id)};return}
+  h='<h4>Units <span>'+S.units.filter(function(u){return u.status!=='off-duty'}).length+' on duty</span></h4>'+(S.units.length?S.units.map(function(u){var col=u.status==='available'?'#1fbf75':u.status==='en-route'?'#f5a524':u.status==='on-scene'?'#2f8cff':'#666';return '<div class="ev" data-usel="'+u.id+'" style="border-left-color:'+col+'"><div class="t">'+esc(u.name)+'</div><div class="m">'+(UKINDS[u.kind]||u.kind)+' · '+u.status.toUpperCase()+(u.seen&&u.lat!=null?' · fix '+ago(u.seen):'')+'</div></div>'}).join(''):'<div class="empty">No units. Add fire crews, ambulances, drones or teams with “+ Unit”.</div>')}
+ else{h='<h4>Watch zones <span>'+S.zones.length+'</span></h4>'+(S.zones.length?S.zones.map(function(z){var n=threatList().filter(function(t){return t.z.id===z.id}).length;return '<div class="ev" data-go2="'+z.lat+','+z.lng+'" style="border-left-color:'+(n?'var(--er)':'var(--ok)')+'"><div class="t">'+esc(z.name)+'</div><div class="m">Radius '+z.r+' km · '+(n?n+' active threat(s)':'clear')+' · <a href="#" data-zdel="'+z.id+'" style="color:var(--er)">remove</a></div></div>'}).join(''):'<div class="empty">Watch zones raise an alarm for every console in the workspace when a hazard or incident appears inside them.</div>')}
+ rp.innerHTML=h;
+ rp.querySelectorAll('[data-sel]').forEach(function(b){b.onclick=function(){sel=b.dataset.sel;renderPanel();var i=S.incidents.find(function(x){return x.id===sel});if(i)map.flyTo([i.lat,i.lng],11)}});
+ rp.querySelectorAll('[data-usel]').forEach(function(b){b.onclick=function(){sel=b.dataset.usel;renderPanel()}});
+ rp.querySelectorAll('[data-zdel]').forEach(function(b){b.onclick=function(e){e.preventDefault();e.stopPropagation();if(confirm('Remove zone?'))send({op:'zone.del',id:b.dataset.zdel})}});
+}
+function renderLog(){var l=S.log.slice(-120).reverse();$('log').innerHTML=l.map(function(e){return '<div class="'+e.kind+'"><time>'+new Date(e.t).toTimeString().slice(0,5)+'</time>'+esc(e.text)+'</div>'}).join('')}
+
+// ---- weather & fire spread projection
+var wxCache={};
+function getWx(i,cb){var k=i.lat.toFixed(2)+','+i.lng.toFixed(2);if(wxCache[k]&&Date.now()-wxCache[k].t<6e5)return cb(wxCache[k].d);
+ fetch('https://api.open-meteo.com/v1/forecast?latitude='+i.lat+'&longitude='+i.lng+'&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation&wind_speed_unit=kmh').then(function(r){return r.json()}).then(function(j){wxCache[k]={t:Date.now(),d:j.current};cb(j.current)}).catch(function(){})}
+function ros(w){var ws=w.wind_speed_10m,rh=w.relative_humidity_2m,t=w.temperature_2m;var dry=Math.max(.3,Math.min(1.8,1+(35-rh)/45+(t-25)/40));if(w.precipitation>0.5)dry*=.3;return Math.max(.05,(0.12+0.045*ws)*dry)} // km/h, empirical grassland/shrub heuristic
+function weather(it){getWx(it,function(w){var el=$('wx');if(!el)return;var h='<h4>On-scene weather</h4><div class="kv"><span>Wind</span><span>'+w.wind_speed_10m.toFixed(0)+' km/h from '+w.wind_direction_10m+'° (gusts '+w.wind_gusts_10m.toFixed(0)+')</span><span>Temperature</span><span>'+w.temperature_2m.toFixed(1)+' °C</span><span>Humidity</span><span>'+w.relative_humidity_2m+' %</span></div>';
+ if(it.type==='fire'){var r=ros(w);h+='<h4 style="margin-top:12px">Projected spread (model)</h4><div class="kv"><span>Rate</span><span>≈ '+r.toFixed(2)+' km/h toward '+((w.wind_direction_10m+180)%360)+'°</span><span>+1 h / +3 h / +6 h</span><span>'+[1,3,6].map(function(t){return (r*t).toFixed(1)+' km'}).join(' / ')+'</span></div><p style="color:var(--mu);font-size:11px">Estimate from live wind, humidity and temperature. Shown as cones on the map. Not a substitute for official fire behaviour analysis.</p>'}
+ el.innerHTML=h})}
+function drawSpread(){G.spread.clearLayers();if(!S)return;S.incidents.filter(function(i){return i.type==='fire'&&i.status!=='closed'&&i.status!=='contained'}).forEach(function(i){getWx(i,function(w){var r=ros(w),dir=(w.wind_direction_10m+180)%360;[[6,.10],[3,.16],[1,.26]].forEach(function(s){var len=r*s[0],pts=[dest(i.lat,i.lng,dir+180,len*.12)];for(var a=-28;a<=28;a+=4)pts.push(dest(i.lat,i.lng,dir+a,len*Math.cos(a*Math.PI/180*1.4)));pts.push(pts[0]);
+  L.polygon(pts,{color:'#ff3b3b',weight:1,fillColor:'#ff5a1f',fillOpacity:s[1],interactive:false}).addTo(G.spread)});
+  var tip=dest(i.lat,i.lng,dir,r*6);L.polyline([[i.lat,i.lng],tip],{color:'#ffb37a',weight:1,dashArray:'3 4',interactive:false}).addTo(G.spread)})})}
+setInterval(function(){wxCache={};S&&drawSpread()},6e5);
+
+// ---- GPS sharing
+function toggleGps(id){if(gpsUnit===id){navigator.geolocation.clearWatch(gpsWatch);gpsUnit=null;renderPanel();return}
+ if(!navigator.geolocation)return banner('GPS not available on this device');
+ if(gpsWatch!=null)navigator.geolocation.clearWatch(gpsWatch);gpsUnit=id;
+ gpsWatch=navigator.geolocation.watchPosition(function(p){if(Date.now()-lastGps<10000)return;lastGps=Date.now();send({op:'unit.update',id:gpsUnit,lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy})},function(e){banner('GPS: '+e.message);gpsUnit=null;renderPanel()},{enableHighAccuracy:true,maximumAge:5000});renderPanel()}
+
+// ---- placing things on the map
+document.querySelectorAll('[data-mode]').forEach(function(b){b.onclick=function(){mode=mode===b.dataset.mode?null:b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(function(x){x.classList.toggle('on',x.dataset.mode===mode)});
+ var h=$('hint');h.style.display=mode?'block':'none';h.textContent=mode?'Click the map to place the '+mode+' · Esc to cancel':'';$('map').style.cursor=mode?'crosshair':''}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){mode=null;$('hint').style.display='none';document.querySelectorAll('[data-mode]').forEach(function(x){x.classList.remove('on')});closeM()}});
+map.on('click',function(e){if(!mode)return;var m=mode;mode=null;$('hint').style.display='none';document.querySelectorAll('[data-mode]').forEach(function(x){x.classList.remove('on')});openForm(m,e.latlng)});
+function closeM(){$('modal').style.display='none'}
+$('modal').onclick=function(e){if(e.target===this)closeM()};
+function openForm(kind,ll,pre){pre=pre||{};var h;
+ if(kind==='incident')h='<h3>New incident</h3><label class="f">Title</label><input class="i" id="fT" value="'+esc(pre.title||'')+'" maxlength="80"><div class="row"><div><label class="f">Type</label><select class="i" id="fK">'+Object.keys(ITYPES).map(function(k){return '<option value="'+k+'"'+(k===pre.type?' selected':'')+'>'+ITYPES[k]+'</option>'}).join('')+'</select></div><div><label class="f">Severity</label><select class="i" id="fS">'+[1,2,3,4].map(function(n){return '<option'+(n===(pre.sev||2)?' selected':'')+'>'+n+'</option>'}).join('')+'</select></div></div><label class="f">Notes</label><textarea class="i" id="fN"></textarea>';
+ else if(kind==='zone')h='<h3>New watch zone</h3><label class="f">Name</label><input class="i" id="fT" placeholder="e.g. Municipality, port, hospital" maxlength="50"><label class="f">Radius (km)</label><input class="i" id="fR" type="number" min="0.1" max="2000" step="0.5" value="25">';
+ else h='<h3>New unit</h3><label class="f">Callsign</label><input class="i" id="fT" placeholder="e.g. Engine 12" maxlength="40"><label class="f">Type</label><select class="i" id="fK">'+Object.keys(UKINDS).map(function(k){return '<option value="'+k+'">'+UKINDS[k]+'</option>'}).join('')+'</select>';
+ h+='<p class="mono" style="color:var(--mu);font-size:11px">'+ll.lat.toFixed(4)+', '+ll.lng.toFixed(4)+'</p><div class="row"><button class="btn pr" id="fOk">Create</button><button class="btn" id="fNo">Cancel</button></div>';
+ $('mbox').innerHTML=h;$('modal').style.display='flex';setTimeout(function(){$('fT').focus()},50);$('fNo').onclick=closeM;
+ $('fOk').onclick=function(){var t=$('fT').value.trim();if(!t){$('fT').focus();return}
+  if(kind==='incident'){send({op:'incident.add',title:t,type:$('fK').value,sev:+$('fS').value,notes:$('fN').value,lat:ll.lat,lng:ll.lng});tab='incidents';sel=null}
+  else if(kind==='zone'){send({op:'zone.add',name:t,r:+$('fR').value,lat:ll.lat,lng:ll.lng});tab='zones'}
+  else{send({op:'unit.add',name:t,kind:$('fK').value,lat:ll.lat,lng:ll.lng});tab='units'}
+  document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===tab)});closeM()}}
+
+// ---- AI brief, share
+$('bBrief').onclick=function(){$('mbox').innerHTML='<h3>Situation brief</h3><p style="color:var(--mu)">Generating…</p>';$('modal').style.display='flex';
+ var th=threatList().map(function(t){return t.e.title+' — in zone '+t.z.name+' ('+t.d.toFixed(1)+' km), severity '+t.e.sev});
+ fetch(API+'/w/'+W.id+'/brief?key='+W.key,{method:'POST',body:JSON.stringify({threats:th,lang:(navigator.language||'en').slice(0,2)})}).then(function(r){return r.json()}).then(function(r){
+  $('mbox').innerHTML='<h3>Situation brief <span style="font-size:11px;color:var(--mu)">'+new Date().toUTCString().slice(17,22)+' UTC'+(r.ai?' · AI':'')+'</span></h3><pre class="mono" style="white-space:pre-wrap;line-height:1.55;font-size:12px">'+esc(r.brief)+'</pre><div class="row"><button class="btn" id="bLog">Add to log</button><button class="btn" id="bCopy">Copy</button><button class="btn" onclick="document.getElementById(\'modal\').style.display=\'none\'">Close</button></div>';
+  $('bCopy').onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(r.brief)};$('bLog').onclick=function(){send({op:'log',text:'SITREP: '+r.brief.replace(/\s+/g,' ').slice(0,260)});closeM()}})};
+$('bShare').onclick=function(){var link=location.origin+location.pathname+'#w='+W.id+'&k='+W.key;$('mbox').innerHTML='<h3>Share workspace</h3><p style="color:var(--mu)">Anyone with this link can view and edit this workspace in real time. Share it only with your team.</p><input class="i mono" readonly value="'+esc(link)+'" onclick="this.select()"><div class="row" style="margin-top:12px"><button class="btn pr" id="sCopy">Copy link</button><button class="btn" onclick="document.getElementById(\'modal\').style.display=\'none\'">Close</button></div>';$('modal').style.display='flex';$('sCopy').onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(link);this.textContent='Copied'}};
+
+// ---- boot
+function start(){$('gate').style.display='none';ls('hwc-last',W);history.replaceState(null,'',location.pathname+'#w='+W.id+'&k='+W.key);connect();loadFeeds();setInterval(loadFeeds,300000)}
+function askWho(cb){if(who)return cb();$('mbox').innerHTML='<h3>Your callsign</h3><p style="color:var(--mu)">Shown to your team in the operations log.</p><input class="i" id="wW" maxlength="40" placeholder="e.g. Control 1"><div class="row" style="margin-top:12px"><button class="btn pr" id="wOk">Enter</button></div>';$('modal').style.display='flex';$('wW').focus();$('wOk').onclick=function(){who=$('wW').value.trim()||'Operator';ls('hwc-who',who);closeM();cb()}}
+who=ls('hwc-who')||'';
+var hp=new URLSearchParams(location.hash.slice(1));
+if(hp.get('w')&&hp.get('k')){W={id:hp.get('w'),key:hp.get('k')};askWho(start)}
+else if(ls('hwc-last')){W=ls('hwc-last');askWho(start)}
+else{$('gate').style.display='flex';$('gWho').value=who;
+ $('gCreate').onclick=function(){var w=$('gWho').value.trim(),n=$('gName').value.trim();if(!w){$('gWho').focus();return}who=w;ls('hwc-who',who);this.disabled=true;
+  fetch(API+'/workspace',{method:'POST',body:JSON.stringify({name:n||'Operations'})}).then(function(r){return r.json()}).then(function(r){if(!r.id)throw 0;W=r;start()}).catch(function(){$('gErr').textContent='Could not create workspace. Try again.';$('gCreate').disabled=false})}}
+})();
+</script>
+</body>
+</html>

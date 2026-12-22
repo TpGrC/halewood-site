@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Juno — online booking & AI assistant for your business | Halewood Systems</title>
+<meta content="Let customers book appointments 24/7 with an AI assistant that answers in any language. Booking page, QR code, notifications and an app for phone and PC. 14-day free trial." name="description"/>
+<meta content="Juno — online booking & AI assistant for your business | Halewood Systems" property="og:title"/><meta content="Let customers book appointments 24/7 with an AI assistant that answers in any language. Booking page, QR code, notifications and an app for phone and PC. 14-day free trial." property="og:description"/>
+<meta content="https://halewoodsystems.com/img/og.jpg" property="og:image"/><meta content="website" property="og:type"/>
+<meta content="#05070a" name="theme-color"/>
+<link href="/favicon-48.png" rel="icon" type="image/png"/><link href="/apple-touch-icon.png" rel="apple-touch-icon"/>
+<link href="/assets/site.css?v=25" rel="stylesheet"/><link href="/assets/shop.css?v=1" rel="stylesheet"/>
+<link href="https://halewoodsystems.com/juno/" rel="canonical"/>
+<link href="https://halewoodsystems.com/juno/" hreflang="en" rel="alternate"/><link href="https://halewoodsystems.com/el/juno/" hreflang="el" rel="alternate"/>
+<style>
+.jv{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:center}
+.jv video{width:100%;max-width:340px;border-radius:28px;display:block;margin:0 auto;box-shadow:0 30px 80px -30px rgba(0,0,0,.6);background:#000}
+.ja{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.ja h2{margin:0 0 6px}.ja .sub{color:#5b6472;margin:0 0 18px}
+.hw-form button[disabled]{opacity:.6}
+.jmsg{grid-column:1/-1;color:#b42318;font-weight:600;min-height:1em;margin:0}
+.jok{background:#fff;border:1px solid #e4e7ec;padding:40px}.jok code{background:#eef2f7;padding:3px 8px;border-radius:4px}
+.jok .c-btn{margin:8px 10px 0 0}
+@media(max-width:860px){.jv,.ja{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="sp-page">
+<header id="nav"></header>
+<main class="sp">
+<section class="s-hero"><div class="c-wrap jv"><div><p class="c-eye">Juno · Online booking</p><h1>Customers book by themselves. 24/7.</h1><p class="c-lead">A booking page and an AI assistant that takes appointments for you — from Instagram, Google Maps, your website or a QR code at your desk. You just get a notification.</p>
+<div class="c-cta"><a class="c-btn c-btn-p" href="#signup">Start free — 14 days</a> <a class="c-btn" href="#login">Log in</a></div></div>
+<div><video src="/assets/promo/juno-promo-en.mp4" controls playsinline muted loop preload="metadata"></video></div></div></section>
+<section class="s-sec g"><div class="c-wrap"><h2 class="c-h2">How it works</h2><div class="cg"><div class="cc"><h3>1. Create your account</h3><p>Email, password and your business name. Ready in one minute.</p></div><div class="cc"><h3>2. Set up your business</h3><p>Services, prices, opening hours, days off and booking rules — from the app.</p></div><div class="cc"><h3>3. Share your link</h3><p>Put it in your Instagram bio and Google Maps, or print the QR code.</p></div><div class="cc"><h3>4. Get bookings</h3><p>Customers pick a free time, you get a notification on your phone.</p></div></div></div></section>
+<section class="s-sec"><div class="c-wrap"><h2 class="c-h2">What you get</h2><div class="cg"><div class="cc"><h3>AI assistant</h3><p>Answers questions about prices and hours in English, Greek, German and more.</p></div><div class="cc"><h3>No double bookings</h3><p>Only free slots are shown. You decide how many customers fit at the same time.</p></div><div class="cc"><h3>Phone bookings too</h3><p>Got a call? Add it to the same calendar in 5 seconds.</p></div><div class="cc"><h3>App for phone & PC</h3><p>Windows app, Android app, or install it from the browser on iPhone.</p></div></div>
+<h2 class="c-h2" style="margin-top:48px">Pricing</h2><p class="c-lead" style="color:#5b6472">14 days free, no card needed. Then €4.99/month. Cancel anytime.</p></div></section>
+<section class="s-sec g" id="signup"><div class="c-wrap">
+<div id="jdone" class="jok" hidden><h2>Your account is ready!</h2><p>Your business ID is <code id="jid"></code></p>
+<p><a class="c-btn c-btn-p" id="jopen" href="#">Open the app</a></p>
+<h3 style="margin-top:28px">Download the app</h3><p><a class="c-btn" href="/downloads/JunoSetup.exe">Windows (Setup.exe)</a> <a class="c-btn" href="https://github.com/TpGrC/gustline/releases/download/apps/Juno.apk">Android (APK)</a></p><p style="color:#5b6472">iPhone: open the app in Safari → Share → Add to Home Screen.</p></div>
+<div class="ja" id="jforms">
+<form class="hw-form" id="fsu" novalidate><div class="full"><h2>Create your account</h2><p class="sub">Start your 14-day free trial.</p></div>
+<label class="full">Business name *<input name="name" required maxlength="60" autocomplete="organization"/></label>
+<label>Type of business<select name="type"><option value="barber">Barbershop</option><option value="salon">Hair salon</option><option value="nails">Nails & beauty</option><option value="health">Clinic / health</option><option value="other">Other</option></select></label>
+<label>Language for your customers<select name="lang"><option value="en">English</option><option value="el">Ελληνικά</option></select></label>
+<label class="full">Business phone (optional)<input name="phone" type="tel" autocomplete="tel"/></label>
+<label class="full">Email *<input name="email" type="email" required autocomplete="email"/></label>
+<label class="full">Password (8+ characters) *<input name="password" type="password" required minlength="8" autocomplete="new-password"/></label>
+<p class="jmsg" id="msu"></p><div class="fx"><button class="c-btn c-btn-p" type="submit">Create account</button></div></form>
+<form class="hw-form" id="login" novalidate><div class="full"><h2>Log in</h2><p class="sub">Already have an account?</p></div>
+<label class="full">Email<input name="email" type="email" required autocomplete="username"/></label>
+<label class="full">Password<input name="password" type="password" required autocomplete="current-password"/></label>
+<p class="jmsg" id="mli"></p><div class="fx"><button class="c-btn c-btn-p" type="submit">Log in</button></div></form>
+</div>
+<p style="margin-top:28px;color:#5b6472">Questions? Email us at <a href="mailto:halewoodsystems@gmail.com">halewoodsystems@gmail.com</a></p>
+</div></section>
+</main>
+<footer id="foot"></footer>
+<script>
+(function(){var API='https://juno.halewoodsystems.com',E={"email": "Please enter a valid email.", "password": "Password must be at least 8 characters.", "name": "Please enter your business name.", "exists": "This email already has an account. Log in instead.", "wrong": "Wrong email or password.", "locked": "Too many attempts. Try again in 15 minutes.", "gen": "Something went wrong. Please try again."};
+function go(r){location.href=API+'/app#login='+r.shop+'.'+r.key}
+function send(f,url,body,msg,ok){var b=f.querySelector('button');b.disabled=true;msg.textContent='';
+fetch(API+url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(r){b.disabled=false;if(r.ok)ok(r);else msg.textContent=E[r.error]||E.gen}).catch(function(){b.disabled=false;msg.textContent=E.gen})}
+var su=document.getElementById('fsu');su.onsubmit=function(e){e.preventDefault();var d=Object.fromEntries(new FormData(su));d.timezone=Intl.DateTimeFormat().resolvedOptions().timeZone;
+if((d.name||'').trim().length<2){document.getElementById('msu').textContent=E.name;return}if((d.password||'').length<8){document.getElementById('msu').textContent=E.password;return}
+send(su,'/account/signup',d,document.getElementById('msu'),function(r){document.getElementById('jforms').hidden=true;var o=document.getElementById('jdone');o.hidden=false;document.getElementById('jid').textContent=r.shop;document.getElementById('jopen').href=API+'/app#login='+r.shop+'.'+r.key;o.scrollIntoView({behavior:'smooth'})})};
+var li=document.getElementById('login');li.onsubmit=function(e){e.preventDefault();send(li,'/account/login',Object.fromEntries(new FormData(li)),document.getElementById('mli'),go)};
+})();
+</script>
+<script src="/assets/site.js?v=33"></script>
+</body>
+</html>

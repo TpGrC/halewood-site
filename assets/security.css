@@ -37,3 +37,4 @@
 .hs-pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid #e4e7ec;border-radius:8px;padding:18px;font:15px/1.5 ui-monospace,Menlo,monospace}
 .hw-lab{display:flex;flex-direction:column;gap:8px;font-weight:600;margin-bottom:12px}
 @media(max-width:860px){.hs-price,.ja{grid-template-columns:1fr}.hs h2{font-size:26px}}
+.hs-tl{margin-left:auto;align-self:center;font-weight:700;color:#1f6bff;text-decoration:none;padding:10px 6px}

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Halewood Security — website, email & phishing protection for businesses</title>
+<meta content="Free security check for your website and email domain: SSL, security headers, SPF, DKIM, DMARC, lookalike phishing domains and end-to-end encrypted file sharing. Daily monitoring with alerts." name="description"/>
+<meta content="Halewood Security — website, email & phishing protection for businesses" property="og:title"/><meta content="Free security check for your website and email domain: SSL, security headers, SPF, DKIM, DMARC, lookalike phishing domains and end-to-end encrypted file sharing. Daily monitoring with alerts." property="og:description"/><meta content="https://halewoodsystems.com/img/og.jpg" property="og:image"/>
+<meta content="#05070a" name="theme-color"/>
+<link href="/favicon-48.png" rel="icon" type="image/png"/><link href="/apple-touch-icon.png" rel="apple-touch-icon"/>
+<link href="/assets/site.css?v=25" rel="stylesheet"/><link href="/assets/shop.css?v=1" rel="stylesheet"/><link href="/assets/security.css?v=1" rel="stylesheet"/>
+<link href="https://halewoodsystems.com/security/" rel="canonical"/>
+<link href="https://halewoodsystems.com/security/" hreflang="en" rel="alternate"/><link href="https://halewoodsystems.com/el/security/" hreflang="el" rel="alternate"/>
+</head>
+<body class="sp-page">
+<header id="nav"></header>
+<main class="sp hs">
+<section class="s-hero"><div class="c-wrap"><p class="c-eye">Halewood Security</p><h1>Security checks built for businesses, not just governments.</h1><p class="c-lead">Find the holes attackers look for — in your website, your email domain and fake sites that copy your name. Clear grades, plain-language fixes, and daily monitoring with alerts.</p>
+<div class="c-cta"><a class="c-btn c-btn-p" href="#website" data-go="website">Check my website</a> <a class="c-btn" href="#account" data-go="account">Create free account</a></div></div></section>
+<section class="s-sec" id="tools"><div class="c-wrap">
+<div class="hs-tabs" role="tablist"><button type="button" data-tab="website">Website</button><button type="button" data-tab="email">Email spoofing</button><button type="button" data-tab="lookalikes">Lookalike domains</button><button type="button" data-tab="send">Secure send</button><button type="button" data-tab="account">Account</button></div>
+<div class="hs-panel" id="p-website"><h2>Website security check</h2><p class="hs-p">SSL, redirects, HSTS, Content Security Policy, clickjacking, cookies, mixed content, exposed software versions, DNSSEC, CAA and certificate expiry. Verified domains also get a check for exposed files (.env, .git, backups).</p>
+<form class="hs-form" id="fWeb"><input id="iWeb" required placeholder="yourcompany.com" autocapitalize="off" spellcheck="false"><button class="c-btn c-btn-p">Scan</button></form><div id="oWeb" class="hs-out"></div></div>
+<div class="hs-panel" id="p-email" hidden><h2>Can someone send email as you?</h2><p class="hs-p">We check SPF, DKIM, DMARC, MTA-STS and TLS reporting — the records that stop criminals sending invoices and payment requests that look like they come from you. You get ready-made records to copy into your DNS.</p>
+<form class="hs-form" id="fMail"><input id="iMail" required placeholder="yourcompany.com" autocapitalize="off" spellcheck="false"><input id="iSel" class="hs-small" placeholder="DKIM selector (optional)" autocapitalize="off"><button class="c-btn c-btn-p">Scan</button></form><div id="oMail" class="hs-out"></div></div>
+<div class="hs-panel" id="p-lookalikes" hidden><h2>Fake sites copying your name</h2><p class="hs-p">Criminals register addresses like y0urcompany.com or yourcompany-login.com to phish your customers and staff. We generate hundreds of variations and check which ones exist, plus new SSL certificates that contain your name.</p>
+<form class="hs-form" id="fLook"><input id="iLook" required placeholder="yourcompany.com" autocapitalize="off" spellcheck="false"><button class="c-btn c-btn-p">Scan</button></form><div id="oLook" class="hs-out"></div></div>
+<div class="hs-panel" id="p-send" hidden><h2>Send passwords and files securely</h2><p class="hs-p">End-to-end encrypted in your browser with AES-256. The key stays in the link — our servers only store unreadable data, and it self-destructs after opening.</p>
+<form class="hw-form" id="fSend"><label class="full">Message or password<textarea id="iText" rows="4"></textarea></label>
+<label class="full">File (optional — 256 KB free, 2 MB Pro)<input id="iFile" type="file"></label>
+<label>Can be opened<select id="iViews"><option value="1" selected>1 time</option><option value="3">3 times</option><option value="10">10 times</option></select></label><label>Expires after<select id="iTtl"><option value="1">1 hour</option><option value="24" selected>24 hours</option><option value="168">7 days</option></select></label>
+<label class="full">Extra password (optional)<input id="iPw" type="password" autocomplete="new-password"></label>
+<div class="fx"><button class="c-btn c-btn-p">🔒 Create secure link</button></div></form><div id="oSend" class="hs-out"></div></div>
+<div class="hs-panel" id="p-account" hidden><h2>Your account</h2>
+<div id="accIn" class="ja"><form class="hw-form" id="fSignup"><div class="full"><h3>Create a free account</h3><p class="sub">14 days of Pro free — no card needed.</p></div>
+<label class="full">Company name<input name="name" autocomplete="organization"></label><label class="full">Email<input name="email" type="email" required autocomplete="email"></label>
+<label class="full">Password (8+ characters)<input name="password" type="password" required minlength="8" autocomplete="new-password"></label><p class="jmsg" id="mSignup"></p><div class="fx"><button class="c-btn c-btn-p">Create account</button></div></form>
+<form class="hw-form" id="fLogin"><div class="full"><h3>Log in</h3></div><label class="full">Email<input name="email" type="email" required autocomplete="username"></label>
+<label class="full">Password<input name="password" type="password" required autocomplete="current-password"></label><p class="jmsg" id="mLogin"></p><div class="fx"><button class="c-btn c-btn-p">Log in</button></div></form></div>
+<div id="accOut" hidden><p class="hs-banner good" id="accMsg" style="display:none"></p><p id="accPlan"></p><p id="accBuy"><a class="c-btn c-btn-p" target="_blank" href="#">Upgrade to Pro — €9.99/month</a></p>
+<h3>Monitored domains</h3><p class="hs-p">We re-check your domains every day and alert you if the grade drops, the SSL certificate is about to expire, files get exposed or new lookalike domains appear.</p><form class="hs-form" id="fSite"><input id="iSite" required placeholder="yourcompany.com" autocapitalize="off"><button class="c-btn c-btn-p">Add domain</button></form><p class="jmsg" id="mSite"></p><div id="accSites"></div>
+<h3>Alerts on your phone</h3><p class="hs-p">Install the free ntfy app (Android / iPhone) and subscribe to this topic: <code id="accNtfy"></code></p>
+<h3>Licence key</h3><p class="hs-p">After you subscribe, paste the licence key from your Gumroad receipt here.</p><form class="hs-form" id="fLic"><input id="iLic" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX"><button class="c-btn">Activate</button></form><p class="jmsg" id="mLic"></p>
+<p><button type="button" class="c-btn" id="logout">Log out</button></p></div></div>
+<p class="hs-note" style="margin-top:28px">🔒 All checks are passive and look only at public information, the same way a visitor or an email server sees your domain. Probing for exposed files runs only on domains you have verified you own.</p>
+</div></section>
+<section class="s-sec g"><div class="c-wrap"><h2 class="c-h2">Pricing</h2><div class="hs-price">
+<div class="hs-pc"><h3>Free</h3><ul><li>15 website & email checks per day</li><li>Lookalike scan (common variations)</li><li>Encrypted messages & files up to 256 KB</li><li>1 monitored domain (no alerts)</li></ul></div>
+<div class="hs-pc pro"><h3>Pro — €9.99/month</h3><ul><li>Unlimited checks</li><li>Daily monitoring of up to 10 domains with phone alerts</li><li>Exposed-file check on verified domains</li><li>Weekly lookalike watch (400+ variations)</li><li>Encrypted files up to 2 MB</li><li>14-day free trial</li></ul><a class="c-btn c-btn-p" href="#account" data-go="account">Create free account</a></div></div>
+<p style="margin-top:24px;color:#5b6472">halewoodsystems@gmail.com</p></div></section>
+</main>
+<footer id="foot"></footer>
+<script src="/assets/security.js?v=1"></script>
+<script src="/assets/site.js?v=33"></script>
+</body>
+</html>

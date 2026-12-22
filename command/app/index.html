@@ -52,7 +52,7 @@ input.i,select.i,textarea.i{width:100%;background:#0a0e14;border:1px solid var(-
 #gate .box{width:min(460px,92vw);background:var(--p);border:1px solid var(--ln);border-radius:8px;padding:26px}
 #gate h1{margin:0 0 4px;font-size:20px;letter-spacing:.04em}#gate p{color:var(--mu);margin:0 0 14px;line-height:1.5}
 .leaflet-container{background:#0b0f14;font-family:inherit}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--p2);color:var(--tx);border:1px solid var(--ln)}.leaflet-popup-content{margin:10px 12px;font-size:12px}
-.leaflet-control-attribution{background:rgba(0,0,0,.5)!important;color:#778!important;font-size:9px}.leaflet-control-attribution a{color:#99a!important}
+.leaflet-control-layers{background:var(--p2)!important;color:var(--tx);border:1px solid var(--ln)!important}.leaflet-control-attribution{background:rgba(0,0,0,.5)!important;color:#778!important;font-size:9px}.leaflet-control-attribution a{color:#99a!important}
 .um{background:var(--ac);color:#fff;border:2px solid #fff;border-radius:4px;font-size:10px;font-weight:800;padding:1px 4px;white-space:nowrap;box-shadow:0 0 0 2px rgba(0,0,0,.4)}
 .im{width:22px;height:22px;transform:rotate(45deg);border:2px solid #fff;box-shadow:0 0 12px rgba(0,0,0,.6)}
 .pulse{animation:p 1.6s infinite}@keyframes p{0%{box-shadow:0 0 0 0 rgba(255,59,59,.7)}100%{box-shadow:0 0 0 16px rgba(255,59,59,0)}}
@@ -126,7 +126,9 @@ setInterval(function(){var d=new Date();$('utc').textContent=d.toISOString().sli
 
 // ---- map
 var map=L.map('map',{zoomControl:true,worldCopyJump:true,preferCanvas:true}).setView([38.5,23.5],6);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap © CARTO · USGS · NASA EONET · GDACS'}).addTo(map);
+var BASE={dark:L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:'Esri · USGS · NASA EONET · GDACS · Open-Meteo'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{maxZoom:16})]),
+ sat:L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri, Maxar, Earthstar · USGS · NASA EONET · GDACS'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})])};
+BASE.dark.addTo(map);L.control.layers({'Dark':BASE.dark,'Satellite':BASE.sat},null,{position:'topright'}).addTo(map);
 var G={quake:L.layerGroup().addTo(map),fire:L.layerGroup().addTo(map),storm:L.layerGroup().addTo(map),volcano:L.layerGroup().addTo(map),flood:L.layerGroup().addTo(map),gdacs:L.layerGroup().addTo(map),zones:L.layerGroup().addTo(map),spread:L.layerGroup().addTo(map),inc:L.layerGroup().addTo(map),units:L.layerGroup().addTo(map)};
 
 function hav(a,b,c,d){var R=6371,r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2);var h=x*x+Math.cos(a*r)*Math.cos(c*r)*y*y;return 2*R*Math.asin(Math.min(1,Math.sqrt(h)))}
@@ -139,7 +141,7 @@ function loadFeeds(){
  feed=[];var jobs=[
   fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson').then(function(r){return r.json()}).then(function(j){j.features.forEach(function(f){var m=f.properties.mag||0;addFeed({id:'q'+f.id,cat:'quake',title:'M'+m.toFixed(1)+' — '+(f.properties.place||'Earthquake'),lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0],t:f.properties.time,sev:m>=6.5?4:m>=5.5?3:m>=4.5?2:1,mag:m,depth:f.geometry.coordinates[2],url:f.properties.url})})}),
   fetch('https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=21').then(function(r){return r.json()}).then(function(j){j.events.forEach(function(e){var g=e.geometry[e.geometry.length-1];if(!g||g.type!=='Point')return;var c=(e.categories[0]||{}).id||'';var cat=c==='wildfires'?'fire':c==='severeStorms'?'storm':c==='volcanoes'?'volcano':'flood';var mv=g.magnitudeValue;addFeed({id:'e'+e.id,cat:cat,title:e.title,lat:g.coordinates[1],lng:g.coordinates[0],t:Date.parse(g.date),sev:cat==='storm'?(mv>=100?4:mv>=64?3:2):cat==='volcano'?3:cat==='fire'?(mv>=5000?3:2):2,url:(e.sources[0]||{}).url,extra:mv?mv+' '+(g.magnitudeUnit||''):''})})}),
-  fetch(API+'/feed/gdacs').then(function(r){return r.json()}).then(function(j){(j.features||[]).forEach(function(f){var p=f.properties||{};if(!f.geometry||f.geometry.type!=='Point')return;var lv=p.alertlevel;addFeed({id:'g'+p.eventtype+p.eventid,cat:'gdacs',title:(p.name||p.eventname||p.eventtype)+(p.country?' — '+p.country:''),lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0],t:Date.parse(p.fromdate||p.datemodified)||Date.now(),sev:lv==='Red'?4:lv==='Orange'?3:1,url:(p.url||{}).report,extra:'GDACS '+lv+' · '+p.eventtype})})})
+  fetch(API+'/feed/gdacs').then(function(r){return r.json()}).then(function(j){(j.features||[]).forEach(function(f){var p=f.properties||{};if(!f.geometry||f.geometry.type!=='Point')return;var lv=p.alertlevel;if(Date.now()-Date.parse(p.todate||p.datemodified||p.fromdate)>14*864e5)return;addFeed({id:'g'+p.eventtype+p.eventid,cat:'gdacs',title:(p.name||p.eventname||p.eventtype)+(p.country?' — '+p.country:''),lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0],t:Date.parse(p.todate||p.datemodified||p.fromdate)||Date.now(),sev:lv==='Red'?4:lv==='Orange'?3:1,url:(p.url||{}).report,extra:'GDACS '+lv+' · '+p.eventtype})})})
  ];
  Promise.allSettled(jobs).then(function(){$('upd').textContent='upd '+new Date().toTimeString().slice(0,5);drawFeeds();checkThreats()});
 }

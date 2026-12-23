@@ -35,6 +35,22 @@ def geo(name):
     return GEO[name]
 
 
+def n3(props):
+    # Natural Earth gives France and Norway ISO_N3 = -99; fall back to ISO_N3_EH
+    v = str(props.get('ISO_N3') or '')
+    if not v.isdigit(): v = str(props.get('ISO_N3_EH') or '')
+    return v.zfill(3)
+
+
+WTYPE = {'coastalevent': 'Coastal event', 'snow-ice': 'Snow / ice', 'rain-flood': 'Rain flood', 'forest-fire': 'Forest fire',
+         'high-temperature': 'High temperature', 'low-temperature': 'Low temperature', 'avalanches': 'Avalanches',
+         'thunderstorm': 'Thunderstorm', 'flooding': 'Flooding', 'wind': 'Wind', 'fog': 'Fog', 'rain': 'Rain'}
+def wtype(t):
+    t = str(t or '').strip()
+    k = t.lower()
+    return WTYPE.get(k) or (k.replace('-', ' ').replace('_', ' ').capitalize() if k else 'Warning')
+
+
 class Map:
     def __init__(self, bbox, w=W, h=1080):
         self.w, self.h = w, h
@@ -67,7 +83,7 @@ class Map:
 
     def countries(self, colors):
         for f in geo('admin_0_countries')['features']:
-            iso = str(f['properties'].get('ISO_N3') or '').zfill(3)
+            iso = n3(f['properties'])
             col = colors.get(iso)
             for p in self.polys(f):
                 if len(p) > 2: self.d.polygon(p, fill=col or (34, 44, 56), outline=(80, 96, 116))
@@ -133,16 +149,19 @@ def quakes():
 def warnings():
     j = get('https://windrova-api.thomaslipknot1.workers.dev/warnings')
     C = j.get('countries', {})
-    cfeat = {str(f['properties'].get('ISO_N3') or '').zfill(3): f['properties']['NAME'] for f in geo('admin_0_countries')['features']}
+    cfeat = {n3(f['properties']): f['properties']['NAME'] for f in geo('admin_0_countries')['features']}
+    cfeat.setdefault('250', 'France'); cfeat.setdefault('578', 'Norway')
     if not C: return None
     m = Map((-25, 34, 45, 71)); m.countries({k: sev_col(v['level']) for k, v in C.items()})
     items = []
     for k, v in C.items():
         for it in v['items'][:3]:
-            items.append((it['level'], cfeat.get(k, k), it['type'], it['area']))
+            if k not in cfeat: continue  # never print a bare country code
+            items.append((it['level'], cfeat[k], wtype(it['type']), it['area']))
     items.sort(key=lambda x: -x[0])
     seen = set(); items = [it for it in items if not ((it[1], it[2]) in seen or seen.add((it[1], it[2])))]
     lvname = {2: 'Yellow', 3: 'Orange', 4: 'Red'}
+    if not items: return None
     worst = items[0]
     lines = [f"{lvname.get(l, '')} · {c}: {ty}"[:46] for l, c, ty, a in items[:5]]
     n = len(C)

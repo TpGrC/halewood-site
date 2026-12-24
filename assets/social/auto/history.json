@@ -4,5 +4,12 @@
 "key": "warn-20261224-276",
 "topic": "warnings",
 "title": "Weather warnings Europe"
+},
+{
+"t": 1798142235.96396,
+"key": "tc-1001357-20261224",
+"topic": "cyclone",
+"title": "Tropical cyclone Zita",
+"region": "pacific"
 }
 ]

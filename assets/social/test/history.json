@@ -10,5 +10,11 @@
 "key": "warn-20261224-276",
 "topic": "warnings",
 "title": "Weather warnings Europe"
+},
+{
+"t": 1798113864.711916,
+"key": "waves-United States of America-20261224",
+"topic": "waves",
+"title": "Big waves United States of America"
 }
 ]

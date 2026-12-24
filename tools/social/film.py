@@ -37,26 +37,23 @@ def overlay(sp, path):
 def make(sp, out):
     from playwright.sync_api import sync_playwright
     tmp = tempfile.mkdtemp()
-    url = f"https://windrova.com/#{sp['lat']:.2f},{sp['lon']:.2f},{sp['z']},{sp['layer']}"
+    url = f"https://windrova.com/?noxmas=1&me=1#{sp['lat']:.2f},{sp['lon']:.2f},{sp['z']},{sp['layer']}"
     with sync_playwright() as p:
         b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
         ctx = b.new_context(viewport={'width': 540, 'height': 960}, device_scale_factor=2,
                             record_video_dir=tmp, record_video_size={'width': 540, 'height': 960}, locale='en-US')
+        ctx.add_init_script("try{localStorage.setItem('gl-premium','true');localStorage.setItem('wr_me','1')}catch(e){}")
         pg = ctx.new_page()
         t0 = time.time()
         pg.goto(url, wait_until='networkidle', timeout=90000)
         pg.add_style_tag(content=HIDE)
-        pg.evaluate("()=>{try{localStorage.setItem('wr_me','1')}catch(e){}}")
-        pg.evaluate("""(ov)=>{try{S.premium=true}catch(e){}
-          for(const k of ov){const b=document.getElementById(k+'Btn'); if(b) b.click();}}""", sp.get('ov', []))
+        pg.evaluate("""(ov)=>{for(const k of ov){const b=document.getElementById(k+'Btn'); if(b) b.click();}}""", sp.get('ov', []))
         pg.add_style_tag(content=HIDE)
         pg.wait_for_timeout(5000)
         start = time.time() - t0
         # press the app's own play button: the forecast runs forward smoothly while the map animates
-        print('film: idx before', pg.evaluate("()=>{try{return [S.idx, S.premium, S.layer]}catch(e){return String(e)}}"))
         pg.evaluate("()=>{document.getElementById('play').click()}")
         pg.wait_for_timeout(LEN * 1000 + 800)
-        print('film: idx after', pg.evaluate("()=>{try{return S.idx}catch(e){return String(e)}}"))
         ctx.close(); b.close()
     vids = glob.glob(os.path.join(tmp, '*.webm'))
     if not vids: raise RuntimeError('no recording')

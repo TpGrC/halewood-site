@@ -8,7 +8,7 @@ import os, sys, json, math, io, subprocess, datetime as dt, urllib.request, shut
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(ROOT, 'assets', 'social', 'auto')
+OUT = os.path.join(ROOT, 'assets', 'social', 'test' if os.environ.get('TEST') else 'auto')
 W, H = 1080, 1920
 FB = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 FR = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'

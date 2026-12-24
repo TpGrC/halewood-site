@@ -428,7 +428,7 @@ def c_disasters():
         if age > 72: continue
         lv = p.get('alertlevel', 'Green'); lon, lat = f['geometry']['coordinates'][:2]
         ctry = (p.get('country') or '').split(',')[0].strip() or (place(lon, lat)[0] or 'remote area')
-        sc = {'Red': 92, 'Orange': 80}.get(lv, 46 if ty in ('FL', 'VO') else 30) - min(20, age / 4) - (25 if ty == 'DR' else 0)
+        sc = {'Red': 95, 'Orange': 82}.get(lv, 30 if ty in ('FL', 'VO') else 12) - min(20, age / 4) - (25 if ty == 'DR' else 0)
         badge, emo, word, layer, ov, acc, tg0 = GD[ty]
         sev = ((p.get('severitydata') or {}).get('severitytext') or '').strip()
         def build(p=p, lon=lon, lat=lat, ctry=ctry, lv=lv, badge=badge, emo=emo, word=word, layer=layer, ov=ov, acc=acc, tg0=tg0, sev=sev):
@@ -479,7 +479,7 @@ def c_quakes():
     fs = [f for f in j['features'] if f['properties']['mag'] is not None]
     if not fs: return []
     big = max(fs, key=lambda f: f['properties']['mag']); mg = big['properties']['mag']
-    sc = 40 + (mg - 5) * 25 if mg >= 5 else 22
+    sc = 45 + (mg - 5.5) * 30 if mg >= 5.5 else 15   # M6+ is news, small quakes are not
     c = big['geometry']['coordinates']
     return [(sc + (8 if region(c[0], c[1]) != 'europe' else 0), 'eq-' + big['id'], 'quake', quakes, region(c[0], c[1]))]
 
@@ -496,7 +496,7 @@ def c_storm():
     a, when = field('g'); a = a * 3.6
     sp, i, j = hotspot(a, near_land(3), 62)
     lon, lat = lonlat(i, j); ctry, inside = place(lon, lat)
-    if not ctry: return []
+    if not ctry or sp < 100: return []   # only real storms
     def build():
         img0 = field_map(a, region_box(lon, lat, 20), GUST, mark=(lon, lat))
         where = ctry if inside else f'off {ctry}'
@@ -514,7 +514,7 @@ def c_waves():
     sea_near = near_land(5) & ~landmask()
     hs, i, j = hotspot(np.nan_to_num(a, nan=-1), sea_near, 65)
     lon, lat = lonlat(i, j); ctry, _ = place(lon, lat)
-    if not ctry or hs < 4: return []
+    if not ctry or hs < 8: return []   # only dangerous seas
     def build():
         img0 = field_map(a, region_box(lon, lat, 22), WAVE, mark=(lon, lat))
         lines = [f'Highest waves near a coast: {hs:.1f} m', f'Off {ctry}'[:46], f'Forecast time: {when}', 'Model: NOAA WAVEWATCH III', 'Waves, swell and period on Windrova']
@@ -530,7 +530,7 @@ def c_rain():
     a, when = field('r')
     mm, i, j = hotspot(a, landmask(), 60)
     lon, lat = lonlat(i, j); ctry, _ = place(lon, lat)
-    if not ctry or mm < 8: return []
+    if not ctry or mm < 25: return []   # only flash-flood rain
     def build():
         img0 = field_map(a, region_box(lon, lat, 18), RAIN, mark=(lon, lat))
         lines = [f'Heaviest rain on land: {mm:.0f} mm/h', f'Where: {ctry}'[:46], f'Forecast time: {when}', 'Model: NOAA GFS 0.5°', 'Rain radar + forecast on Windrova']
@@ -560,7 +560,7 @@ def c_extremes():
         x = f"🌡️ Right now on Earth: {hot:.0f}°C in {c1} and {cold:.0f}°C in {c2} — a {gap:.0f}°C gap (NOAA GFS, {when}).\n\nCheck your town live:\nwindrova.com\n\n{tg}"
         ig = f"🌡️ Hottest vs coldest — right now\n\n🔥 {hot:.0f}°C · {c1}\n🥶 {cold:.0f}°C · {c2}\n\nA {gap:.0f}°C difference on the same planet at the same moment ({when}, NOAA GFS).\n\nCheck the temperature where you are 👉 windrova.com (link in bio)\n\n{tg} {tag(c2)} #heat #cold #climate #Windrova"
         return img, x, ig, 'Temperature extremes'
-    return [(32, f'temp-{NOW:%Y%m%d}', 'temp', build, 'world')]
+    return [(20, f'temp-{NOW:%Y%m%d}', 'temp', build, 'world')]
 
 SNOWREG = {'Europe': (-15, 34, 45, 72), 'North America': (-130, 25, -55, 62), 'East Asia': (95, 28, 150, 60)}
 def c_snow():
@@ -583,7 +583,7 @@ def c_snow():
         x = f"❄️ About {cov:.0f}% of {nm}'s land is under snow right now (NOAA GFS, {when}).\n\nSee where the snow is:\nwindrova.com\n\n#snow {tag(nm)} #winter"
         ig = f"❄️ Snow across {nm} right now\n\nAbout {cov:.0f}% of the land on this map has snow on the ground ({when}, NOAA GFS).\n\nPlanning a ski trip or a winter drive? Check snow depth and snowfall live 👉 windrova.com (link in bio)\n\n#snow {tag(nm)} #winter #ski #weather #Windrova"
         return img, x, ig, f'Snow {nm}'
-    return [(30, f'snow-{nm}-{NOW:%Y%m%d}', 'snow', build, {'Europe': 'europe', 'North America': 'namerica', 'East Asia': 'asia'}[nm])]
+    return [(18, f'snow-{nm}-{NOW:%Y%m%d}', 'snow', build, {'Europe': 'europe', 'North America': 'namerica', 'East Asia': 'asia'}[nm])]
 
 USBOX = (-126, 23, -66, 50)
 def c_us_alerts():

@@ -431,6 +431,7 @@ def c_disasters():
         sc = {'Red': 95, 'Orange': 82}.get(lv, 30 if ty in ('FL', 'VO') else 12) - min(20, age / 4) - (25 if ty == 'DR' else 0)
         badge, emo, word, layer, ov, acc, tg0 = GD[ty]
         sev = ((p.get('severitydata') or {}).get('severitytext') or '').strip()
+        if re.search(r'(?i)\bmagnitude\s*0(\.0+)?\b', sev) or re.fullmatch(r'[\W\d.]*', sev or ''): sev = ''
         def build(p=p, lon=lon, lat=lat, ctry=ctry, lv=lv, badge=badge, emo=emo, word=word, layer=layer, ov=ov, acc=acc, tg0=tg0, sev=sev):
             title = f'{word} in {ctry}'
             facts = [f'GDACS alert level: {lv}'] + ([sev[:44]] if sev else []) + ['Live weather on the map']

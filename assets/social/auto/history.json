@@ -11,5 +11,12 @@
 "topic": "cyclone",
 "title": "Tropical cyclone Zita",
 "region": "pacific"
+},
+{
+"t": 1798145357.380247,
+"key": "waves-Greenland-20261224",
+"topic": "waves",
+"title": "Big waves Greenland",
+"region": "namerica"
 }
 ]

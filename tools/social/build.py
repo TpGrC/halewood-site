@@ -312,7 +312,25 @@ def inpoly(x, y, ring):
         if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1 + 1e-12) + x1: c = not c
     return c
 
+SHORT = {'United States of America': 'USA', 'Russian Federation': 'Russia', 'United Kingdom': 'UK'}
 def place(lon, lat):
+    nm, inside = place0(lon, lat)
+    if not nm: return nm, inside
+    short = SHORT.get(nm, nm)
+    try:  # add the state/province for big countries (Alaska, USA · Queensland, Australia ...)
+        for f in geo('admin_1_states_provinces')['features']:
+            p = f['properties']; g = f['geometry']
+            if (p.get('admin') or '') != nm: continue
+            rings = [g['coordinates'][0]] if g['type'] == 'Polygon' else [q[0] for q in g['coordinates']]
+            for r in rings:
+                xs = [x for x, y in r]; ys = [y for x, y in r]
+                if min(xs) - 6 <= lon <= max(xs) + 6 and min(ys) - 6 <= lat <= max(ys) + 6:
+                    return f"{p.get('name')}, {short}", inside
+    except Exception as e:
+        print('admin1 failed', e)
+    return short, inside
+
+def place0(lon, lat):
     """Country name for a point: inside a country, or 'off <country>' within ~700 km, else None (open ocean)."""
     best = (1e9, None)
     for f in geo('admin_0_countries')['features']:

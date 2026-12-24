@@ -70,8 +70,8 @@ def main():
                             record_video_size={'width': 540, 'height': 960}, locale='en-US')
         ctx.add_init_script("try{localStorage.setItem('gl-premium','true');localStorage.setItem('wr_me','1');localStorage.setItem('gl-tc','false')}catch(e){}")
         pg = ctx.new_page(); t0 = time.time()
-        for lat, lon, z, layer, ov, label, cap in SCENES:
-            pg.goto(f'https://windrova.com/?noxmas=1&me=1#{lat},{lon},{z},{layer}', wait_until='networkidle', timeout=90000)
+        for k, (lat, lon, z, layer, ov, label, cap) in enumerate(SCENES):
+            pg.goto(f'https://windrova.com/?noxmas=1&me=1&s={k}#{lat},{lon},{z},{layer}', wait_until='networkidle', timeout=90000)
             pg.add_style_tag(content=HIDE)
             pg.evaluate("(ov)=>{for(const k of ov){const b=document.getElementById(k+'Btn'); if(b) b.click();}}", ov)
             pg.add_style_tag(content=HIDE)

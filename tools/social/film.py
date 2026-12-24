@@ -42,7 +42,7 @@ def make(sp, out):
         b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
         ctx = b.new_context(viewport={'width': 540, 'height': 960}, device_scale_factor=2,
                             record_video_dir=tmp, record_video_size={'width': 540, 'height': 960}, locale='en-US')
-        ctx.add_init_script("try{localStorage.setItem('gl-premium','true');localStorage.setItem('wr_me','1')}catch(e){}")
+        ctx.add_init_script("try{localStorage.setItem('gl-premium','true');localStorage.setItem('wr_me','1');localStorage.setItem('gl-tc','false')}catch(e){}")
         pg = ctx.new_page()
         t0 = time.time()
         pg.goto(url, wait_until='networkidle', timeout=90000)

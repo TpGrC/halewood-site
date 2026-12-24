@@ -402,7 +402,49 @@ def near_land(dist_cells=4):
             r |= np.roll(np.roll(m, di, 1), dj, 0)
     return r
 
-# ---------------------------------------------------------------- story candidates (score, key, topic, builder)
+def region(lon, lat):
+    if -35 <= lat <= 72 and -25 <= lon <= 45: return 'africa' if lat < 35 else 'europe'
+    if lon < -30: return 'namerica' if lat > 15 else 'samerica'
+    if lat < -10 and lon > 110: return 'oceania'
+    if lon > 45 or (lat > 35 and lon > 25): return 'asia'
+    return 'africa'
+
+GD = {'FL': ('FLOOD', '🌊', 'Flooding', 'rain', [], (40, 140, 200), '#flood #flooding'),
+      'VO': ('VOLCANO', '🌋', 'Volcanic activity', 'wind', ['vol'], (229, 80, 40), '#volcano #eruption'),
+      'WF': ('WILDFIRE', '🔥', 'Wildfire', 'wind', ['fire'], (240, 110, 30), '#wildfire #fire'),
+      'DR': ('DROUGHT', '☀️', 'Drought', 'temp', [], (220, 160, 40), '#drought #heat')}
+def c_disasters():
+    """Worldwide disasters from GDACS (EU/UN): floods, volcanoes, wildfires, droughts with an alert level."""
+    out = []
+    g = get('https://www.gdacs.org/gdacsapi/api/events/geteventlist/EVENTS4APP')
+    for f in g.get('features', []):
+        p = f['properties']; ty = p.get('eventtype')
+        if ty not in GD: continue
+        try: to = dt.datetime.fromisoformat(str(p.get('todate')).replace('Z', '+00:00'))
+        except Exception: continue
+        if to.tzinfo is None: to = to.replace(tzinfo=dt.timezone.utc)
+        age = (NOW - to).total_seconds() / 3600
+        if age > 72: continue
+        lv = p.get('alertlevel', 'Green'); lon, lat = f['geometry']['coordinates'][:2]
+        ctry = (p.get('country') or '').split(',')[0].strip() or (place(lon, lat)[0] or 'remote area')
+        sc = {'Red': 92, 'Orange': 80}.get(lv, 46 if ty in ('FL', 'VO') else 30) - min(20, age / 4) - (25 if ty == 'DR' else 0)
+        badge, emo, word, layer, ov, acc, tg0 = GD[ty]
+        sev = ((p.get('severitydata') or {}).get('severitytext') or '').strip()
+        def build(p=p, lon=lon, lat=lat, ctry=ctry, lv=lv, badge=badge, emo=emo, word=word, layer=layer, ov=ov, acc=acc, tg0=tg0, sev=sev):
+            title = f'{word} in {ctry}'
+            facts = [f'GDACS alert level: {lv}'] + ([sev[:44]] if sev else []) + ['Live weather on the map']
+            spec(lat=lat, lon=lon, z=5, layer=layer, ov=ov, badge=badge, title=(ctry if len(title) > 24 else title)[:24], sub=f'{word} · GDACS alert {lv}'[:44], facts=facts, accent=acc, src='GDACS (EU/UN) · NOAA GFS')
+            a, when = field('r' if layer == 'rain' else 't' if layer == 'temp' else 'g')
+            img0 = field_map(a, region_box(lon, lat, 14), RAIN if layer == 'rain' else TEMP if layer == 'temp' else GUST, mark=(lon, lat))
+            img = frame(img0, badge, title[:22], f'GDACS alert {lv}', facts, 'Sources: GDACS (EU/UN) · NOAA GFS', acc)
+            tg = f"{tg0} {tag(ctry)}"
+            x = f"{emo} {title} — GDACS alert level {lv}." + (f" {sev}." if sev and len(sev) < 90 else '') + f"\n\nFollow the weather there live:\nwindrova.com\n\n{tg}"
+            ig = f"{emo} {title}\n\n⚠️ GDACS alert level: {lv}" + (f"\n📊 {sev}" if sev else '') + f"\n\nThe map shows the live weather around the area — rain, wind and what's coming next.\n\nFollow it live 👉 windrova.com (link in bio)\n\nSource: GDACS (European Commission / United Nations)\n\n{tg} #disaster #naturaldisaster #breakingnews #weather #Windrova"
+            return img, x, ig, title
+        out.append((sc, f"gd-{ty}-{p.get('eventid')}", 'disaster', build, region(lon, lat)))
+    return out
+
+# ---------------------------------------------------------------- story candidates (score, key, topic, builder, region)
 def c_cyclones():
     out = []
     g = get('https://www.gdacs.org/gdacsapi/api/events/geteventlist/EVENTS4APP')
@@ -428,7 +470,7 @@ def c_cyclones():
             x = f"🌀 {nm} is active near {ctry} — GDACS alert level {lv}.\n\nFollow its winds and rain live:\nwindrova.com\n\n{tg}"
             ig = f"🌀 {nm} — tropical cyclone near {ctry}\n\n📍 {abs(lat):.1f}°{'N' if lat >= 0 else 'S'}, {abs(lon):.1f}°{'E' if lon >= 0 else 'W'}\n⚠️ GDACS alert level: {lv}\n🗺️ The map shows forecast wind gusts around the storm ({when}).\n\nTrack it live with wind, gusts, rain and waves 👉 windrova.com (link in bio)\n\nSources: GDACS (EU/UN), NOAA GFS\n\n{tg} {tag(ctry)} #storm #weather #Windrova"
             return img, x, ig, f'Tropical cyclone {nm}'
-        out.append((sc, f"tc-{p.get('eventid')}-{NOW:%Y%m%d}", 'cyclone', build))
+        out.append((sc, f"tc-{p.get('eventid')}-{NOW:%Y%m%d}", 'cyclone', build, region(lon, lat)))
     return out
 
 def c_quakes():
@@ -437,7 +479,8 @@ def c_quakes():
     if not fs: return []
     big = max(fs, key=lambda f: f['properties']['mag']); mg = big['properties']['mag']
     sc = 40 + (mg - 5) * 25 if mg >= 5 else 22
-    return [(sc, 'eq-' + big['id'], 'quake', quakes)]
+    c = big['geometry']['coordinates']
+    return [(sc + (8 if region(c[0], c[1]) != 'europe' else 0), 'eq-' + big['id'], 'quake', quakes, region(c[0], c[1]))]
 
 def c_warnings():
     j = get('https://windrova-api.thomaslipknot1.workers.dev/warnings')
@@ -445,8 +488,8 @@ def c_warnings():
     if not C: return []
     worst = max(v['level'] for v in C.values())
     reds = sorted(k for k, v in C.items() if v['level'] >= 4)
-    sc = {4: 75, 3: 45}.get(worst, 18)
-    return [(sc, f"warn-{NOW:%Y%m%d}-{'-'.join(reds) or worst}", 'warnings', warnings)]
+    sc = {4: 36, 3: 18}.get(worst, 8)   # routine European warnings are rarely the biggest story
+    return [(sc, f"warn-{NOW:%Y%m%d}-{'-'.join(reds) or worst}", 'warnings', warnings, 'europe')]
 
 def c_storm():
     a, when = field('g'); a = a * 3.6
@@ -463,7 +506,7 @@ def c_storm():
         x = f"💨 Wind gusts of about {sp:.0f} km/h {'in' if inside else 'off'} {ctry} right now — the strongest near land on the planet (NOAA GFS, {when}).\n\nSee it live:\nwindrova.com\n\n{tg}"
         ig = f"💨 Storm-force gusts {'in' if inside else 'off'} {ctry}\n\nThe strongest gusts near land anywhere on Earth right now: about {sp:.0f} km/h ({when}, NOAA GFS).\n\nThe map shows forecast gusts across the region. Zoom in on your own town 👉 windrova.com (link in bio)\n\n{tg} #weather #windstorm #weatherforecast #Windrova"
         return img, x, ig, f'Storm gusts {ctry}'
-    return [(min(80, sp * 0.6), f'storm-{ctry}-{NOW:%Y%m%d}', 'storm', build)]
+    return [(min(80, sp * 0.6), f'storm-{ctry}-{NOW:%Y%m%d}', 'storm', build, region(lon, lat))]
 
 def c_waves():
     a, when = field('w')
@@ -480,7 +523,7 @@ def c_waves():
         x = f"🌊 Waves of about {hs:.1f} m off {ctry} right now — the biggest near any coast on Earth (NOAA GFS-Wave, {when}).\n\nCheck the sea live:\nwindrova.com\n\n{tg}"
         ig = f"🌊 Big waves off {ctry}\n\nSignificant wave height of about {hs:.1f} m right now — the highest near any coastline on the planet ({when}).\n\nSurfing, sailing or fishing? Check waves, swell and wind before you go 👉 windrova.com (link in bio)\n\n{tg} #swell #sailing #ocean #surfforecast #Windrova"
         return img, x, ig, f'Big waves {ctry}'
-    return [(min(75, hs * 6.5), f'waves-{ctry}-{NOW:%Y%m%d}', 'waves', build)]
+    return [(min(75, hs * 6.5), f'waves-{ctry}-{NOW:%Y%m%d}', 'waves', build, region(lon, lat))]
 
 def c_rain():
     a, when = field('r')
@@ -496,7 +539,7 @@ def c_rain():
         x = f"🌧️ The heaviest rain on land right now: about {mm:.0f} mm per hour in {ctry} (NOAA GFS, {when}).\n\nFollow the rain live:\nwindrova.com\n\n{tg}"
         ig = f"🌧️ Downpour in {ctry}\n\nThe heaviest rainfall on land anywhere right now: about {mm:.0f} mm per hour ({when}, NOAA GFS).\n\nWatch rain bands move hour by hour 👉 windrova.com (link in bio)\n\n{tg} #heavyrain #flood #storm #weatherforecast #Windrova"
         return img, x, ig, f'Heavy rain {ctry}'
-    return [(min(65, mm * 2.5), f'rain-{ctry}-{NOW:%Y%m%d}', 'rain', build)]
+    return [(min(65, mm * 2.5), f'rain-{ctry}-{NOW:%Y%m%d}', 'rain', build, region(lon, lat))]
 
 def c_extremes():
     a, when = field('t'); mask = landmask()
@@ -516,7 +559,7 @@ def c_extremes():
         x = f"🌡️ Right now on Earth: {hot:.0f}°C in {c1} and {cold:.0f}°C in {c2} — a {gap:.0f}°C gap (NOAA GFS, {when}).\n\nCheck your town live:\nwindrova.com\n\n{tg}"
         ig = f"🌡️ Hottest vs coldest — right now\n\n🔥 {hot:.0f}°C · {c1}\n🥶 {cold:.0f}°C · {c2}\n\nA {gap:.0f}°C difference on the same planet at the same moment ({when}, NOAA GFS).\n\nCheck the temperature where you are 👉 windrova.com (link in bio)\n\n{tg} {tag(c2)} #heat #cold #climate #Windrova"
         return img, x, ig, 'Temperature extremes'
-    return [(32, f'temp-{NOW:%Y%m%d}', 'temp', build)]
+    return [(32, f'temp-{NOW:%Y%m%d}', 'temp', build, 'world')]
 
 SNOWREG = {'Europe': (-15, 34, 45, 72), 'North America': (-130, 25, -55, 62), 'East Asia': (95, 28, 150, 60)}
 def c_snow():
@@ -539,7 +582,7 @@ def c_snow():
         x = f"❄️ About {cov:.0f}% of {nm}'s land is under snow right now (NOAA GFS, {when}).\n\nSee where the snow is:\nwindrova.com\n\n#snow {tag(nm)} #winter"
         ig = f"❄️ Snow across {nm} right now\n\nAbout {cov:.0f}% of the land on this map has snow on the ground ({when}, NOAA GFS).\n\nPlanning a ski trip or a winter drive? Check snow depth and snowfall live 👉 windrova.com (link in bio)\n\n#snow {tag(nm)} #winter #ski #weather #Windrova"
         return img, x, ig, f'Snow {nm}'
-    return [(30, f'snow-{nm}-{NOW:%Y%m%d}', 'snow', build)]
+    return [(30, f'snow-{nm}-{NOW:%Y%m%d}', 'snow', build, {'Europe': 'europe', 'North America': 'namerica', 'East Asia': 'asia'}[nm])]
 
 USBOX = (-126, 23, -66, 50)
 def c_us_alerts():
@@ -553,7 +596,7 @@ def c_us_alerts():
     top = sorted(ev.items(), key=lambda kv: (-sum(1 for p in kv[1] if p.get('severity') == 'Extreme'), -len(kv[1])))
     name, ps = top[0]; n = len(fs)
     states = sorted({a.split(', ')[-1].strip() for p in ps for a in (p.get('areaDesc') or '').split('; ') if ', ' in a})
-    sc = 72 if any(p.get('severity') == 'Extreme' for p in ps) else 40 + min(25, len(ps))
+    sc = 78 if any(p.get('severity') == 'Extreme' for p in ps) else 30 + min(20, len(ps))
     def build():
         m = Map(USBOX)
         m.countries({})
@@ -572,7 +615,7 @@ def c_us_alerts():
         x = f"🇺🇸 {n} severe or extreme weather alerts are active in the US right now — mostly {name} ({len(ps)}).\n\nSee them on the live map:\nwindrova.com\n\n#weather #USA {tag(name)}"
         ig = f"🇺🇸 US weather alerts right now\n\n{n} severe or extreme alerts from the National Weather Service. The most common:\n" + '\n'.join('• ' + l for l in lines[:4]) + f"\n\nCheck wind, rain, snow and storms where you are 👉 windrova.com (link in bio)\n\nSource: US National Weather Service\n\n#weather #USA {tag(name)} #storm #weatheralert #Windrova"
         return img, x, ig, f'US alerts {name}'
-    return [(sc, f"us-{name}-{NOW:%Y%m%d}", 'us', build)]
+    return [(sc, f"us-{name}-{NOW:%Y%m%d}", 'us', build, 'namerica')]
 
 def giveaway():
     spec(lat=25, lon=10, z=2, layer='wind', ov=[], badge='🎁 GIVEAWAY'.replace('🎁 ', ''), title='Win 1 year Premium', sub='5 winners · ends 7 January', facts=['Follow + like + tag a friend + share', 'Waves, satellite, lightning, hurricanes', 'Winners picked at random on 7 Jan'], accent=(240, 180, 40), src='Windrova')
@@ -584,7 +627,7 @@ def giveaway():
     return img, x, ig, 'Giveaway 5x Premium'
 
 def c_fillers():
-    return [(24, f'haz-{NOW:%Y%m%d%H}', 'hazards', hazards), (18, f'wind-{NOW:%Y%m%d%H}', 'wind', wind)]
+    return [(24, f'haz-{NOW:%Y%m%d%H}', 'hazards', hazards, 'world'), (18, f'wind-{NOW:%Y%m%d%H}', 'wind', wind, 'world')]
 
 def render(img, out):
     tmp = out + '.png'; img.save(tmp)
@@ -604,22 +647,26 @@ if __name__ == '__main__':
     last_topics = [h['topic'] for h in hist[-3:]]
     force = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].isdigit() else None
     cands = []
-    for fn in (c_cyclones, c_quakes, c_warnings, c_us_alerts, c_storm, c_waves, c_rain, c_extremes, c_snow, c_fillers):
+    for fn in (c_cyclones, c_disasters, c_quakes, c_warnings, c_us_alerts, c_storm, c_waves, c_rain, c_extremes, c_snow, c_fillers):
         try:
             cands += fn()
         except Exception as e:
             print('candidate failed', fn.__name__, e)
+    last_regions = [h.get('region') for h in hist[-3:]]
     scored = []
-    for sc, key, topic, build in cands:
+    for c in cands:
+        sc, key, topic, build = c[:4]; reg = c[4] if len(c) > 4 else 'world'
         if key in recent_keys: continue
         pen = 35 if last_topics[-1:] == [topic] else 15 if topic in last_topics else 0
-        scored.append((sc - pen, key, topic, build))
-    if force == 'giveaway': scored = [(999, 'giveaway', 'giveaway', giveaway)]
+        if reg != 'world': pen += 30 if last_regions[-1:] == [reg] else 12 if reg in last_regions else 0
+        if reg == 'europe': pen += 10   # the audience is worldwide
+        scored.append((sc - pen, key, topic, build, reg))
+    if force == 'giveaway': scored = [(999, 'giveaway', 'giveaway', giveaway, 'world')]
     elif force: scored = [c for c in scored if c[2] == force] or scored
     scored.sort(key=lambda c: -c[0])
-    print('candidates:', [(round(s), k) for s, k, t, b in scored])
+    print('candidates:', [(round(c[0]), c[1], c[4]) for c in scored])
     res = None
-    for sc, key, topic, build in scored:
+    for sc, key, topic, build, reg in scored:
         try:
             res = build()
         except Exception as e:
@@ -638,7 +685,7 @@ if __name__ == '__main__':
     if not filmed: render(img, os.path.join(OUT, name))
     for old in sorted(glob.glob(os.path.join(OUT, '*.mp4')))[:-8]:
         os.remove(old)
-    hist.append({'t': NOW.timestamp(), 'key': key, 'topic': topic, 'title': title})
+    hist.append({'t': NOW.timestamp(), 'key': key, 'topic': topic, 'title': title, 'region': reg})
     json.dump(hist, open(hp, 'w'), indent=0)
     meta = {'created': NOW.isoformat(), 'title': title, 'topic': topic, 'video': f'https://halewoodsystems.com/assets/social/auto/{name}', 'x': x_txt if len(x_txt) <= 280 else x_txt.rsplit('\n\n', 1)[0][:280], 'instagram': ig, 'facebook': ig.replace('windrova.com (link in bio)', 'https://windrova.com')}
     json.dump(meta, open(os.path.join(OUT, 'latest.json'), 'w'), ensure_ascii=False, indent=1)

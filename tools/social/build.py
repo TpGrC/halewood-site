@@ -4,7 +4,7 @@ Run by .github/workflows/social.yml (4 times a day). Each run scores every candi
 hazards, global wind) and posts the most newsworthy one not used recently (history.json), so posts follow what is happening.
 Writes assets/social/auto/<stamp>.mp4 and assets/social/auto/latest.json. Facts only from the data; no predictions.
 """
-import os, sys, json, math, io, subprocess, datetime as dt, urllib.request, shutil, glob
+import re, os, sys, json, math, io, subprocess, datetime as dt, urllib.request, shutil, glob
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -403,6 +403,7 @@ def near_land(dist_cells=4):
     return r
 
 def region(lon, lat):
+    if abs(lat) < 35 and (lon < -120 or lon > 160): return 'pacific'
     if -35 <= lat <= 72 and -25 <= lon <= 45: return 'africa' if lat < 35 else 'europe'
     if lon < -30: return 'namerica' if lat > 15 else 'samerica'
     if lat < -10 and lon > 110: return 'oceania'
@@ -456,7 +457,7 @@ def c_cyclones():
         if to.tzinfo is None: to = to.replace(tzinfo=dt.timezone.utc)
         if (NOW - to).total_seconds() > 36 * 3600: continue
         lv = p.get('alertlevel', 'Green'); lon, lat = f['geometry']['coordinates'][:2]
-        nm = (p.get('eventname') or p.get('name') or 'Tropical cyclone').strip()
+        nm = re.sub(r'-\d+$', '', (p.get('eventname') or p.get('name') or 'Tropical cyclone').strip()).title()
         sc = {'Red': 95, 'Orange': 85}.get(lv, 70)
         def build(p=p, lon=lon, lat=lat, nm=nm, lv=lv):
             a, when = field('g'); a = a * 3.6

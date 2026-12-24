@@ -574,6 +574,15 @@ def c_us_alerts():
         return img, x, ig, f'US alerts {name}'
     return [(sc, f"us-{name}-{NOW:%Y%m%d}", 'us', build)]
 
+def giveaway():
+    spec(lat=25, lon=10, z=2, layer='wind', ov=[], badge='🎁 GIVEAWAY'.replace('🎁 ', ''), title='Win 1 year Premium', sub='5 winners · ends 7 January', facts=['Follow + like + tag a friend + share', 'Waves, satellite, lightning, hurricanes', 'Winners picked at random on 7 Jan'], accent=(240, 180, 40), src='Windrova')
+    img = Image.new('RGB', (W, H), (8, 12, 18))
+    rules = "1️⃣ Follow @{acc}\n2️⃣ Like this post\n3️⃣ Tag a friend in the comments (each comment = 1 extra entry)\n4️⃣ Share / repost it"
+    x = "🎁 GIVEAWAY: win 1 year of Windrova Premium — 5 winners!\n\nTo enter: follow @Windrovacom, like, repost and tag a friend below.\nEnds 7 January, winners picked at random.\n\nwindrova.com\n\n#giveaway #weather #Windrova"
+    ig = ("🎁 GIVEAWAY — 5 × 1 year of Windrova Premium\n\nWaves and swell, satellite, live lightning and hurricane tracking on one live map — and we're giving away 5 yearly Premium keys.\n\nHow to enter:\n" + rules.replace('{acc}', 'windrova') +
+          "\n\n📅 Ends 7 January 2027 at 23:59 (UTC). 5 winners picked at random and announced here; we'll message winners from this account only — we never ask for passwords or payment.\n\nOpen worldwide, 18+. This giveaway is not sponsored, endorsed or administered by Instagram, TikTok or X.\n\n👉 windrova.com (link in bio)\n\n#giveaway #giveawayalert #win #contest #free #weather #weatherapp #storm #surf #sailing #Windrova")
+    return img, x, ig, 'Giveaway 5x Premium'
+
 def c_fillers():
     return [(24, f'haz-{NOW:%Y%m%d%H}', 'hazards', hazards), (18, f'wind-{NOW:%Y%m%d%H}', 'wind', wind)]
 
@@ -605,7 +614,8 @@ if __name__ == '__main__':
         if key in recent_keys: continue
         pen = 35 if last_topics[-1:] == [topic] else 15 if topic in last_topics else 0
         scored.append((sc - pen, key, topic, build))
-    if force: scored = [c for c in scored if c[2] == force] or scored
+    if force == 'giveaway': scored = [(999, 'giveaway', 'giveaway', giveaway)]
+    elif force: scored = [c for c in scored if c[2] == force] or scored
     scored.sort(key=lambda c: -c[0])
     print('candidates:', [(round(s), k) for s, k, t, b in scored])
     res = None

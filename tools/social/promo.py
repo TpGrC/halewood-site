@@ -22,7 +22,7 @@ SCENES = [
     (46, 10, 4, 'snow', [], 'SNOW', 'Snow depth for skiers and drivers'),
     (35, 138, 4, 'wind', ['eq'], 'EARTHQUAKES', 'Every quake, as it happens'),
     (18, 135, 3, 'wind', ['tc'], 'HURRICANES', 'Track every tropical storm'),
-    (50, 12, 4, 'wind', ['warn'], 'WEATHER WARNINGS', 'Official alerts, country by country'),
+    (48, 5, 5, 'radar', [], 'RAIN RADAR', 'See the rain right now'),
 ]
 
 

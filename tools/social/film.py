@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 W, H = 1080, 1920
 FB = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 FR = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
-HIDE = '#top,#rail,#tools,#timeline,#models,#toast,#panel,#settings,#ask,#premium,#acct,#xmas,#results,.leaflet-control-container{display:none!important}'
+HIDE = '#top,#rail,#tools,#timeline,#models,#toast,#panel,#settings,#ask,#premium,#acct,#xmas,#results,#snow,.xlights,.leaflet-control-container{display:none!important}'
 LEN = 13  # seconds of finished video
 
 
@@ -52,10 +52,11 @@ def make(sp, out):
         pg.add_style_tag(content=HIDE)
         pg.wait_for_timeout(5000)
         start = time.time() - t0
-        # play the forecast forward: a new hour step every 0.8 s while the map animates
-        for k in range(14):
-            pg.evaluate("()=>{try{setIdx(S.idx+1)}catch(e){}}")
-            pg.wait_for_timeout(800)
+        # press the app's own play button: the forecast runs forward smoothly while the map animates
+        print('film: idx before', pg.evaluate("()=>{try{return [S.idx, S.premium, S.layer]}catch(e){return String(e)}}"))
+        pg.evaluate("()=>{document.getElementById('play').click()}")
+        pg.wait_for_timeout(LEN * 1000 + 800)
+        print('film: idx after', pg.evaluate("()=>{try{return S.idx}catch(e){return String(e)}}"))
         ctx.close(); b.close()
     vids = glob.glob(os.path.join(tmp, '*.webm'))
     if not vids: raise RuntimeError('no recording')

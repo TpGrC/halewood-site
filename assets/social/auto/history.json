@@ -60,5 +60,12 @@
 "topic": "waves",
 "title": "Big waves Iceland",
 "region": "europe"
+},
+{
+"t": 1798181999.184687,
+"key": "storm-Connecticut, USA-20261225",
+"topic": "storm",
+"title": "Storm gusts Connecticut, USA",
+"region": "namerica"
 }
 ]

@@ -345,6 +345,67 @@ def place0(lon, lat):
                 if dkm < best[0]: best = (dkm, nm)
     return (best[1], False) if best[0] < 700 else (None, False)
 
+# ---------- hashtags: event + place + topic + evergreen, sized per network ----------
+TOPIC_TAGS = {
+    'cyclone': ['#hurricane', '#typhoon', '#tropicalstorm', '#stormtracker', '#hurricaneseason', '#weathernews'],
+    'eq': ['#earthquake', '#breakingnews', '#seismic', '#quake', '#earthquakealert'],
+    'FL': ['#flood', '#flooding', '#heavyrain', '#floodwarning', '#weathernews'],
+    'WF': ['#wildfire', '#fire', '#bushfire', '#smoke', '#firewatch'],
+    'VO': ['#volcano', '#eruption', '#volcanoeruption', '#breakingnews'],
+    'DR': ['#drought', '#heatwave', '#climate'],
+    'disaster': ['#naturaldisaster', '#breakingnews', '#weathernews'],
+    'warnings': ['#weatherwarning', '#weatheralert', '#Europe', '#storm', '#severeweather'],
+    'us': ['#weatheralert', '#severeweather', '#NWS', '#wxtwitter', '#storm'],
+    'storm': ['#windstorm', '#storm', '#galeforce', '#wind', '#severeweather'],
+    'waves': ['#bigwaves', '#surf', '#swell', '#oceanstorm', '#surfforecast'],
+    'rain': ['#heavyrain', '#flood', '#rainfall', '#storm', '#severeweather'],
+    'snow': ['#snow', '#snowfall', '#winter', '#ski', '#snowstorm'],
+    'temp': ['#temperature', '#heatwave', '#coldwave', '#extremeweather'],
+    'hazards': ['#naturaldisaster', '#earthquake', '#wildfire', '#volcano', '#hurricane'],
+    'wind': ['#wind', '#windmap', '#storm', '#meteorology'],
+    'giveaway': ['#giveaway', '#giveawayalert', '#win', '#contest'],
+}
+LOCAL_QUAKE = {'#Japan': ['#地震'], '#Turkey': ['#deprem'], '#Türkiye': ['#deprem'], '#Indonesia': ['#gempa'], '#Philippines': ['#lindol'],
+               '#Mexico': ['#sismo', '#temblor'], '#Chile': ['#sismo', '#temblor'], '#Peru': ['#sismo', '#temblor'], '#Colombia': ['#sismo'],
+               '#Ecuador': ['#sismo'], '#Greece': ['#σεισμός'], '#Italy': ['#terremoto'], '#Taiwan': ['#地震'], '#Iran': ['#زلزله']}
+EVERGREEN = ['#weather', '#weatherforecast', '#weathermap', '#Windrova']
+
+
+def retag(text, key, topic, platform):
+    body = re.sub(r'(\s*#[^\s#]+)+\s*$', '', text).rstrip()
+    old = re.findall(r'#[^\s#]+', text[len(body):])
+    kind = key.split('-')[0] if key.startswith(('eq-', 'gd-')) else topic
+    if key.startswith('gd-'):
+        kind = key.split('-')[1] if len(key.split('-')) > 1 else 'disaster'
+    if key.startswith('eq-'): kind = 'eq'
+    place = [t for t in old if t.lower() not in {x.lower() for v in TOPIC_TAGS.values() for x in v} and t.lower() not in {e.lower() for e in EVERGREEN}
+             and t.lower() not in ('#disaster', '#naturaldisaster', '#breakingnews', '#rain', '#wind', '#weatheralert')]
+    tt = TOPIC_TAGS.get(kind, []) + (TOPIC_TAGS['disaster'] if key.startswith('gd-') else [])
+    extra = []
+    if kind == 'eq':
+        for pl in place:
+            extra += LOCAL_QUAKE.get(pl, [])
+            extra.append(pl + 'Earthquake')
+    if kind in ('FL', 'WF') and place:
+        extra.append(place[0] + ('Floods' if kind == 'FL' else 'Fires'))
+    if kind == 'cyclone' and place:
+        extra.append('#Storm' + place[0][1:])
+    allt, seen = [], set()
+    for t in place[:3] + extra + tt + EVERGREEN:
+        if t.lower() not in seen:
+            seen.add(t.lower()); allt.append(t)
+    if platform == 'x':
+        pick = (place[:1] + extra[:1] + tt[:2])[:3]
+        out = body + '\n\n' + ' '.join(dict.fromkeys(pick))
+        while len(out) > 280 and pick:
+            pick = pick[:-1]; out = body + ('\n\n' + ' '.join(pick) if pick else '')
+        return out
+    if platform == 'tiktok':
+        pick = place[:2] + extra[:1] + tt[:2] + ['#weathertok', '#Windrova']
+        return body + '\n\n' + ' '.join(dict.fromkeys(pick))
+    return body + '\n\n' + ' '.join(allt[:14])
+
+
 def tag(s): return '#' + ''.join(ch for ch in str(s).title() if ch.isalnum())
 
 def ramp(stops):
@@ -695,6 +756,10 @@ if __name__ == '__main__':
         os.remove(old)
     hist.append({'t': NOW.timestamp(), 'key': key, 'topic': topic, 'title': title, 'region': reg})
     json.dump(hist, open(hp, 'w'), indent=0)
-    meta = {'created': NOW.isoformat(), 'title': title, 'topic': topic, 'video': f'https://halewoodsystems.com/assets/social/auto/{name}', 'x': x_txt if len(x_txt) <= 280 else x_txt.rsplit('\n\n', 1)[0][:280], 'instagram': ig, 'facebook': ig.replace('windrova.com (link in bio)', 'https://windrova.com')}
+    try:
+        x_new, ig_new, tt_new = retag(x_txt, key, topic, 'x'), retag(ig, key, topic, 'ig'), retag(ig, key, topic, 'tiktok')
+    except Exception as e:
+        print('retag failed', e); x_new, ig_new, tt_new = x_txt, ig, ig
+    meta = {'created': NOW.isoformat(), 'title': title, 'topic': topic, 'video': f'https://halewoodsystems.com/assets/social/auto/{name}', 'x': x_new if len(x_new) <= 280 else x_new.rsplit('\n\n', 1)[0][:280], 'instagram': ig_new, 'tiktok': tt_new, 'facebook': ig_new.replace('windrova.com (link in bio)', 'https://windrova.com')}
     json.dump(meta, open(os.path.join(OUT, 'latest.json'), 'w'), ensure_ascii=False, indent=1)
     print(json.dumps(meta, ensure_ascii=False, indent=1))

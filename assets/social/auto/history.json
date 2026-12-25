@@ -109,5 +109,12 @@
 "topic": "storm",
 "title": "Storm gusts Sakhalin, Russia",
 "region": "asia"
+},
+{
+"t": 1798240288.881004,
+"key": "rain-Argentina-20261225",
+"topic": "rain",
+"title": "Heavy rain Argentina",
+"region": "samerica"
 }
 ]

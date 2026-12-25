@@ -74,5 +74,12 @@
 "topic": "warnings",
 "title": "Weather warnings Europe",
 "region": "europe"
+},
+{
+"t": 1798203439.811173,
+"key": "waves-Sakha (Yakutia), Russia-20261225",
+"topic": "waves",
+"title": "Big waves Sakha (Yakutia), Russia",
+"region": "asia"
 }
 ]

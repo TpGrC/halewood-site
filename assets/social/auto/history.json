@@ -32,5 +32,12 @@
 "topic": "snow",
 "title": "Snow East Asia",
 "region": "asia"
+},
+{
+"t": 1798158829.668439,
+"key": "tc-1001357-20261225",
+"topic": "cyclone",
+"title": "Tropical cyclone Zita",
+"region": "pacific"
 }
 ]

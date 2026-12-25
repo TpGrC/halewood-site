@@ -1,10 +1,7 @@
 name: Social clip (Windrova)
 on:
   schedule:
-    - cron: '35 5 * * *'
-    - cron: '35 10 * * *'
-    - cron: '35 15 * * *'
-    - cron: '35 19 * * *'
+    - cron: '35 */3 * * *'
   workflow_dispatch:
     inputs:
       slot: { description: 'force a topic (cyclone, quake, warnings, us, storm, waves, rain, temp, snow, hazards, wind) or empty', required: false, default: '' }

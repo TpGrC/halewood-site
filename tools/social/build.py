@@ -662,6 +662,11 @@ if __name__ == '__main__':
         pen = 35 if last_topics[-1:] == [topic] else 15 if topic in last_topics else 0
         if reg != 'world': pen += 30 if last_regions[-1:] == [reg] else 12 if reg in last_regions else 0
         if reg == 'europe': pen += 10   # the audience is worldwide
+        # posts go out around the clock: prefer stories where people are awake right now
+        off = {'namerica': -6, 'samerica': -4, 'europe': 1, 'africa': 2, 'asia': 7, 'oceania': 10, 'pacific': -10}.get(reg)
+        if off is not None:
+            lh = (dt.datetime.now(dt.timezone.utc).hour + off) % 24
+            pen += -12 if 7 <= lh <= 22 else 8
         scored.append((sc - pen, key, topic, build, reg))
     if force == 'giveaway': scored = [(999, 'giveaway', 'giveaway', giveaway, 'world')]
     elif force: scored = [c for c in scored if c[2] == force] or scored

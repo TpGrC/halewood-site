@@ -88,5 +88,12 @@
 "topic": "disaster",
 "title": "Flooding in Bolivia",
 "region": "samerica"
+},
+{
+"t": 1798217464.109989,
+"key": "storm-New Brunswick, Canada-20261225",
+"topic": "storm",
+"title": "Storm gusts New Brunswick, Canada",
+"region": "namerica"
 }
 ]

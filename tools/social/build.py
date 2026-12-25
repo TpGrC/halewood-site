@@ -472,7 +472,7 @@ def c_cyclones():
             x = f"🌀 {nm} is active near {ctry} — GDACS alert level {lv}.\n\nFollow its winds and rain live:\nwindrova.com\n\n{tg}"
             ig = f"🌀 {nm} — tropical cyclone near {ctry}\n\n📍 {abs(lat):.1f}°{'N' if lat >= 0 else 'S'}, {abs(lon):.1f}°{'E' if lon >= 0 else 'W'}\n⚠️ GDACS alert level: {lv}\n🗺️ The map shows forecast wind gusts around the storm ({when}).\n\nTrack it live with wind, gusts, rain and waves 👉 windrova.com (link in bio)\n\nSources: GDACS (EU/UN), NOAA GFS\n\n{tg} {tag(ctry)} #storm #weather #Windrova"
             return img, x, ig, f'Tropical cyclone {nm}'
-        out.append((sc, f"tc-{p.get('eventid')}-{NOW:%Y%m%d}", 'cyclone', build, region(lon, lat)))
+        out.append((sc, f"tc-{p.get('eventid')}", 'cyclone', build, region(lon, lat)))
     return out
 
 def c_quakes():
@@ -646,6 +646,7 @@ if __name__ == '__main__':
     except Exception: hist = []
     hist = [h for h in hist if NOW.timestamp() - h['t'] < 5 * 86400]
     recent_keys = {h['key'] for h in hist if NOW.timestamp() - h['t'] < 48 * 3600}
+    recent_keys |= {re.sub(r'-\d{8}$', '', k) for k in recent_keys}   # same storm/event on a new day is still a repeat
     last_topics = [h['topic'] for h in hist[-3:]]
     force = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].isdigit() else None
     cands = []

@@ -95,5 +95,12 @@
 "topic": "storm",
 "title": "Storm gusts New Brunswick, Canada",
 "region": "namerica"
+},
+{
+"t": 1798225056.378734,
+"key": "rain-Ecuador-20261225",
+"topic": "rain",
+"title": "Heavy rain Ecuador",
+"region": "samerica"
 }
 ]

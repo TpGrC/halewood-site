@@ -31,7 +31,9 @@
   const SVL = {en:'Services',el:'Υπηρεσίες',de:'Dienste',es:'Servicios',fr:'Services',it:'Servizi',pl:'Usługi',pt:'Serviços',ru:'Услуги',tr:'Hizmetler'};
   const WEB = L === 'el' ? ['/ypiresies/', 'Ιστοσελίδες & SEO'] : L === 'en' ? ['/services/', 'Websites & SEO'] : null;
   const ARL = {en:'Archive',el:'Αρχείο',de:'Archiv',es:'Archivo',fr:'Archives',it:'Archivio',pl:'Archiwum',pt:'Arquivo',ru:'Архив',tr:'Arşiv'};
-  const links = [['/products/windrova/', LV[L] || LV.en, LIVE], ['/news/', W2[0]], ['/about/', W[3]], ['/support/', W[2]]];
+  const SOFT = [['https://halewoodsystems.com/solder/', 'Solder', '/img/solder/icon.png', 'Repair shop software with AI']];
+  const SWL = {en:'Software',el:'Λογισμικό',de:'Software',es:'Software',fr:'Logiciels',it:'Software',pl:'Oprogramowanie',pt:'Software',ru:'Программы',tr:'Yazılım'};
+  const links = [['https://halewoodsystems.com/solder/', SWL[L] || SWL.en, SOFT], ['/products/windrova/', LV[L] || LV.en, LIVE], ['/news/', W2[0]], ['/about/', W[3]], ['/support/', W[2]]];
   const nav = document.getElementById('nav');
   if (nav) {
     nav.className = 'nav';
@@ -52,7 +54,7 @@
       <div class="cols">
         <div><a class="brand" href="${P}/"><img src="/img/logo-mark-96.png" alt="" width="45" height="28" style="width:auto;height:28px"><span><b style="font-size:16px">HALEWOOD</b><small>SYSTEMS</small></span></a>
           <p style="margin-top:14px;max-width:260px">${W[6]}</p><p style="margin-top:10px"><a class="mail" href="mailto:contact@halewoodsystems.com">contact@halewoodsystems.com</a></p></div>
-        <div><h4>${W[0]}</h4><ul><li><a href="${P}/products/windrova/">Windrova</a></li><li><a href="https://windrova.com/business/">Windrova Business</a></li></ul></div>
+        <div><h4>${W[0]}</h4><ul><li><a href="/solder/">Solder</a></li><li><a href="${P}/products/windrova/">Windrova</a></li><li><a href="https://windrova.com/business/">Windrova Business</a></li></ul></div>
         <div><h4>${W[7]}</h4><ul><li><a href="${P}/about/">${W[3]}</a></li><li><a href="${P}/news/">${W2[0]}</a></li><li><a href="${P}/help/">${W2[1]}</a></li><li><a href="${P}/support/">${W[2]}</a></li><li><a href="${P}/contact/">${FT[2]}</a></li><li><a href="https://www.youtube.com/@HalewoodSystems" target="_blank" rel="noopener">YouTube</a></li><li><a href="https://www.instagram.com/halewoodsystems/" target="_blank" rel="noopener">Instagram</a></li><li><a href="https://www.facebook.com/profile.php?id=61597208602727" target="_blank" rel="noopener">Facebook</a></li><li><a href="https://x.com/halewoodsystems" target="_blank" rel="noopener">X</a></li></ul></div>
         <div><h4>${W[9]}</h4><ul><li><a href="${P}/legal/terms/">${W[10]}</a></li><li><a href="${P}/legal/privacy/">${W[11]}</a></li><li><a href="${P}/legal/refunds/">${W[12]}</a></li><li><a href="${P}/legal/cookies/">${W[13]}</a></li><li><a href="#" id="hwConsent">${({el:'Ρυθμίσεις απορρήτου και cookies',de:'Datenschutz- und Cookie-Einstellungen',es:'Ajustes de privacidad y cookies',fr:'Paramètres de confidentialité et cookies',it:'Impostazioni privacy e cookie',pl:'Ustawienia prywatności i plików cookie',pt:'Definições de privacidade e cookies',ru:'Настройки конфиденциальности и cookies'})[L]||'Privacy and cookie settings'}</a></li><li><a href="${P}/legal/notice/">${W[14]}</a></li></ul></div>
       </div>

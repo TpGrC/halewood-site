@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tpgrc | Rainbow Six Siege, live Mondays</title>
+<meta name="description" content="Rainbow Six Siege, solo and on a controller. Live on Twitch every Monday at 21:00 Greek time.">
+<link rel="canonical" href="https://halewoodsystems.com/tpgrc/"><link rel="icon" href="img/logo.png">
+<meta property="og:title" content="Tpgrc"><meta property="og:description" content="Rainbow Six Siege. Live on Twitch every Monday, 21:00 Greek time."><meta property="og:image" content="https://halewoodsystems.com/tpgrc/img/share.png"><meta property="og:url" content="https://halewoodsystems.com/tpgrc/">
+<style>
+@font-face{font-family:Saira;font-weight:500;src:url(img/saira-condensed-latin-500-normal.woff2)}
+@font-face{font-family:Saira;font-weight:700;src:url(img/saira-condensed-latin-700-normal.woff2)}
+@font-face{font-family:Saira;font-weight:800;src:url(img/saira-condensed-latin-800-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{background:#121416;color:#EFEBE2;font:500 22px/1.45 Saira,"Arial Narrow",sans-serif;min-height:100vh}
+main{max-width:1180px;margin:auto;padding:clamp(28px,5vw,72px) 24px;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+h1{font-weight:800;font-size:clamp(92px,15vw,184px);line-height:.86;letter-spacing:-.01em}
+.next{color:#FF7A47;font-weight:700;font-size:30px;line-height:1.2;margin:26px 0 12px}p{max-width:34ch}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}a{color:inherit}
+nav a{text-decoration:none;font-weight:700;font-size:24px;padding:12px 24px;border:2px solid #EFEBE2;min-height:48px}nav a:first-child{background:#FF5B1F;border-color:#FF5B1F;color:#121416}
+nav a:hover{background:#EFEBE2;border-color:#EFEBE2;color:#121416}a:focus-visible{outline:3px solid #EFEBE2;outline-offset:4px}
+svg{width:100%;height:auto;display:block}
+@media(max-width:800px){main{grid-template-columns:1fr;gap:36px}}
+</style></head><body><main><div><h1>TPGRC</h1>
+<p class="next">Live every Monday,<br>21:00 to 23:00 Greek time</p><p id="local"></p>
+<p>Rainbow Six Siege, solo and on a controller. Clutches, fails and bad decisions.</p>
+<nav aria-label="Channels"><a href="https://www.twitch.tv/tpgrc_">Watch on Twitch</a><a href="https://www.youtube.com/@Tpgrc">Shorts on YouTube</a></nav></div>
+<div><svg viewBox="0 0 860 680" aria-hidden="true"><g transform="translate(50 130) scale(1)" opacity="1" fill="none" stroke-linecap="square">
+<g stroke="#3A4148" stroke-width="9"><path d="M0 0H250M330 0H760V170M760 250V520H470M390 520H0V360M0 280V0"/></g>
+<g stroke="#30363C" stroke-width="6"><path d="M250 0V130M250 210V330M0 330H90M170 330H420M500 330H760M420 330V400M420 470V520M520 0V90M520 170V330M520 200H590M670 200H760"/></g>
+<g stroke="#262B30" stroke-width="3"><path d="M40 40H140V100H40ZM300 50H440V110H300ZM580 40H700V80H580ZM60 400H200V450H60ZM560 390H690V460H560ZM300 240H370V280H300ZM600 250H660V290H600Z"/>
+<path d="M250 130A80 80 0 0 1 170 210M520 170A80 80 0 0 0 600 90M170 330A80 80 0 0 0 90 410M420 330A80 80 0 0 1 500 410"/></g>
+<path d="M290 -110V60M290 150H210M290 60V150M210 150H200V270H130V400H270V470H480V430H640" stroke="#FF5B1F" stroke-width="6" stroke-dasharray="18 15"/>
+<g stroke="#FF5B1F" stroke-width="8"><path d="M250 -16V16M330 -16V16M624 414L656 446M656 414L624 446"/></g></g></svg></div></main>
+<script>
+(function(){try{
+ // next Monday 21:00 in Athens, shown in the visitor's own time zone
+ var part=function(d){var o={};new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Athens',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).forEach(function(p){o[p.type]=+p.value});return o};
+ var now=new Date(),t=null;
+ for(var i=0;i<9&&!t;i++){var p=part(new Date(now.getTime()+i*864e5)),u=Date.UTC(p.year,p.month-1,p.day,21,0);
+  if(new Date(u).getUTCDay()!==1)continue;var q=part(new Date(u)),off=Date.UTC(q.year,q.month-1,q.day,q.hour,q.minute)-u,c=new Date(u-off);if(c>now)t=c}
+ var tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+ if(t&&tz!=='Europe/Athens')document.getElementById('local').textContent='Next stream in your time: '+t.toLocaleString([], {weekday:'long',hour:'2-digit',minute:'2-digit'});
+}catch(e){}})();
+</script></body></html>

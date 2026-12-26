@@ -371,6 +371,7 @@ TOPIC_TAGS = {
     'waves': ['#bigwaves', '#surf', '#swell', '#oceanstorm', '#surfforecast'],
     'rain': ['#heavyrain', '#flood', '#rainfall', '#storm', '#severeweather'],
     'snow': ['#snow', '#snowfall', '#winter', '#ski', '#snowstorm'],
+    'space': ['#satellite', '#fromspace', '#earthfromspace', '#clouds', '#nasa', '#space'],
     'temp': ['#temperature', '#heatwave', '#coldwave', '#extremeweather'],
     'hazards': ['#naturaldisaster', '#earthquake', '#wildfire', '#volcano', '#hurricane'],
     'wind': ['#wind', '#windmap', '#storm', '#meteorology'],
@@ -510,10 +511,14 @@ def c_disasters():
         badge, emo, word, layer, ov, acc, tg0 = GD[ty]
         sev = ((p.get('severitydata') or {}).get('severitytext') or '').strip()
         if re.search(r'(?i)\bmagnitude\s*0(\.0+)?\b', sev) or re.fullmatch(r'[\W\d.]*', sev or ''): sev = ''
-        def build(p=p, lon=lon, lat=lat, ctry=ctry, lv=lv, badge=badge, emo=emo, word=word, layer=layer, ov=ov, acc=acc, tg0=tg0, sev=sev):
+        def build(p=p, lon=lon, lat=lat, ctry=ctry, lv=lv, badge=badge, emo=emo, word=word, layer=layer, ov=ov, acc=acc, tg0=tg0, sev=sev, ty0=ty):
             title = f"{word} in {'the ' if ctry in ('United States', 'Philippines', 'Netherlands', 'United Kingdom', 'Dominican Republic', 'Bahamas', 'Maldives') else ''}{ctry}"
             facts = [f'GDACS alert level: {lv}'] + ([sev[:44]] if sev else []) + ['Live weather on the map']
-            tell(kind={'rain': 'rain', 'temp': 'temp'}.get(layer, 'storm'), var={'rain': 'r', 'temp': 't'}.get(layer, 'g'), mul=1 if layer in ('rain', 'temp') else 3.6, lon=lon, lat=lat, q=title, a=f'Alert level: {lv}' if lv != 'Green' else f'{word} reported now', f=sev if 0 < len(sev) < 60 else 'The map shows ' + {'rain': 'the rain', 'temp': 'the temperature'}.get(layer, 'the wind') + ' there, hour by hour', m=word, src='GDACS · NOAA forecast')
+            seen = False
+            if ty0 in ('WF', 'VO'):   # fires and volcanoes: show the real place from space when the sky allows it
+                try: seen = shot(title, lon, lat, 3, f'Alert level: {lv}' if lv != 'Green' else f'{word} reported now', sev if 0 < len(sev) < 60 else 'The real place, seen by satellite', m=word)
+                except Exception as e: print('no satellite picture', e)
+            if not seen: tell(kind={'rain': 'rain', 'temp': 'temp'}.get(layer, 'storm'), var={'rain': 'r', 'temp': 't'}.get(layer, 'g'), mul=1 if layer in ('rain', 'temp') else 3.6, lon=lon, lat=lat, q=title, a=f'Alert level: {lv}' if lv != 'Green' else f'{word} reported now', f=sev if 0 < len(sev) < 60 else 'The map shows ' + {'rain': 'the rain', 'temp': 'the temperature'}.get(layer, 'the wind') + ' there, hour by hour', m=word, src='GDACS · NOAA forecast')
             spec(lat=lat, lon=lon, z=5, layer=layer, ov=ov, badge=badge, title=(ctry if len(title) > 24 else title)[:24], sub=f'{word} · GDACS alert {lv}'[:44], facts=facts, accent=acc, src='GDACS (EU/UN) · NOAA GFS')
             a, when = field('r' if layer == 'rain' else 't' if layer == 'temp' else 'g')
             img0 = field_map(a, region_box(lon, lat, 14), RAIN if layer == 'rain' else TEMP if layer == 'temp' else GUST, mark=(lon, lat))
@@ -744,6 +749,63 @@ def giveaway():
           "\n\n📅 Ends 7 January 2027 at 23:59 (UTC). 5 winners picked at random and announced here; we'll message winners from this account only — we never ask for passwords or payment.\n\nOpen worldwide, 18+. This giveaway is not sponsored, endorsed or administered by Instagram, TikTok or X.\n\n👉 windrova.com (link in bio)\n\n#giveaway #giveawayalert #win #contest #free #weather #weatherapp #storm #surf #sailing #Windrova")
     return img, x, ig, 'Giveaway 5x Premium'
 
+def shot(kind_q, lon, lat, half, a, f, m=None, wide=1.5, moving=True):
+    """Fill TELL with real satellite pictures of a place; False when there is no good picture today."""
+    import space, story
+    g = story.Geo(lon, lat, half * wide, 1900, int(1900 * story.CH / story.CW)); layer = moving and space.goes(lon, lat); src = space.CREDIT_GOES
+    ph = space.loop(g, layer, NOW) if layer else []; times = [t.strftime('%H:%M UTC') for t, _ in ph]
+    if not ph:
+        d = space.daily(g, NOW, days=2, most=.12)
+        if not d: return False
+        ph = [d[:2]]; times = [d[0].strftime('%d %B').lstrip('0')]; src = space.CREDIT_DAY
+    tell(kind='space', lon=lon, lat=lat, half=half, wide=wide, q=kind_q, a=a, f=f, m=m, src=src, photos=[x for _, x in ph], times=times)
+    return True
+
+def c_space():
+    """Real satellite pictures: cyclones, the deepest ocean storm, clouds moving over America, guess the place."""
+    import space, story
+    out = []; still = lambda head, sub, credit: frame(Image.fromarray(TELL['photos'][-1]).resize((960, 784)), 'FROM SPACE', head[:24], sub[:44], [], credit, (120, 160, 230))
+    def cards(q, body, tags, title):
+        c = TELL['src']; img = still(title, body, c)
+        x = f"🛰️ {q}\n\n{body}\n\nLive map: windrova.com\n\n{tags}"
+        ig = f"🛰️ {q}\n\n{body}\n\nReal satellite picture ({c}).\n\nSee the wind, rain and clouds live 👉 windrova.com (link in bio)\n\n{tags}"
+        return img, x, ig, title
+    try:
+        for f in get('https://www.gdacs.org/gdacsapi/api/events/geteventlist/EVENTS4APP').get('features', []):
+            p = f['properties']; to = dt.datetime.fromisoformat(str(p.get('todate')).replace('Z', '+00:00')); to = to if to.tzinfo else to.replace(tzinfo=dt.timezone.utc)
+            if p.get('eventtype') != 'TC' or (NOW - to).total_seconds() > 30 * 3600: continue
+            lon, lat = f['geometry']['coordinates'][:2]; nm = re.sub(r'-\d+$', '', (p.get('eventname') or p.get('name') or 'Tropical cyclone').strip()).title()
+            def cyc(p=p, lon=lon, lat=lat, nm=nm):
+                q = f'This is {nm} from space'; c = p.get('country') or place(lon, lat)[0]
+                if not shot(q, lon, lat, 9, f'Near {c}' if c else 'Out at sea', f"Tropical cyclone · GDACS alert: {p.get('alertlevel', 'Green')}"): return None
+                return cards(q, f"Tropical cyclone {nm}{', near ' + c if c else ', out at sea'}. GDACS alert level: {p.get('alertlevel', 'Green')}.", f"{tag(nm)} {tag(c or '')} #tropicalcyclone", f'{nm} from space')
+            out.append((78, f"tcs-{p.get('eventid')}", 'space', cyc, region(lon, lat)))
+    except Exception as e: print('space cyclones', e)
+    pr, when = field('p'); la = (90 - np.arange(361) * .5)[:, None]; pr = np.where(((la > 28) & (la < 56)) | ((la < -30) & (la > -58)), pr, 2000.); pr = np.where(landmask(), 2000., pr)
+    j, i = np.unravel_index(int(np.argmin(pr)), pr.shape); slon, slat = lonlat(i, j); low = float(pr[j, i]); off = place(slon, slat)[0]
+    def storm():
+        q = 'What does a big ocean storm look like?'
+        if not shot(q, slon, slat, 15, f'Off {off}' if off else 'Far out in the ocean', f'Air pressure down to about {low:.0f} hPa'): return None
+        return cards(q, f"This one is {'off ' + off if off else 'far out in the ocean'}, with air pressure down to about {low:.0f} hPa (NOAA GFS).", f"{tag(off) if off else ''} #storm #satellite", 'Ocean storm from space')
+    if low < 985: out.append((60, f'space-storm-{NOW:%Y%m%d}', 'space', storm, region(slon, slat)))
+    def usa():
+        q = 'What are the clouds doing over America?'
+        if not shot(q, -96, 38, 28, 'The last 6 hours from space', 'A real satellite, one picture every 30 minutes', wide=1.12): return None
+        return cards(q, 'The last 6 hours over the United States, one picture every 30 minutes.', '#USA #satellite', 'Clouds over America')
+    out.append((56, f'space-usa-{NOW:%Y%m%d}', 'space', usa, 'namerica'))
+    n = NOW.timetuple().tm_yday * 2 + NOW.hour // 12
+    def guess():
+        best = None
+        for k in range(6):   # the clearest of the next few places
+            nm, lon, lat, half, line = space.PLACES[(n * 3 + k) % len(space.PLACES)]; g = story.Geo(lon, lat, half * 1.25, 1900, int(1900 * story.CH / story.CW)); d = space.daily(g, NOW, days=4, clear=True, most=.6 if lat < 55 else .1)
+            if d and (best is None or d[2] < best[0][2]): best = (d, nm, lon, lat, half, line)
+        if not best or best[0][2] > .55: return None
+        d, nm, lon, lat, half, line = best; q = 'Can you guess this place from space?'
+        tell(kind='space', lon=lon, lat=lat, half=half, wide=1.25, q=q, a=nm, f=line, m=None, src=space.CREDIT_DAY, photos=[d[1]], times=[d[0].strftime('%d %B').lstrip('0')], lines=False, reveal=6)
+        return cards(q, 'Write your answer before the countdown ends 👇', '#geography #guesstheplace #satellite', 'Guess the place')
+    out.append((57, f'space-guess-{NOW:%Y%m%d}', 'space', guess, 'world'))
+    return out
+
 def c_fillers():
     return [(24, f'haz-{NOW:%Y%m%d%H}', 'hazards', hazards, 'world'), (18, f'wind-{NOW:%Y%m%d%H}', 'wind', wind, 'world')]
 
@@ -766,7 +828,7 @@ if __name__ == '__main__':
     last_topics = [h['topic'] for h in hist[-3:]]
     force = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].isdigit() else None
     cands = []
-    for fn in (c_cyclones, c_disasters, c_quakes, c_warnings, c_us_alerts, c_storm, c_waves, c_rain, c_extremes, c_snow, c_newyear, c_fillers):
+    for fn in (c_cyclones, c_disasters, c_quakes, c_warnings, c_us_alerts, c_storm, c_waves, c_rain, c_extremes, c_snow, c_newyear, c_space, c_fillers):
         try:
             cands += fn()
         except Exception as e:
@@ -805,13 +867,13 @@ if __name__ == '__main__':
     if TELL:   # designed animated story first
         try:
             import story
-            k = dict(TELL); fields, times, src = [], [], k.get('src') or 'NOAA forecast'
+            k = dict(TELL); fields, times, src = [], k.get('times') or [], k.get('src') or 'NOAA forecast'
             if k.get('var'):
                 for h in ([0] if k.get('at') else [0, 6, 12, 18, 24]):
                     fields.append(field(k['var'], h, k.get('at'))[0] * k['mul']); times.append('31 December' if k.get('at') else 'Now' if not h else f'+{h} hours')
-            story.make(k['kind'], geo, fields, times, k['lon'], k['lat'], k['q'], k['a'], k['f'], src, os.path.join(OUT, name), half=k.get('half', 17), wide=k.get('wide', 2.3), marks=k.get('marks') or ([(k['lon'], k['lat'], k['m'])] if k.get('m') else []), paint=k.get('paint', ()), names=k.get('names'), leg=k.get('leg'))
+            story.make(k['kind'], geo, fields, times, k['lon'], k['lat'], k['q'], k['a'], k['f'], src, os.path.join(OUT, name), half=k.get('half', 17), wide=k.get('wide', 2.3), marks=k.get('marks') or ([(k['lon'], k['lat'], k['m'])] if k.get('m') else []), paint=k.get('paint', ()), names=k.get('names'), leg=k.get('leg'), photos=k.get('photos'), lines=k.get('lines', True), reveal=k.get('reveal', 0))
             filmed = True
-            if not ig[2:].strip().startswith(k['q'][:12]): ig = k['q'] + '\n\n' + ig
+            if k['q'][:12] not in ig[:40]: ig = k['q'] + '\n\n' + ig
         except Exception as e:
             print('story failed, filming the map', e)
     if not filmed and SPEC and os.environ.get('FILM') == '1':

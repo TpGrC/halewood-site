@@ -26,6 +26,7 @@ T = {
     'quake': dict(sky=((108, 40, 62), (226, 116, 84)), sea=(208, 224, 236), land=(244, 243, 236), bands=[], leg=None, fx=None),
 }
 T['alert'] = dict(sky=((150, 44, 44), (240, 146, 84)), sea=(208, 226, 240), land=(238, 238, 232), bands=[], leg=None, fx=None)
+T['space'] = dict(T['alert'], sky=((6, 10, 30), (38, 62, 120)), fx='star')
 T['world'] = dict(T['alert'], sky=((30, 52, 104), (96, 150, 206)))
 T['heat'] = dict(T['temp'])
 T['cyclone'] = dict(T['storm'], sky=((58, 44, 112), (150, 124, 200)))
@@ -93,6 +94,14 @@ def maps(kind, fields, g, geo, lab=30, pins=(), paint=(), names=None):
         used.append(bx); d.text((x, y), nm, font=fo, fill=(40, 56, 84, 235), anchor='mm', stroke_width=4, stroke_fill=(255, 255, 255, 190))
     lab = np.asarray(pil); al = lab[..., 3:].astype(np.float32) / 255
     return [np.clip(im * (1 - al) + lab[..., :3] * al, 0, 255).astype(np.uint8) for im in out]
+
+
+def borders(photos, g, geo):
+    """thin country lines over satellite pictures"""
+    ps = [(g.ring(r) * 8).astype(np.int32).reshape(-1, 1, 2) for f in geo('admin_0_countries')['features'] for r in rings(f)]; out = []
+    for a in photos:
+        b = a.copy(); cv2.polylines(b, ps, True, (255, 246, 190), 2, cv2.LINE_AA, 3); out.append(cv2.addWeighted(b, .6, a, .4, 0))
+    return out
 
 
 def fit(d, text, wmax, size, wght=700, low=40):
@@ -171,12 +180,16 @@ def legend(kind):
 
 class FX:
     def __init__(s, kind):
-        r = np.random.default_rng(7); n = {'rain': 260, 'snow': 230, 'wind': 90}.get(kind, 0); s.k = kind; s.x = r.uniform(0, W, n); s.y = r.uniform(0, H, n); s.z = r.uniform(.35, 1, n); s.p = r.uniform(0, 6.28, n)
+        r = np.random.default_rng(7); n = {'rain': 260, 'snow': 230, 'wind': 90, 'star': 130}.get(kind, 0); s.k = kind; s.x = r.uniform(0, W, n); s.y = r.uniform(0, H, n); s.z = r.uniform(.35, 1, n); s.p = r.uniform(0, 6.28, n)
     def draw(s, im, t):
         if s.k == 'wave':
             for i, (c, y0, am, sp) in enumerate((((30, 104, 176), 1760, 26, 70), ((20, 82, 152), 1800, 24, -95), ((12, 60, 122), 1845, 20, 130))):
                 xs = np.arange(-20, W + 40, 20); ys = y0 + am * np.sin((xs + t * sp * 2) / 95 + i) + 8 * np.sin((xs - t * sp) / 41)
                 cv2.fillPoly(im, [np.concatenate([np.stack([xs, ys], 1), [[W + 40, H], [-20, H]]]).astype(np.int32)], c, cv2.LINE_AA)
+            return
+        if s.k == 'star':
+            for x, y, z, p in zip(s.x, s.y, s.z, s.p):
+                if not (CY - 14 < y < CY + CH + 14): b = int(90 + 130 * z * (.5 + .5 * math.sin(t * 2 + p))); cv2.circle(im, (int(x), int(y)), 1 + int(z * 2.6), (b, b, min(255, b + 25)), -1, cv2.LINE_AA)
             return
         if not len(s.x): return
         lay = im.copy()
@@ -198,23 +211,24 @@ SOUND = {'rain': 'anoisesrc=color=pink:amplitude=0.35,highpass=f=500,lowpass=f=7
 SOUND['cyclone'] = SOUND['storm']
 
 
-def make(kind, geo, fields, times, lon, lat, question, answer, fact, src, out, half=17, wide=2.3, marks=None, still=None, paint=(), names=None, leg=None):
+def make(kind, geo, fields, times, lon, lat, question, answer, fact, src, out, half=17, wide=2.3, marks=None, still=None, paint=(), names=None, leg=None, photos=None, lines=True, reveal=0):
     """fields: list of 0.5 degree arrays (now first), times: their captions; marks: [(lon, lat, label)]"""
     th = T[kind]; marks = marks if marks is not None else [(lon, lat, '')]
-    g = Geo(lon, lat, half * wide, 1900, int(1900 * CH / CW)); M = maps(kind, fields, g, geo, int(30 * min(2, 2.2 / wide)), [g.xy(a, b) for a, b, _ in marks], paint, names); fx = FX(th['fx']); bg, words = backdrop(kind, question, answer, fact, src)
+    g = Geo(lon, lat, half * wide, 1900, int(1900 * CH / CW)); M = (borders(photos, g, geo) if lines else photos) if photos else maps(kind, fields, g, geo, int(30 * min(2, 2.2 / wide)), [g.xy(a, b) for a, b, _ in marks], paint, names); fx = FX(th['fx']); bg, words = backdrop(kind, question, answer, fact, src)
     m = Image.new('L', (CW, CH), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, CW - 1, CH - 1], radius=40, fill=255); m = np.asarray(m)[..., None].astype(np.float32) / 255
     pins = [(g.xy(a, b), pill(c) if c else None) for a, b, c in marks]; chips = [pill(c, 34, NAVY, (255, 255, 255, 240), 22) for c in times]; leg = keys(leg) if leg else legend(kind) if th['leg'] and fields else None
+    waits = [backdrop(kind, question, f'Answer in {n}...', 'Look at the coast, the colours, the clouds', src)[1] for n in (3, 2, 1)] if reveal else []
     lx, ly = g.xy(lon, lat); z0 = CW / g.w
 
     def frame(i):
         t = i / FPS; im = bg.copy(); e = ease((t - .5) / 1.6); z = z0 * (wide * .98) ** e * (1 + .006 * t)
         cx = g.w / 2 + (lx - g.w / 2) * e; cy = g.h / 2 + (ly - g.h / 2) * e; hw, hh = CW / z / 2, CH / z / 2; cx = min(max(cx, hw), g.w - hw); cy = min(max(cy, hh), g.h - hh)
         A = np.float32([[z, 0, CW / 2 - cx * z], [0, z, CH / 2 - cy * z]])
-        s = max(0, min(len(M) - 1, (t - 4) / 5.2 * (len(M) - 1))) if len(M) > 1 else 0; k = int(s); fr = s - k
+        s = ((t * (len(M) + 2) / 5.4) % (len(M) + 2) if photos else max(0, (t - 4) / 5.2 * (len(M) - 1))) if len(M) > 1 else 0; s = min(len(M) - 1, s); k = int(s); fr = s - k
         warp = lambda q: cv2.warpAffine(q, A, (CW, CH), flags=cv2.INTER_AREA if z < 1 else cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         c = warp(M[k]); c = cv2.addWeighted(c, 1 - fr, warp(M[k + 1]), fr, 0) if fr > .01 else c
-        for n, ((px, py), lab) in enumerate(pins):
-            x, y = px * z + A[0, 2], py * z + A[1, 2]; p = pop((t - 1.7 - .35 * n) / .45)
+        for n, ((px, py), lab) in enumerate(pins if not reveal or t > reveal else []):
+            x, y = px * z + A[0, 2], py * z + A[1, 2]; p = pop((t - max(1.7, reveal) - .35 * n) / .45)
             if p <= 0: continue
             for q in (0, .5):
                 w = (t * .8 + q) % 1; lay = c.copy(); cv2.circle(lay, (int(x), int(y)), int(20 + 80 * w), (214, 40, 84), 6, cv2.LINE_AA); cv2.addWeighted(lay, .75 * (1 - w), c, 1 - .75 * (1 - w), 0, c)
@@ -223,10 +237,10 @@ def make(kind, geo, fields, times, lon, lat, question, answer, fact, src, out, h
                 s2 = cv2.resize(lab, None, fx=p, fy=p, interpolation=cv2.INTER_AREA) if p != 1 else lab; ty = y - 44 - s2.shape[0]; over(c, s2, min(max(16, x - s2.shape[1] / 2), CW - s2.shape[1] - 16), ty if ty > 90 else y + 40)
         if chips: over(c, chips[min(len(chips) - 1, int(s + .5))], 22, 22)
         if leg is not None: over(c, leg, 22, CH - 22 - leg.shape[0])
-        r = im[CY:CY + CH, CX:CX + CW]; r[:] = (r * (1 - m) + c * m).astype(np.uint8); zones = [(slice(300, 590), slice(40, 1040)), (slice(1465, 1700), slice(50, 960))]; keep = [im[q].copy() for q in zones]; fx.draw(im, t)
-        if fx.k != 'wave':   # calm weather behind the words, so they stay easy to read
+        r = im[CY:CY + CH, CX:CX + CW]; r[:] = (r * (1 - m) + c * m).astype(np.uint8); zones = [(slice(300, 590), slice(40, 1040)), (slice(1465, 1700), slice(50, 960))]; keep = [im[q].copy() for q in zones]; fx.draw(im, t); wd = words if t >= reveal else waits[max(0, min(2, int(3 - (reveal - t) / (reveal / 3))))]
+        if fx.k not in ('wave', 'star'):   # calm weather behind the words, so they stay easy to read
             for q, o in zip(zones, keep): im[q] = cv2.addWeighted(o, .78, im[q], .22, 0)
-        over(im, words[220:CY], 0, 220); over(im, words[CY + CH:1720], 0, CY + CH); return im
+        over(im, wd[220:CY], 0, 220); over(im, wd[CY + CH:1720], 0, CY + CH); return im
 
     if still:
         for n, t in enumerate(still): cv2.imwrite(f'{out}.{n}.png', frame(int(t * FPS))[..., ::-1])

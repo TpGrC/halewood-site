@@ -11,5 +11,12 @@
 "topic": "cyclone",
 "title": "Tropical cyclone ZITA-26",
 "region": "samerica"
+},
+{
+"t": 1798313476.710652,
+"key": "waves-British Columbia, Canada-20261226",
+"topic": "waves",
+"title": "Big waves British Columbia, Canada",
+"region": "namerica"
 }
 ]

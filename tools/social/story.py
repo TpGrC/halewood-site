@@ -79,7 +79,10 @@ def maps(kind, fields, g, geo, lab=30, pins=(), paint=(), names=None):
         out.append(im)
     # country names
     pil = Image.new('RGBA', (g.w, g.h), (0, 0, 0, 0)); d = ImageDraw.Draw(pil); used = [(x - 130, y - 120, x + 130, y + 40) for x, y in pins]
-    for lo, la, t in names or []: d.text(g.xy(lo, la), t, font=font(lab, 600), fill=(40, 56, 84, 235), anchor='mm', stroke_width=4, stroke_fill=(255, 255, 255, 190))
+    for lo, la, t in names or []:
+        x, y = g.xy(lo, la)
+        if any(abs(x - q[0]) < lab * 1.7 and abs(y - q[1]) < lab * 1.1 for q in used): continue
+        used.append((x, y, x, y)); d.text((x, y), t, font=font(lab, 600), fill=(40, 56, 84, 235), anchor='mm', stroke_width=4, stroke_fill=(255, 255, 255, 190))
     fs = [] if names is not None else sorted(geo('admin_0_countries')['features'], key=lambda f: f['properties'].get('LABELRANK') or 9)
     for f in fs:
         p = f['properties']; x, y = g.xy(p.get('LABEL_X') or 0, p.get('LABEL_Y') or 0); nm = {'United States of America': 'USA'}.get(p.get('NAME'), p.get('NAME') or '')

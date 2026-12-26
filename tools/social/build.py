@@ -149,7 +149,7 @@ def quakes():
     img = frame(m.im, 'EARTHQUAKE', f"M{p['mag']:.1f} · {region.upper()[:20]}", f"{place[:40]} · {dep:.0f} km deep", lines, f'Source: USGS · {t}', (255, 90, 54))
     tags = '#earthquake #' + ''.join(ch for ch in region.title() if ch.isalnum()) + ' #seismic'
     x_txt = f"🔴 M{p['mag']:.1f} earthquake — {place}, {dep:.0f} km deep (USGS, {t}).\n\n{n45} quakes of M4.5+ worldwide in the last 24 h. Follow them live:\nwindrova.com\n\n{tags}"
-    ig = f"🔴 M{p['mag']:.1f} earthquake — {region}\n\n📍 {place}\n📏 Depth: {dep:.0f} km\n🕔 {t} (source: USGS)\n\nStrongest of {n45} earthquakes of magnitude 4.5+ recorded worldwide in the last 24 hours.\n\nTop 5:\n" + '\n'.join('• ' + l for l in lines) + f"\n\nFollow earthquakes, wildfires, storms and wind live 👉 windrova.com (link in bio)\n\n{tags} #geology #earthscience #livemap #Windrova"
+    ig = f"🔴 M{p['mag']:.1f} earthquake — {region}\n\n📍 {place}\n📏 Depth: {dep:.0f} km\n🕔 {t} (source: USGS)\n\nStrongest of {n45} earthquakes of magnitude 4.5+ recorded worldwide in the last 24 hours.\n\nTop 5:\n" + '\n'.join('• ' + l for l in lines) + f"\n\nFollow earthquakes, wildfires, storms and wind live 👉 windrova.com (link in bio)\n\n{tags} #Windrova"
     return img, x_txt, ig, f"Earthquake M{p['mag']:.1f} {region}"
 
 
@@ -213,7 +213,7 @@ def hazards():
     ev.sort(key=lambda z: -z[0])
     lines = [f"{ty}: {nm}"[:46] for lv, ty, nm, lo, la in ev[:5]]
     top, spots = ev[0], []
-    for e in ev:
+    for e in sorted(ev, key=lambda e: [q[1] for q in ev[:ev.index(e)]].count(e[1])):   # one of each kind first
         if len(spots) < 5 and abs((e[3] - top[3] + 180) % 360 - 180) < 58 and abs(e[4] - top[4]) < 42 and all(abs(e[3] - q[0]) > 14 or abs(e[4] - q[1]) > 11 for q in spots): spots.append((e[3], e[4], e[1]))
     tell(kind='world', lon=top[3], lat=max(-35, min(45, top[4])), half=62, wide=1.2, q='What is our planet doing right now?', a=f'{len(ev)} active events worldwide', f='Storms, floods, wildfires, quakes and volcanoes', marks=spots, src='GDACS · NASA EONET')
     spec(lat=15, lon=10, z=2, layer='wind', ov=['eq', 'fire', 'tc', 'vol'], badge='ACTIVE HAZARDS', title='Around the world now', sub=f'{len(ev)} storms, fires, quakes, volcanoes', facts=lines[:3], accent=(229, 50, 45), src='GDACS · NASA EONET')
@@ -390,7 +390,7 @@ def retag(text, key, topic, platform):
         kind = key.split('-')[1] if len(key.split('-')) > 1 else 'disaster'
     if key.startswith('eq-'): kind = 'eq'
     place = [t for t in old if t.lower() not in {x.lower() for v in TOPIC_TAGS.values() for x in v} and t.lower() not in {e.lower() for e in EVERGREEN}
-             and t.lower() not in ('#disaster', '#naturaldisaster', '#breakingnews', '#rain', '#wind', '#weatheralert')]
+             and t.lower() not in ('#disaster', '#naturaldisaster', '#breakingnews', '#rain', '#wind', '#weatheralert', '#geology', '#earthscience', '#livemap', '#seismic')]
     tt = TOPIC_TAGS.get(kind, []) + (TOPIC_TAGS['disaster'] if key.startswith('gd-') else [])
     extra = []
     if kind == 'eq':
@@ -511,9 +511,9 @@ def c_disasters():
         sev = ((p.get('severitydata') or {}).get('severitytext') or '').strip()
         if re.search(r'(?i)\bmagnitude\s*0(\.0+)?\b', sev) or re.fullmatch(r'[\W\d.]*', sev or ''): sev = ''
         def build(p=p, lon=lon, lat=lat, ctry=ctry, lv=lv, badge=badge, emo=emo, word=word, layer=layer, ov=ov, acc=acc, tg0=tg0, sev=sev):
-            title = f'{word} in {ctry}'
+            title = f"{word} in {'the ' if ctry in ('United States', 'Philippines', 'Netherlands', 'United Kingdom', 'Dominican Republic', 'Bahamas', 'Maldives') else ''}{ctry}"
             facts = [f'GDACS alert level: {lv}'] + ([sev[:44]] if sev else []) + ['Live weather on the map']
-            tell(kind={'rain': 'rain', 'temp': 'temp'}.get(layer, 'storm'), var={'rain': 'r', 'temp': 't'}.get(layer, 'g'), mul=1 if layer in ('rain', 'temp') else 3.6, lon=lon, lat=lat, q=title, a=f'Alert level: {lv}', f=sev if 0 < len(sev) < 60 else 'The map shows ' + {'rain': 'the rain', 'temp': 'the temperature'}.get(layer, 'the wind') + ' there, hour by hour', m=word, src='GDACS · NOAA forecast')
+            tell(kind={'rain': 'rain', 'temp': 'temp'}.get(layer, 'storm'), var={'rain': 'r', 'temp': 't'}.get(layer, 'g'), mul=1 if layer in ('rain', 'temp') else 3.6, lon=lon, lat=lat, q=title, a=f'Alert level: {lv}' if lv != 'Green' else f'{word} reported now', f=sev if 0 < len(sev) < 60 else 'The map shows ' + {'rain': 'the rain', 'temp': 'the temperature'}.get(layer, 'the wind') + ' there, hour by hour', m=word, src='GDACS · NOAA forecast')
             spec(lat=lat, lon=lon, z=5, layer=layer, ov=ov, badge=badge, title=(ctry if len(title) > 24 else title)[:24], sub=f'{word} · GDACS alert {lv}'[:44], facts=facts, accent=acc, src='GDACS (EU/UN) · NOAA GFS')
             a, when = field('r' if layer == 'rain' else 't' if layer == 'temp' else 'g')
             img0 = field_map(a, region_box(lon, lat, 14), RAIN if layer == 'rain' else TEMP if layer == 'temp' else GUST, mark=(lon, lat))

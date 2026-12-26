@@ -172,6 +172,9 @@ def warnings():
     worst = items[0]
     lines = [f"{lvname.get(l, '')} · {c}: {ty}"[:46] for l, c, ty, a in items[:5]]
     n = len(C)
+    lv = {k: v['level'] for k, v in C.items()}; COL = {2: (250, 212, 84), 3: (246, 146, 52), 4: (222, 52, 60)}
+    paint = [(shape(f), COL[c]) for f in geo('admin_0_countries')['features'] for c in [lv.get(n3(f['properties']), lv.get({'France': '250', 'Norway': '578'}.get(f['properties'].get('NAME'))))] if c in COL]
+    tell(kind='alert', lon=12, lat=52, half=27, wide=1.35, q='Is there a weather warning where you live?', a=f'{n} countries in Europe have one', f=f'Worst now: {worst[2].lower()} in {worst[1]} ({lvname.get(worst[0], "")})', paint=paint, leg=[(COL[2], 'Yellow'), (COL[3], 'Orange'), (COL[4], 'Red')], src='MeteoAlarm')
     spec(lat=50, lon=12, z=4, layer='wind', ov=['warn'], badge='WEATHER WARNINGS', title='Europe right now', sub=f'{n} countries with active warnings', facts=lines[:3], accent=sev_col(worst[0]), src='MeteoAlarm / EUMETNET')
     img = frame(m.im, 'WEATHER WARNINGS', 'Europe right now', f'{n} countries with active warnings', lines, 'Source: MeteoAlarm / EUMETNET', sev_col(worst[0]))
     x_txt = f"⚠️ Weather warnings are active in {n} European countries right now — worst: {lvname.get(worst[0], '')} for {worst[2].lower()} in {worst[1]}.\n\nSee every warning on the live map:\nwindrova.com\n\n#weather #Europe #weatherwarning"
@@ -209,6 +212,10 @@ def hazards():
         m.d.ellipse([x - r, y - r, x + r, y + r], fill=sev_col(lv if lv > 1 else 2), outline=(0, 0, 0))
     ev.sort(key=lambda z: -z[0])
     lines = [f"{ty}: {nm}"[:46] for lv, ty, nm, lo, la in ev[:5]]
+    top, spots = ev[0], []
+    for e in ev:
+        if len(spots) < 5 and abs((e[3] - top[3] + 180) % 360 - 180) < 58 and abs(e[4] - top[4]) < 42 and all(abs(e[3] - q[0]) > 14 or abs(e[4] - q[1]) > 11 for q in spots): spots.append((e[3], e[4], e[1]))
+    tell(kind='world', lon=top[3], lat=max(-35, min(45, top[4])), half=62, wide=1.2, q='What is our planet doing right now?', a=f'{len(ev)} active events worldwide', f='Storms, floods, wildfires, quakes and volcanoes', marks=spots, src='GDACS · NASA EONET')
     spec(lat=15, lon=10, z=2, layer='wind', ov=['eq', 'fire', 'tc', 'vol'], badge='ACTIVE HAZARDS', title='Around the world now', sub=f'{len(ev)} storms, fires, quakes, volcanoes', facts=lines[:3], accent=(229, 50, 45), src='GDACS · NASA EONET')
     img = frame(m.im, 'ACTIVE HAZARDS', 'Around the world now', f'{len(ev)} active events · storms, fires, floods', lines, 'Sources: GDACS (EU/UN) · NASA EONET', (229, 50, 45))
     x_txt = f"🌍 {len(ev)} natural hazards are active around the world right now — including {lines[0]}.\n\nEarthquakes, wildfires, storms and volcanoes on one live map:\nwindrova.com\n\n#naturaldisaster #weather #wildfire"
@@ -257,6 +264,7 @@ def wind():
     ns = 'N' if blat >= 0 else 'S'; ew = 'E' if blon >= 0 else 'W'
     pos = f"{abs(blat):.1f}°{ns} {abs(blon):.1f}°{ew}"
     lines = [f"Strongest wind: {sp:.0f} km/h", f"at {pos}", f"Forecast time: {when}", 'Model: NOAA GFS 0.5°', 'Also on Windrova: ECMWF · ICON · GEM']
+    tell(kind='storm', var='g', mul=3.6, half=26, lon=blon, lat=blat, q='Where is the windiest place on Earth?', a=place(blon, blat)[0] and f'Near {place(blon, blat)[0]}' or 'Far out at sea', f=f'Steady wind of {sp:.0f} km/h ({sp / 1.609:.0f} mph) right now', m=f'{sp:.0f} km/h')
     spec(lat=blat, lon=blon, z=3, layer='wind', ov=[], badge='WIND', title=f'{sp:.0f} km/h winds', sub=f'Strongest surface wind now · {pos}', facts=[f'Forecast time: {when}', 'Model: NOAA GFS'], accent=(77, 163, 255), src='NOAA GFS')
     img = frame(m.im, 'WIND', 'The planet’s winds now', 'Live global wind speed', lines, 'Data: NOAA GFS · map: Windrova', (77, 163, 255))
     x_txt = f"💨 The strongest surface wind on the planet right now: about {sp:.0f} km/h at {pos} (NOAA GFS, {when}).\n\nWatch the winds move live:\nwindrova.com\n\n#wind #weather #storm"
@@ -409,7 +417,13 @@ def retag(text, key, topic, platform):
     return body + '\n\n' + ' '.join(allt[:14])
 
 
-def tag(s): return '#' + ''.join(ch for ch in str(s).title() if ch.isalnum())
+def tag(s):
+    """'British Columbia, Canada' -> '#BritishColumbia #Canada'"""
+    parts = [''.join(ch for ch in q.title() if ch.isalnum()) for q in re.sub(r'\(.*?\)', '', str(s)).split(',')]
+    return ' '.join('#' + q for q in parts if q)
+
+def shape(f):
+    g = f['geometry']; return [g['coordinates'][0]] if g['type'] == 'Polygon' else [q[0] for q in g['coordinates']]
 
 def ramp(stops):
     def col(v):
@@ -499,6 +513,7 @@ def c_disasters():
         def build(p=p, lon=lon, lat=lat, ctry=ctry, lv=lv, badge=badge, emo=emo, word=word, layer=layer, ov=ov, acc=acc, tg0=tg0, sev=sev):
             title = f'{word} in {ctry}'
             facts = [f'GDACS alert level: {lv}'] + ([sev[:44]] if sev else []) + ['Live weather on the map']
+            tell(kind={'rain': 'rain', 'temp': 'temp'}.get(layer, 'storm'), var={'rain': 'r', 'temp': 't'}.get(layer, 'g'), mul=1 if layer in ('rain', 'temp') else 3.6, lon=lon, lat=lat, q=title, a=f'Alert level: {lv}', f=sev if 0 < len(sev) < 60 else 'The map shows ' + {'rain': 'the rain', 'temp': 'the temperature'}.get(layer, 'the wind') + ' there, hour by hour', m=word, src='GDACS · NOAA forecast')
             spec(lat=lat, lon=lon, z=5, layer=layer, ov=ov, badge=badge, title=(ctry if len(title) > 24 else title)[:24], sub=f'{word} · GDACS alert {lv}'[:44], facts=facts, accent=acc, src='GDACS (EU/UN) · NOAA GFS')
             a, when = field('r' if layer == 'rain' else 't' if layer == 'temp' else 'g')
             img0 = field_map(a, region_box(lon, lat, 14), RAIN if layer == 'rain' else TEMP if layer == 'temp' else GUST, mark=(lon, lat))
@@ -703,6 +718,15 @@ def c_us_alerts():
                 pts = [m.xy(x, y) for x, y in r]
                 if len(pts) > 2: m.d.polygon(pts, fill=colr, outline=(255, 255, 255))
         lines = [f'{k}: {len(v)}'[:46] for k, v in top[:4]] + [('States: ' + ', '.join(states[:6]))[:46] if states else 'Source: US National Weather Service']
+        hit, most = {}, {}
+        for f in fs:
+            for u in (f['properties'].get('geocode') or {}).get('UGC') or []:
+                hit.setdefault(u[:2], set()).add(f['properties'].get('severity')); most[u[:2]] = most.get(u[:2], 0) + (f['properties'].get('event') == name)
+        st50 = [q for q in geo('admin_1_states_provinces')['features'] if str(q['properties'].get('iso_3166_2')).startswith('US-')]
+        code = lambda q: q['properties']['iso_3166_2'][3:]; on = [q for q in st50 if code(q) in hit]
+        if on: tell(kind='alert', lon=-96, lat=38.5, half=31, wide=1.25, q='Is your state under a weather alert?', a=f"{len(on)} state{'s' if len(on) > 1 else ''} right now", f=f'Most common: {name}', src='US National Weather Service',
+            paint=[(shape(q), ((222, 52, 60) if 'Extreme' in hit[code(q)] else (246, 146, 52)) if code(q) in hit else (238, 238, 232)) for q in st50],
+            names=[(q['properties']['longitude'], q['properties']['latitude'], code(q)) for q in on], leg=[((246, 146, 52), 'Severe'), ((222, 52, 60), 'Extreme')])
         spec(lat=39, lon=-96, z=4, layer='wind', ov=['warn'], badge='USA WEATHER ALERTS', title=name[:24], sub=f'{n} severe or extreme alerts now', facts=lines[:3], accent=(229, 50, 45), src='US National Weather Service')
         img = frame(m.im, 'USA ALERTS', name[:22], f'{n} severe or extreme alerts now', lines, 'Source: US National Weather Service', (229, 50, 45))
         st = ' '.join(tag(s) for s in states[:2]) if states and all(len(s) > 2 for s in states[:2]) else '#USA'
@@ -785,7 +809,7 @@ if __name__ == '__main__':
             if k.get('var'):
                 for h in ([0] if k.get('at') else [0, 6, 12, 18, 24]):
                     fields.append(field(k['var'], h, k.get('at'))[0] * k['mul']); times.append('31 December' if k.get('at') else 'Now' if not h else f'+{h} hours')
-            story.make(k['kind'], geo, fields, times, k['lon'], k['lat'], k['q'], k['a'], k['f'], src, os.path.join(OUT, name), half=k.get('half', 17), wide=k.get('wide', 2.3), marks=[(k['lon'], k['lat'], k['m'])] if k.get('m') else [])
+            story.make(k['kind'], geo, fields, times, k['lon'], k['lat'], k['q'], k['a'], k['f'], src, os.path.join(OUT, name), half=k.get('half', 17), wide=k.get('wide', 2.3), marks=k.get('marks') or ([(k['lon'], k['lat'], k['m'])] if k.get('m') else []), paint=k.get('paint', ()), names=k.get('names'), leg=k.get('leg'))
             filmed = True
             if not ig[2:].strip().startswith(k['q'][:12]): ig = k['q'] + '\n\n' + ig
         except Exception as e:

@@ -63,6 +63,9 @@ def maps(kind, fields, g, geo, lab=30, pins=(), paint=(), names=None):
     for rs, c in paint:
         for q in rs:
             p = (g.ring(q) * 8).astype(np.int32).reshape(-1, 1, 2); cv2.fillPoly(base, [p], c, cv2.LINE_AA, 3); cv2.polylines(base, [p], True, (90, 108, 132), 2, cv2.LINE_AA, 3)
+    if kind == 'quake':   # state and province lines help people find themselves
+        for f in geo('admin_1_states_provinces')['features']:
+            cv2.polylines(base, [(g.ring(r) * 8).astype(np.int32).reshape(-1, 1, 2) for r in rings(f)], True, (178, 186, 198), 2, cv2.LINE_AA, 3)
     out = []
     for a in fields or [None]:
         im = base.copy()

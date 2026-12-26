@@ -126,11 +126,11 @@ def sev_col(level):
 
 
 # ---------------------------------------------------------------- topics
-def quakes():
+def quakes(eid=None):
     j = get('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson')
     fs = [f for f in j['features'] if f['properties']['mag'] is not None]
     big = sorted(fs, key=lambda f: -f['properties']['mag'])
-    top = big[0]; p = top['properties']; lon, lat, dep = top['geometry']['coordinates']
+    top = next((f for f in big if f['id'] == eid), big[0]); p = top['properties']; lon, lat, dep = top['geometry']['coordinates']
     m = Map((lon - 28, lat - 16, lon + 28, lat + 16)); m.grid(); m.land()
     for f in sorted(fs, key=lambda f: f['properties']['mag']):
         x, y = m.xy(*f['geometry']['coordinates'][:2]); r = 4 + max(0, f['properties']['mag'] - 2.5) * 6
@@ -144,12 +144,12 @@ def quakes():
     region = place.split(', ')[-1] if ', ' in place else place
     t = dt.datetime.fromtimestamp(p['time'] / 1000, dt.timezone.utc).strftime('%b %d, %H:%M UTC')
     lines = [f"M{f['properties']['mag']:.1f}  {f['properties']['place'][:38]}" for f in big[:5]]
-    tell(kind='quake', lon=lon, lat=lat, q='Did you feel this earthquake?' if p['mag'] < 6.3 else 'Where was the strong earthquake?', a=f"M{p['mag']:.1f} · {region}", f=place, m=f"M{p['mag']:.1f}", src=f'USGS · {t}')
+    tell(kind='quake', half=12, lon=lon, lat=lat, q='Did you feel this earthquake?' if p['mag'] < 6.3 else 'Where was the strong earthquake?', a=f"M{p['mag']:.1f} · {region}", f=place, m=f"M{p['mag']:.1f}", src=f'USGS · {t}')
     spec(lat=lat, lon=lon, z=5, layer='wind', ov=['eq'], badge='EARTHQUAKE', title=f"M{p['mag']:.1f} · {region[:22]}", sub=f'{place[:44]}', facts=[f'Depth {dep:.0f} km · {t}', f'{n45} quakes M4.5+ worldwide in 24 h'], accent=(255, 90, 54), src='USGS')
     img = frame(m.im, 'EARTHQUAKE', f"M{p['mag']:.1f} · {region.upper()[:20]}", f"{place[:40]} · {dep:.0f} km deep", lines, f'Source: USGS · {t}', (255, 90, 54))
     tags = '#earthquake #' + ''.join(ch for ch in region.title() if ch.isalnum()) + ' #seismic'
     x_txt = f"🔴 M{p['mag']:.1f} earthquake — {place}, {dep:.0f} km deep (USGS, {t}).\n\n{n45} quakes of M4.5+ worldwide in the last 24 h. Follow them live:\nwindrova.com\n\n{tags}"
-    ig = f"🔴 M{p['mag']:.1f} earthquake — {region}\n\n📍 {place}\n📏 Depth: {dep:.0f} km\n🕔 {t} (source: USGS)\n\nStrongest of {n45} earthquakes of magnitude 4.5+ recorded worldwide in the last 24 hours.\n\nTop 5:\n" + '\n'.join('• ' + l for l in lines) + f"\n\nFollow earthquakes, wildfires, storms and wind live 👉 windrova.com (link in bio)\n\n{tags} #Windrova"
+    ig = f"🔴 M{p['mag']:.1f} earthquake — {region}\n\n📍 {place}\n📏 Depth: {dep:.0f} km\n🕔 {t} (source: USGS)\n\nDid you feel it? Tell us where you were 👇\n\n{n45} earthquakes of magnitude 4.5+ were recorded worldwide in the last 24 hours. The strongest:\n" + '\n'.join('• ' + l for l in lines) + f"\n\nFollow earthquakes, wildfires, storms and wind live 👉 windrova.com (link in bio)\n\n{tags} #Windrova"
     return img, x_txt, ig, f"Earthquake M{p['mag']:.1f} {region}"
 
 
@@ -566,10 +566,15 @@ def c_quakes():
     j = get('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson')
     fs = [f for f in j['features'] if f['properties']['mag'] is not None]
     if not fs: return []
-    big = max(fs, key=lambda f: f['properties']['mag']); mg = big['properties']['mag']
-    sc = 45 + (mg - 5.5) * 30 if mg >= 5.5 else 15   # M6+ is news, small quakes are not
-    c = big['geometry']['coordinates']
-    return [(sc + (8 if region(c[0], c[1]) != 'europe' else 0), 'eq-' + big['id'], 'quake', quakes, region(c[0], c[1]))]
+    out = []
+    top = max(fs, key=lambda f: f['properties']['mag'])
+    for f in fs:   # the strongest one, and every quake that many people really felt (USGS 'Did you feel it?' reports)
+        q = f['properties']; mg = q['mag']; felt = q.get('felt') or 0
+        if f is not top and mg < 5.8 and felt < 150: continue
+        sc = max(45 + (mg - 5.5) * 30 if mg >= 5.5 else 15, min(85, 40 + 15 * math.log10(felt / 100)) if felt >= 150 else 0)
+        c = f['geometry']['coordinates']; reg = region(c[0], c[1])
+        out.append((sc + (8 if reg != 'europe' else 0), 'eq-' + f['id'], 'quake', lambda eid=f['id']: quakes(eid), reg))
+    return out
 
 def c_warnings():
     j = get('https://windrova-api.thomaslipknot1.workers.dev/warnings')
@@ -819,6 +824,16 @@ def c_space():
 def c_fillers():
     return [(24, f'haz-{NOW:%Y%m%d%H}', 'hazards', hazards, 'world'), (18, f'wind-{NOW:%Y%m%d%H}', 'wind', wind, 'world')]
 
+def tell_film(out, still=None):
+    """Draw what TELL describes with story.py"""
+    import story
+    k = dict(TELL); fields, times, src = [], k.get('times') or [], k.get('src') or 'NOAA forecast'
+    if k.get('var'):
+        for h in ([0] if k.get('at') else [0, 6, 12, 18, 24]):
+            fields.append(field(k['var'], h, k.get('at'))[0] * k['mul']); times.append('31 December' if k.get('at') else 'Now' if not h else f'+{h} hours')
+    story.make(k['kind'], geo, fields, times, k['lon'], k['lat'], k['q'], k['a'], k['f'], src, out, half=k.get('half', 17), wide=k.get('wide', 2.3), marks=k.get('marks') or ([(k['lon'], k['lat'], k['m'])] if k.get('m') else []),
+               paint=k.get('paint', ()), names=k.get('names'), leg=k.get('leg'), photos=k.get('photos'), lines=k.get('lines', True), reveal=k.get('reveal', 0), still=still)
+
 def render(img, out):
     tmp = out + '.png'; img.save(tmp)
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-loop', '1', '-framerate', '30', '-i', tmp, '-vf',
@@ -857,41 +872,23 @@ if __name__ == '__main__':
             lh = (dt.datetime.now(dt.timezone.utc).hour + off) % 24
             pen += -12 if 7 <= lh <= 22 else 8
         scored.append((sc - pen, key, topic, build, reg))
-    if force == 'giveaway': scored = [(999, 'giveaway', 'giveaway', giveaway, 'world')]
-    elif force: scored = [c for c in scored if c[2] == force] or scored
+    if force: scored = [c for c in scored if c[2] == force] or scored
     scored.sort(key=lambda c: -c[0])
     print('candidates:', [(round(c[0]), c[1], c[4]) for c in scored])
-    res = None
+    import story
+    stamp = NOW.strftime('%Y%m%d-%H%M'); name = f'{stamp}.mp4'; res = None
     for sc, key, topic, build, reg in scored:
         SPEC.clear(); TELL.clear()
         try:
             res = build()
+            if not res: continue
+            if not TELL: res = None; print('no story for', key); continue
+            tell_film(os.path.join(OUT, name)); break
         except Exception as e:
-            print('build failed', key, e); res = None
-        if res: break
-    if not res: sys.exit('no content')
+            print('story failed', key, repr(e)); res = None
+    if not res: sys.exit('no content')   # nothing is posted rather than something ugly
     img, x_txt, ig, title = res
-    stamp = NOW.strftime('%Y%m%d-%H%M')
-    name = f'{stamp}.mp4'
-    filmed = False
-    if TELL:   # designed animated story first
-        try:
-            import story
-            k = dict(TELL); fields, times, src = [], k.get('times') or [], k.get('src') or 'NOAA forecast'
-            if k.get('var'):
-                for h in ([0] if k.get('at') else [0, 6, 12, 18, 24]):
-                    fields.append(field(k['var'], h, k.get('at'))[0] * k['mul']); times.append('31 December' if k.get('at') else 'Now' if not h else f'+{h} hours')
-            story.make(k['kind'], geo, fields, times, k['lon'], k['lat'], k['q'], k['a'], k['f'], src, os.path.join(OUT, name), half=k.get('half', 17), wide=k.get('wide', 2.3), marks=k.get('marks') or ([(k['lon'], k['lat'], k['m'])] if k.get('m') else []), paint=k.get('paint', ()), names=k.get('names'), leg=k.get('leg'), photos=k.get('photos'), lines=k.get('lines', True), reveal=k.get('reveal', 0))
-            filmed = True
-            if k['q'][:12] not in ig[:40]: ig = k['q'] + '\n\n' + ig
-        except Exception as e:
-            print('story failed, filming the map', e)
-    if not filmed and SPEC and os.environ.get('FILM') == '1':
-        try:
-            import film; film.make(SPEC, os.path.join(OUT, name)); filmed = True
-        except Exception as e:
-            print('film failed, using still', e)
-    if not filmed: render(img, os.path.join(OUT, name))
+    if TELL['q'][:12] not in ig[:40]: ig = TELL['q'] + '\n\n' + ig
     for old in sorted(glob.glob(os.path.join(OUT, '*.mp4')))[:-8]:
         os.remove(old)
     hist.append({'t': NOW.timestamp(), 'key': key, 'topic': topic, 'title': title, 'region': reg})

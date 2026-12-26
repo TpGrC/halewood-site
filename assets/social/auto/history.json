@@ -158,5 +158,12 @@
 "topic": "storm",
 "title": "Storm gusts Sakhalin, Russia",
 "region": "asia"
+},
+{
+"t": 1798301278.810962,
+"key": "waves-Canada-20261226",
+"topic": "waves",
+"title": "Big waves Canada",
+"region": "namerica"
 }
 ]

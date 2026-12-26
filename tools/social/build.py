@@ -214,7 +214,7 @@ def hazards():
     lines = [f"{ty}: {nm}"[:46] for lv, ty, nm, lo, la in ev[:5]]
     top, spots = ev[0], []
     for e in sorted(ev, key=lambda e: [q[1] for q in ev[:ev.index(e)]].count(e[1])):   # one of each kind first
-        if len(spots) < 5 and abs((e[3] - top[3] + 180) % 360 - 180) < 58 and abs(e[4] - top[4]) < 42 and all(abs(e[3] - q[0]) > 14 or abs(e[4] - q[1]) > 11 for q in spots): spots.append((e[3], e[4], e[1]))
+        if len(spots) < 5 and abs((e[3] - top[3] + 180) % 360 - 180) < 58 and abs(e[4] - top[4]) < 42 and all(abs(e[3] - q[0]) > 38 or abs(e[4] - q[1]) > 15 for q in spots): spots.append((e[3], e[4], e[1]))
     tell(kind='world', lon=top[3], lat=max(-35, min(45, top[4])), half=62, wide=1.2, q='What is our planet doing right now?', a=f'{len(ev)} active events worldwide', f='Storms, floods, wildfires, quakes and volcanoes', marks=spots, src='GDACS · NASA EONET')
     spec(lat=15, lon=10, z=2, layer='wind', ov=['eq', 'fire', 'tc', 'vol'], badge='ACTIVE HAZARDS', title='Around the world now', sub=f'{len(ev)} storms, fires, quakes, volcanoes', facts=lines[:3], accent=(229, 50, 45), src='GDACS · NASA EONET')
     img = frame(m.im, 'ACTIVE HAZARDS', 'Around the world now', f'{len(ev)} active events · storms, fires, floods', lines, 'Sources: GDACS (EU/UN) · NASA EONET', (229, 50, 45))
@@ -723,7 +723,7 @@ def c_us_alerts():
             for u in (f['properties'].get('geocode') or {}).get('UGC') or []:
                 hit.setdefault(u[:2], set()).add(f['properties'].get('severity')); most[u[:2]] = most.get(u[:2], 0) + (f['properties'].get('event') == name)
         st50 = [q for q in geo('admin_1_states_provinces')['features'] if str(q['properties'].get('iso_3166_2')).startswith('US-')]
-        code = lambda q: q['properties']['iso_3166_2'][3:]; on = [q for q in st50 if code(q) in hit]
+        code = lambda q: q['properties']['iso_3166_2'][3:]; on = [q for q in st50 if code(q) in hit and code(q) != 'DC']
         if on: tell(kind='alert', lon=-96, lat=38.5, half=31, wide=1.25, q='Is your state under a weather alert?', a=f"{len(on)} state{'s' if len(on) > 1 else ''} right now", f=f'Most common: {name}', src='US National Weather Service',
             paint=[(shape(q), ((222, 52, 60) if 'Extreme' in hit[code(q)] else (246, 146, 52)) if code(q) in hit else (238, 238, 232)) for q in st50],
             names=[(q['properties']['longitude'], q['properties']['latitude'], code(q)) for q in on], leg=[((246, 146, 52), 'Severe'), ((222, 52, 60), 'Extreme')])

@@ -172,5 +172,12 @@
 "topic": "rain",
 "title": "Heavy rain Namibia",
 "region": "africa"
+},
+{
+"t": 1798314026.109018,
+"key": "waves-British Columbia, Canada-20261226",
+"topic": "waves",
+"title": "Big waves British Columbia, Canada",
+"region": "namerica"
 }
 ]

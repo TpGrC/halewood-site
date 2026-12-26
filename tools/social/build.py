@@ -695,8 +695,8 @@ def c_fillers():
 def render(img, out):
     tmp = out + '.png'; img.save(tmp)
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-loop', '1', '-framerate', '30', '-i', tmp, '-vf',
-                    "scale=1188:2112,zoompan=z='1+0.00018*on':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':d=300:s=720x1280:fps=30,format=yuv420p,fade=t=in:st=0:d=0.4",
-                    '-t', '10', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '24', '-movflags', '+faststart', out + '.part.mp4'], check=True)
+                    "scale=1188:2112,zoompan=z='1+0.00018*on':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':d=300:s=1080x1920:fps=30,format=yuv420p,fade=t=in:st=0:d=0.4",
+                    '-t', '10', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-movflags', '+faststart', out + '.part.mp4'], check=True)
     os.replace(out + '.part.mp4', out); os.remove(tmp)
 
 

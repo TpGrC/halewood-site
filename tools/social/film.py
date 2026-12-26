@@ -41,7 +41,7 @@ def make(sp, out):
     with sync_playwright() as p:
         b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
         ctx = b.new_context(viewport={'width': 540, 'height': 960}, device_scale_factor=2,
-                            record_video_dir=tmp, record_video_size={'width': 540, 'height': 960}, locale='en-US')
+                            record_video_dir=tmp, record_video_size={'width': 1080, 'height': 1920}, locale='en-US')
         ctx.add_init_script("try{localStorage.setItem('gl-premium','true');localStorage.setItem('wr_me','1');localStorage.setItem('gl-tc','false')}catch(e){}")
         pg = ctx.new_page()
         t0 = time.time()
@@ -61,7 +61,7 @@ def make(sp, out):
     part = out + '.part.mp4'
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', f'{start + 0.5:.2f}', '-i', vids[0], '-loop', '1', '-i', ov,
                     '-filter_complex', f"[0:v]scale={W}:{H}:flags=lanczos,fps=30,setpts=PTS-STARTPTS[m];[1:v]format=rgba,fade=t=in:st=0:d=0.6:alpha=1[o];[m][o]overlay=0:0:shortest=1,format=yuv420p,fade=t=in:st=0:d=0.4",
-                    '-t', str(LEN), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-movflags', '+faststart', part], check=True)
+                    '-t', str(LEN), '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-movflags', '+faststart', part], check=True)
     dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', part], capture_output=True, text=True).stdout or 0)
     if dur < 8: raise RuntimeError(f'recording too short: {dur:.1f}s')
     os.replace(part, out); shutil.rmtree(tmp, ignore_errors=True)

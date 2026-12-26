@@ -511,6 +511,8 @@ def c_disasters():
         badge, emo, word, layer, ov, acc, tg0 = GD[ty]
         sev = ((p.get('severitydata') or {}).get('severitytext') or '').strip()
         if re.search(r'(?i)\bmagnitude\s*0(\.0+)?\b', sev) or re.fullmatch(r'[\W\d.]*', sev or ''): sev = ''
+        mha = re.search(r'forest\s?fire in ([\d.]+) ha', sev)
+        if mha: sev = f'Burning area: about {float(mha[1]):,.0f} hectares'
         def build(p=p, lon=lon, lat=lat, ctry=ctry, lv=lv, badge=badge, emo=emo, word=word, layer=layer, ov=ov, acc=acc, tg0=tg0, sev=sev, ty0=ty):
             title = f"{word} in {'the ' if ctry in ('United States', 'Philippines', 'Netherlands', 'United Kingdom', 'Dominican Republic', 'Bahamas', 'Maldives') else ''}{ctry}"
             facts = [f'GDACS alert level: {lv}'] + ([sev[:44]] if sev else []) + ['Live weather on the map']
@@ -781,13 +783,20 @@ def c_space():
                 return cards(q, f"Tropical cyclone {nm}{', near ' + c if c else ', out at sea'}. GDACS alert level: {p.get('alertlevel', 'Green')}.", f"{tag(nm)} {tag(c or '')} #tropicalcyclone", f'{nm} from space')
             out.append((78, f"tcs-{p.get('eventid')}", 'space', cyc, region(lon, lat)))
     except Exception as e: print('space cyclones', e)
-    pr, when = field('p'); la = (90 - np.arange(361) * .5)[:, None]; pr = np.where(((la > 28) & (la < 56)) | ((la < -30) & (la > -58)), pr, 2000.); pr = np.where(landmask(), 2000., pr)
-    j, i = np.unravel_index(int(np.argmin(pr)), pr.shape); slon, slat = lonlat(i, j); low = float(pr[j, i]); off = place(slon, slat)[0]
+    pr, when = field('p'); la = (90 - np.arange(361) * .5)[:, None]; pr = np.where(((la > 28) & (la < (50 if NOW.month in (11, 12, 1, 2) else 60))) | ((la < -30) & (la > (-50 if NOW.month in (5, 6, 7, 8) else -60))), pr, 2000.); pr = np.where(landmask(), 2000., pr)
+    lows = []
+    for _ in range(5):   # the five deepest lows, far apart from each other
+        j, i = np.unravel_index(int(np.argmin(pr)), pr.shape); lo_, la_ = lonlat(int(i), int(j)); lows.append((float(pr[j, i]), float(lo_), float(la_)))
+        ii = np.arange(720); di = np.minimum((ii - i) % 720, (i - ii) % 720); pr[(np.abs(np.arange(361) - j)[:, None] < 36) & (di[None] < 60)] = 2000.
     def storm():
         q = 'What does a big ocean storm look like?'
-        if not shot(q, slon, slat, 15, f'Off {off}' if off else 'Far out in the ocean', f'Air pressure down to about {low:.0f} hPa'): return None
-        return cards(q, f"This one is {'off ' + off if off else 'far out in the ocean'}, with air pressure down to about {low:.0f} hPa (NOAA GFS).", f"{tag(off) if off else ''} #storm #satellite", 'Ocean storm from space')
-    if low < 985: out.append((60, f'space-storm-{NOW:%Y%m%d}', 'space', storm, region(slon, slat)))
+        for low, slon, slat in sorted(lows, key=lambda z: z[0] - (12 if space.goes(z[1], z[2]) else 0)):   # moving pictures first
+            if low > 992: continue
+            off = place(slon, slat)[0]
+            if shot(q, slon, slat, 15, f'Off {off}' if off else 'Far out in the ocean', f'Air pressure down to about {low:.0f} hPa'):
+                return cards(q, f"This one is {'off ' + off if off else 'far out in the ocean'}, with air pressure down to about {low:.0f} hPa (NOAA GFS).", f"{tag(off) if off else ''} #storm #satellite", 'Ocean storm from space')
+            print('no picture of the low at', slon, slat, low)
+    if lows[0][0] < 985: out.append((60, f'space-storm-{NOW:%Y%m%d}', 'space', storm, 'world'))
     def usa():
         q = 'What are the clouds doing over America?'
         if not shot(q, -96, 38, 28, 'The last 6 hours from space', 'A real satellite, one picture every 30 minutes', wide=1.12): return None

@@ -4,7 +4,7 @@ on:
     - cron: '35 */3 * * *'
   workflow_dispatch:
     inputs:
-      slot: { description: 'force a topic (cyclone, quake, warnings, us, storm, waves, rain, temp, snow, hazards, wind) or empty', required: false, default: '' }
+      slot: { description: 'force a topic (cyclone, quake, warnings, us, storm, waves, rain, temp, snow, space, hazards, wind) or empty', required: false, default: '' }
       test: { description: 'test run (do not commit)', required: false, default: '' }
 permissions:
   contents: write

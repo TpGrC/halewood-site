@@ -137,5 +137,12 @@
 "topic": "storm",
 "title": "Storm gusts California, USA",
 "region": "namerica"
+},
+{
+"t": 1798279029.586198,
+"key": "rain-Argentina-20261226",
+"topic": "rain",
+"title": "Heavy rain Argentina",
+"region": "samerica"
 }
 ]

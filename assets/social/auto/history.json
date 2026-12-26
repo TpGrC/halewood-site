@@ -123,5 +123,12 @@
 "topic": "us",
 "title": "US alerts Flood Warning",
 "region": "namerica"
+},
+{
+"t": 1798257409.926689,
+"key": "eq-us7000u8jv",
+"topic": "quake",
+"title": "Earthquake M5.5 Indonesia",
+"region": "asia"
 }
 ]

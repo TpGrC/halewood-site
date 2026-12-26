@@ -527,7 +527,7 @@ def c_disasters():
             img = frame(img0, badge, title[:22], f'GDACS alert {lv}', facts, 'Sources: GDACS (EU/UN) · NOAA GFS', acc)
             tg = f"{tg0} {tag(ctry)}"
             x = f"{emo} {title} — GDACS alert level {lv}." + (f" {sev}." if sev and len(sev) < 90 else '') + f"\n\nFollow the weather there live:\nwindrova.com\n\n{tg}"
-            ig = f"{emo} {title}\n\n⚠️ GDACS alert level: {lv}" + (f"\n📊 {sev}" if sev else '') + f"\n\nThe map shows the live weather around the area — rain, wind and what's coming next.\n\nFollow it live 👉 windrova.com (link in bio)\n\nSource: GDACS (European Commission / United Nations)\n\n{tg} #disaster #naturaldisaster #breakingnews #weather #Windrova"
+            ig = f"{emo} {title}\n\n⚠️ GDACS alert level: {lv}" + (f"\n📊 {sev}" if sev else '') + f"\n\nCheck the live weather around the area: rain, wind and what comes next.\n\nFollow it live 👉 windrova.com (link in bio)\n\nSource: GDACS (European Commission / United Nations)\n\n{tg} #disaster #naturaldisaster #breakingnews #weather #Windrova"
             return img, x, ig, title
         out.append((sc, f"gd-{ty}-{p.get('eventid')}", 'disaster', build, region(lon, lat)))
     return out

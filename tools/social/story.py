@@ -217,7 +217,7 @@ def make(kind, geo, fields, times, lon, lat, question, answer, fact, src, out, h
     g = Geo(lon, lat, half * wide, 1900, int(1900 * CH / CW)); M = (borders(photos, g, geo) if lines else photos) if photos else maps(kind, fields, g, geo, int(30 * min(2, 2.2 / wide)), [g.xy(a, b) for a, b, _ in marks], paint, names); fx = FX(th['fx']); bg, words = backdrop(kind, question, answer, fact, src)
     m = Image.new('L', (CW, CH), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, CW - 1, CH - 1], radius=40, fill=255); m = np.asarray(m)[..., None].astype(np.float32) / 255
     pins = [(g.xy(a, b), pill(c) if c else None) for a, b, c in marks]; chips = [pill(c, 34, NAVY, (255, 255, 255, 240), 22) for c in times]; leg = keys(leg) if leg else legend(kind) if th['leg'] and fields else None
-    waits = [backdrop(kind, question, f'Answer in {n}...', 'Look at the coast, the colours, the clouds', src)[1] for n in (3, 2, 1)] if reveal else []
+    waits = [backdrop(kind, question, f'Answer in {n}...', 'Look at the shapes and the colours', src)[1] for n in (3, 2, 1)] if reveal else []
     lx, ly = g.xy(lon, lat); z0 = CW / g.w
 
     def frame(i):

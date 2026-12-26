@@ -783,20 +783,21 @@ def c_space():
                 return cards(q, f"Tropical cyclone {nm}{', near ' + c if c else ', out at sea'}. GDACS alert level: {p.get('alertlevel', 'Green')}.", f"{tag(nm)} {tag(c or '')} #tropicalcyclone", f'{nm} from space')
             out.append((78, f"tcs-{p.get('eventid')}", 'space', cyc, region(lon, lat)))
     except Exception as e: print('space cyclones', e)
-    pr, when = field('p'); la = (90 - np.arange(361) * .5)[:, None]; pr = np.where(((la > 28) & (la < (50 if NOW.month in (11, 12, 1, 2) else 60))) | ((la < -30) & (la > (-50 if NOW.month in (5, 6, 7, 8) else -60))), pr, 2000.); pr = np.where(landmask(), 2000., pr)
+    pr, when = field('p'); la = (90 - np.arange(361) * .5)[:, None]; pr = np.where(((la > 28) & (la < 55)) | ((la < -30) & (la > -52)), pr, 2000.); pr = np.where(landmask(), 2000., pr)
+    see = np.array([[bool(space.goes(((i * 5 + 180) % 360) - 180, 90 - j * 5)) for i in range(72)] for j in range(37)]); pr = np.where(np.kron(see, np.ones((10, 10), bool))[:361], pr, 2000.)   # only where the satellite takes a picture every few minutes
     lows = []
     for _ in range(5):   # the five deepest lows, far apart from each other
         j, i = np.unravel_index(int(np.argmin(pr)), pr.shape); lo_, la_ = lonlat(int(i), int(j)); lows.append((float(pr[j, i]), float(lo_), float(la_)))
         ii = np.arange(720); di = np.minimum((ii - i) % 720, (i - ii) % 720); pr[(np.abs(np.arange(361) - j)[:, None] < 36) & (di[None] < 60)] = 2000.
     def storm():
         q = 'What does a big ocean storm look like?'
-        for low, slon, slat in sorted(lows, key=lambda z: z[0] - (12 if space.goes(z[1], z[2]) else 0)):   # moving pictures first
-            if low > 992: continue
+        for low, slon, slat in lows:
+            if low > 996: continue
             off = place(slon, slat)[0]
-            if shot(q, slon, slat, 15, f'Off {off}' if off else 'Far out in the ocean', f'Air pressure down to about {low:.0f} hPa'):
+            if shot(q, slon, slat, 19, f'Off {off}' if off else 'Far out in the ocean', f'Air pressure down to about {low:.0f} hPa') and len(TELL['photos']) > 1 and space.white(TELL['photos'][-1]) < .6:
                 return cards(q, f"This one is {'off ' + off if off else 'far out in the ocean'}, with air pressure down to about {low:.0f} hPa (NOAA GFS).", f"{tag(off) if off else ''} #storm #satellite", 'Ocean storm from space')
-            print('no picture of the low at', slon, slat, low)
-    if lows[0][0] < 985: out.append((60, f'space-storm-{NOW:%Y%m%d}', 'space', storm, 'world'))
+            TELL.clear(); print('no picture of the low at', slon, slat, low)
+    if lows[0][0] < 992: out.append((60, f'space-storm-{NOW:%Y%m%d}', 'space', storm, 'world'))
     def usa():
         q = 'What are the clouds doing over America?'
         if not shot(q, -96, 38, 28, 'The last 6 hours from space', 'A real satellite, one picture every 30 minutes', wide=1.12): return None

@@ -16,6 +16,8 @@ UA = {'User-Agent': 'WindrovaSocial/1.0 (+https://windrova.com)'}
 NOW = dt.datetime.now(dt.timezone.utc)
 SPEC = {}  # how to film the live Windrova map for this story (lat, lon, zoom, layer, overlays, header text)
 def spec(**k): SPEC.clear(); SPEC.update(k)
+TELL = {}  # the designed animated story (story.py): kind, var, place, question, answer, fact
+def tell(**k): TELL.clear(); TELL.update(k)
 
 
 def get(url, binary=False):
@@ -142,6 +144,7 @@ def quakes():
     region = place.split(', ')[-1] if ', ' in place else place
     t = dt.datetime.fromtimestamp(p['time'] / 1000, dt.timezone.utc).strftime('%b %d, %H:%M UTC')
     lines = [f"M{f['properties']['mag']:.1f}  {f['properties']['place'][:38]}" for f in big[:5]]
+    tell(kind='quake', lon=lon, lat=lat, q='Did you feel this earthquake?' if p['mag'] < 6.3 else 'Where was the strong earthquake?', a=f"M{p['mag']:.1f} · {region}", f=place, m=f"M{p['mag']:.1f}", src=f'USGS · {t}')
     spec(lat=lat, lon=lon, z=5, layer='wind', ov=['eq'], badge='EARTHQUAKE', title=f"M{p['mag']:.1f} · {region[:22]}", sub=f'{place[:44]}', facts=[f'Depth {dep:.0f} km · {t}', f'{n45} quakes M4.5+ worldwide in 24 h'], accent=(255, 90, 54), src='USGS')
     img = frame(m.im, 'EARTHQUAKE', f"M{p['mag']:.1f} · {region.upper()[:20]}", f"{place[:40]} · {dep:.0f} km deep", lines, f'Source: USGS · {t}', (255, 90, 54))
     tags = '#earthquake #' + ''.join(ch for ch in region.title() if ch.isalnum()) + ' #seismic'
@@ -275,9 +278,9 @@ def data():
                 print('data index failed', base, e)
     return DATA
 
-def field(var):
+def field(var, dh=0, at=None):
     base, meta = data()
-    rt = meta['runTime']; s = min(meta['steps'], key=lambda k: abs(rt + k * 3600 - NOW.timestamp()))
+    rt = meta['runTime']; s = min(meta['steps'], key=lambda k: abs(rt + k * 3600 - (at or NOW.timestamp() + dh * 3600)))
     q = np.asarray(Image.open(io.BytesIO(get(f"{base}{meta['path']}{var}_{s:03d}.png", True))).convert('L'), dtype=np.float32)
     if var == 'r': a = (q / 255 * 8) ** 2
     elif var == 'n': a = (q / 255 * 2) ** 2
@@ -527,6 +530,7 @@ def c_cyclones():
             ctry = p.get('country') or (place(lon, lat)[0] or 'open ocean')
             title = f'{nm.upper()[:22]}'
             lines = [f'GDACS alert level: {lv}', f'Near: {ctry}'[:46], f'Position: {abs(lat):.1f}°{"N" if lat >= 0 else "S"} {abs(lon):.1f}°{"E" if lon >= 0 else "W"}', f'Map: wind gusts, {when}', 'Live track and wind on windrova.com']
+            tell(kind='cyclone', var='g', mul=3.6, lon=lon, lat=lat, q=f'Where is {nm} now?', a=f'Near {ctry}' if ctry else 'Out at sea', f=f'Tropical cyclone · GDACS alert: {lv}', m=nm)
             spec(lat=lat, lon=lon, z=4, layer='gust', ov=['tc'], badge='TROPICAL CYCLONE', title=nm[:24], sub=f'Near {ctry} · GDACS {lv}'[:44], facts=[f'Map: wind gusts · {when}'], accent=(229, 50, 45), src='GDACS · NOAA GFS')
             img = frame(img0, 'TROPICAL CYCLONE', title, f'Gusts around the storm · {when}', lines, 'Sources: GDACS (EU/UN) · NOAA GFS', (229, 50, 45))
             tg = f"#{''.join(ch for ch in nm.title() if ch.isalnum())} #tropicalcyclone #hurricane"
@@ -563,6 +567,7 @@ def c_storm():
         img0 = field_map(a, region_box(lon, lat, 20), GUST, mark=(lon, lat))
         where = ctry if inside else f'off {ctry}'
         lines = [f'Strongest gusts: about {sp:.0f} km/h', f'Where: {where}'[:46], f'Forecast time: {when}', 'Model: NOAA GFS 0.5°', 'Compare ECMWF · ICON · GEM on Windrova']
+        tell(kind='storm', var='g', mul=3.6, lon=lon, lat=lat, q='Where is the wind strongest right now?', a=where[0].upper() + where[1:], f=f'Gusts up to {sp:.0f} km/h ({sp / 1.609:.0f} mph)', m=f'{sp:.0f} km/h')
         spec(lat=lat, lon=lon, z=5, layer='gust', ov=[], badge='STORM WINDS', title=f'Gusts {sp:.0f} km/h', sub=where[:44], facts=[f'Strongest near land on Earth', f'{when} · NOAA GFS'], accent=(230, 130, 50), src='NOAA GFS')
         img = frame(img0, 'STORM WINDS', f'Gusts {sp:.0f} km/h', f'{where} · {when}'[:44], lines, 'Data: NOAA GFS · map: Windrova', (230, 130, 50))
         tg = f"#wind #storm {tag(ctry)}"
@@ -580,6 +585,7 @@ def c_waves():
     def build():
         img0 = field_map(a, region_box(lon, lat, 22), WAVE, mark=(lon, lat))
         lines = [f'Highest waves near a coast: {hs:.1f} m', f'Off {ctry}'[:46], f'Forecast time: {when}', 'Model: NOAA WAVEWATCH III', 'Waves, swell and period on Windrova']
+        tell(kind='waves', var='w', mul=1, lon=lon, lat=lat, q='Where are the biggest waves right now?', a=f'Off {ctry}', f=f'{hs:.0f} m high, like a {max(2, round(hs / 3))}-storey building', m=f'{hs:.0f} m')
         spec(lat=lat, lon=lon, z=5, layer='waves', ov=[], badge='BIG WAVES', title=f'{hs:.1f} m waves', sub=f'off {ctry}'[:44], facts=['Highest near any coast on Earth', f'{when} · NOAA GFS-Wave'], accent=(40, 160, 190), src='NOAA GFS-Wave')
         img = frame(img0, 'BIG WAVES', f'{hs:.1f} m waves', f'off {ctry} · {when}'[:44], lines, 'Data: NOAA GFS-Wave · map: Windrova', (40, 160, 190))
         tg = f"#waves #surf {tag(ctry)}"
@@ -596,6 +602,7 @@ def c_rain():
     def build():
         img0 = field_map(a, region_box(lon, lat, 18), RAIN, mark=(lon, lat))
         lines = [f'Heaviest rain on land: {mm:.0f} mm/h', f'Where: {ctry}'[:46], f'Forecast time: {when}', 'Model: NOAA GFS 0.5°', 'Rain radar + forecast on Windrova']
+        tell(kind='rain', var='r', mul=1, lon=lon, lat=lat, q='Where is it pouring right now?', a=ctry, f=f'{mm:.0f} mm an hour: {mm:.0f} litres on every square metre', m=f'{mm:.0f} mm/h')
         spec(lat=lat, lon=lon, z=5, layer='rain', ov=[], badge='HEAVY RAIN', title=f'{mm:.0f} mm per hour', sub=f'{ctry}'[:44], facts=['Heaviest rain on land right now', f'{when} · NOAA GFS'], accent=(40, 140, 200), src='NOAA GFS')
         img = frame(img0, 'HEAVY RAIN', f'{mm:.0f} mm per hour', f'{ctry} · {when}'[:44], lines, 'Data: NOAA GFS · map: Windrova', (40, 140, 200))
         tg = f"#rain #weather {tag(ctry)}"
@@ -616,15 +623,38 @@ def c_extremes():
             x, y = m.xy(lo, la); d.ellipse([x - 22, y - 22, x + 22, y + 22], outline='white', width=4)
         gap = hot - cold
         lines = [f'Hottest: {hot:.0f}°C · {c1}'[:46], f'Coldest: {cold:.0f}°C · {c2}'[:46], f'A gap of {gap:.0f}°C on the same planet', f'Forecast time: {when}', 'Model: NOAA GFS 0.5°']
+        if NOW.timetuple().tm_yday % 2: tell(kind='temp', var='t', mul=1, half=24, lon=l2[0], lat=l2[1], q='Where is the coldest place right now?', a=f'{cold:.0f}°C in {c2}', f=f'At the same moment: {hot:.0f}°C in {c1}', m=f'{cold:.0f}°C')
+        else: tell(kind='temp', var='t', mul=1, half=24, lon=l1[0], lat=l1[1], q='Where is the hottest place right now?', a=f'{hot:.0f}°C in {c1}', f=f'At the same moment: {cold:.0f}°C in {c2}', m=f'{hot:.0f}°C')
         spec(lat=20, lon=20, z=2, layer='temp', ov=[], badge='TEMPERATURE', title='Hottest vs coldest', sub=f'{hot:.0f}°C {c1} · {cold:.0f}°C {c2}'[:44], facts=[f'A {gap:.0f}°C gap right now', f'{when} · NOAA GFS'], accent=(240, 120, 40), src='NOAA GFS')
         img = frame(img0, 'TEMPERATURE', 'Hottest vs coldest', f'Right now on Earth · {when}'[:44], lines, 'Data: NOAA GFS · map: Windrova', (240, 120, 40))
         tg = f"#weather #temperature {tag(c1)}"
         x = f"🌡️ Right now on Earth: {hot:.0f}°C in {c1} and {cold:.0f}°C in {c2} — a {gap:.0f}°C gap (NOAA GFS, {when}).\n\nCheck your town live:\nwindrova.com\n\n{tg}"
         ig = f"🌡️ Hottest vs coldest — right now\n\n🔥 {hot:.0f}°C · {c1}\n🥶 {cold:.0f}°C · {c2}\n\nA {gap:.0f}°C difference on the same planet at the same moment ({when}, NOAA GFS).\n\nCheck the temperature where you are 👉 windrova.com (link in bio)\n\n{tg} {tag(c2)} #heat #cold #climate #Windrova"
         return img, x, ig, 'Temperature extremes'
-    return [(20, f'temp-{NOW:%Y%m%d}', 'temp', build, 'world')]
+    return [(34, f'temp-{NOW:%Y%m%d}', 'temp', build, 'world')]
 
 SNOWREG = {'Europe': (-15, 34, 45, 72), 'North America': (-130, 25, -55, 62), 'East Asia': (95, 28, 150, 60)}
+SNOWVIEW = {'Europe': (14, 53, 27), 'North America': (-96, 44, 34), 'East Asia': (124, 42, 27)}
+
+def c_newyear():
+    """26-31 December: will New Year's Eve be white? From the forecast for 31 December 21:00 UTC."""
+    if NOW.month != 12 or NOW.day < 26: return []
+    ts = dt.datetime(NOW.year, 12, 31, 21, tzinfo=dt.timezone.utc).timestamp()
+    if ts < NOW.timestamp(): return []
+    a, when = field('n', at=ts); mask = landmask(); out = []
+    lat = 90 - np.arange(361) * 0.5; lon = np.arange(720) * 0.5; lon = np.where(lon > 180, lon - 360, lon)
+    for nm, (x0, y0, x1, y1) in SNOWREG.items():
+        box = np.ix_((lat > y0) & (lat < y1), (lon > x0) & (lon < x1)); cov = float(((a[box] > 0.02) & mask[box]).sum() / max(1, mask[box].sum()) * 100)
+        def build(nm=nm, cov=cov):
+            img0 = field_map(a, SNOWREG[nm], SNOW)
+            tell(kind='snow', var='n', mul=1, at=ts, half=SNOWVIEW[nm][2], wide=1.35, lon=SNOWVIEW[nm][0], lat=SNOWVIEW[nm][1], q="Will New Year's Eve be white?", a=f'Yes, for {cov:.0f}% of {nm}', f='Forecast for 31 December, it can still change')
+            img = frame(img0, 'NEW YEAR', "A white New Year's Eve?", f'{nm} · {when}'[:44], [f'Snow on the ground: {cov:.0f}% of the land'], 'Data: NOAA GFS · map: Windrova', (160, 190, 220))
+            x = f"❄️ Will New Year's Eve be white where you live? The forecast puts snow on the ground across about {cov:.0f}% of {nm} (NOAA GFS).\n\nCheck your town:\nwindrova.com\n\n#snow #NewYearsEve"
+            ig = f"❄️ Will New Year's Eve be white where you live?\n\nThe latest forecast puts snow on the ground across about {cov:.0f}% of {nm} on 31 December (NOAA GFS, it can still change).\n\nTell us where you are 👇 and check your own town 👉 windrova.com (link in bio)\n\n#snow #NewYearsEve"
+            return img, x, ig, f"White New Year's Eve {nm}"
+        out.append((58, f'nye-{nm}-{NOW:%Y%m%d}', 'snow', build, {'Europe': 'europe', 'North America': 'namerica', 'East Asia': 'asia'}[nm]))
+    return out
+
 def c_snow():
     if NOW.month not in (11, 12, 1, 2, 3): return []
     a, when = field('n'); mask = landmask()
@@ -640,12 +670,13 @@ def c_snow():
         img0 = field_map(a, SNOWREG[nm], SNOW)
         lines = [f'Land under snow: about {cov:.0f}%', f'Deepest snow on the map: {deep * 100:.0f} cm', f'Region: {nm}', f'Forecast time: {when}', 'Snow depth + snowfall on Windrova']
         x0, y0, x1, y1 = SNOWREG[nm]
+        tell(kind='snow', var='n', mul=1, half=SNOWVIEW[nm][2], wide=1.35, lon=SNOWVIEW[nm][0], lat=SNOWVIEW[nm][1], q='Is there snow where you live?', a=f'{cov:.0f}% of {nm} is white', f='Snow on the ground right now')
         spec(lat=(y0 + y1) / 2, lon=(x0 + x1) / 2, z=4, layer='snow', ov=[], badge='SNOW', title=f'Snow across {nm}'[:24], sub=f'About {cov:.0f}% of the land under snow', facts=[f'{when} · NOAA GFS'], accent=(160, 190, 220), src='NOAA GFS')
         img = frame(img0, 'SNOW', f'Snow across {nm}', f'Snow depth · {when}', lines, 'Data: NOAA GFS · map: Windrova', (160, 190, 220))
         x = f"❄️ About {cov:.0f}% of {nm}'s land is under snow right now (NOAA GFS, {when}).\n\nSee where the snow is:\nwindrova.com\n\n#snow {tag(nm)} #winter"
         ig = f"❄️ Snow across {nm} right now\n\nAbout {cov:.0f}% of the land on this map has snow on the ground ({when}, NOAA GFS).\n\nPlanning a ski trip or a winter drive? Check snow depth and snowfall live 👉 windrova.com (link in bio)\n\n#snow {tag(nm)} #winter #ski #weather #Windrova"
         return img, x, ig, f'Snow {nm}'
-    return [(18, f'snow-{nm}-{NOW:%Y%m%d}', 'snow', build, {'Europe': 'europe', 'North America': 'namerica', 'East Asia': 'asia'}[nm])]
+    return [(36, f'snow-{nm}-{NOW:%Y%m%d}', 'snow', build, {'Europe': 'europe', 'North America': 'namerica', 'East Asia': 'asia'}[nm])]
 
 USBOX = (-126, 23, -66, 50)
 def c_us_alerts():
@@ -711,7 +742,7 @@ if __name__ == '__main__':
     last_topics = [h['topic'] for h in hist[-3:]]
     force = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].isdigit() else None
     cands = []
-    for fn in (c_cyclones, c_disasters, c_quakes, c_warnings, c_us_alerts, c_storm, c_waves, c_rain, c_extremes, c_snow, c_fillers):
+    for fn in (c_cyclones, c_disasters, c_quakes, c_warnings, c_us_alerts, c_storm, c_waves, c_rain, c_extremes, c_snow, c_newyear, c_fillers):
         try:
             cands += fn()
         except Exception as e:
@@ -736,6 +767,7 @@ if __name__ == '__main__':
     print('candidates:', [(round(c[0]), c[1], c[4]) for c in scored])
     res = None
     for sc, key, topic, build, reg in scored:
+        SPEC.clear(); TELL.clear()
         try:
             res = build()
         except Exception as e:
@@ -746,7 +778,19 @@ if __name__ == '__main__':
     stamp = NOW.strftime('%Y%m%d-%H%M')
     name = f'{stamp}.mp4'
     filmed = False
-    if SPEC and os.environ.get('FILM') == '1':
+    if TELL:   # designed animated story first
+        try:
+            import story
+            k = dict(TELL); fields, times, src = [], [], k.get('src') or 'NOAA forecast'
+            if k.get('var'):
+                for h in ([0] if k.get('at') else [0, 6, 12, 18, 24]):
+                    fields.append(field(k['var'], h, k.get('at'))[0] * k['mul']); times.append('31 December' if k.get('at') else 'Now' if not h else f'+{h} hours')
+            story.make(k['kind'], geo, fields, times, k['lon'], k['lat'], k['q'], k['a'], k['f'], src, os.path.join(OUT, name), half=k.get('half', 17), wide=k.get('wide', 2.3), marks=[(k['lon'], k['lat'], k['m'])] if k.get('m') else [])
+            filmed = True
+            if not ig[2:].strip().startswith(k['q'][:12]): ig = k['q'] + '\n\n' + ig
+        except Exception as e:
+            print('story failed, filming the map', e)
+    if not filmed and SPEC and os.environ.get('FILM') == '1':
         try:
             import film; film.make(SPEC, os.path.join(OUT, name)); filmed = True
         except Exception as e:

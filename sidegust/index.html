@@ -1,69 +1,174 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width,initial-scale=1" name="viewport"/>
-<title>Sidegust — Truck route weather: crosswind, ice and snow on your route</title>
-<meta content="Sidegust tells truck drivers and fleets what weather they will meet on every part of the route, at the hour they pass it: crosswind gusts that tip empty trucks, black ice, snow, fog and heavy rain. It also finds the safest time to leave." name="description"/>
-<meta content="Sidegust — Truck route weather" property="og:title"/>
-<meta content="Crosswind, ice, snow and fog on your truck route, at the hour you pass. Find the safest time to leave." property="og:description"/>
-<meta content="https://halewoodsystems.com/img/sidegust/app.jpg" property="og:image"/>
-<meta content="website" property="og:type"/>
-<meta content="#07090d" name="theme-color"/>
-<link href="/sidegust/icon.svg" rel="icon" type="image/svg+xml"/><link href="/apple-touch-icon.png?v=2" rel="apple-touch-icon"/>
-<link href="/assets/site.css?v=25" rel="stylesheet"/>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Sidegust","description":"Truck route weather: crosswind, black ice, snow, fog and heavy rain along the route at the hour the truck passes, with the safest departure time.","url":"https://halewoodsystems.com/sidegust/","applicationCategory":"TravelApplication","operatingSystem":"Web, Android, iPhone","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"Halewood Systems","url":"https://halewoodsystems.com/"}}</script>
-<link href="https://halewoodsystems.com/sidegust/" rel="canonical"/>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sidegust — Weather for the whole truck route</title>
+<meta name="description" content="Sidegust tells truck drivers and fleets what weather they will meet on every part of the route, at the hour they pass: crosswind gusts, black ice, snow and fog. Safest departure time, EU driving time, truck bans, costs and an AI assistant. 14-day free trial.">
+<meta property="og:title" content="Sidegust — Weather for the whole truck route">
+<meta property="og:description" content="Crosswind, ice, snow and fog on your truck route at the hour you pass. Safest time to leave, EU breaks, truck bans and AI help.">
+<meta property="og:image" content="https://halewoodsystems.com/img/sidegust/app.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b0f14">
+<link rel="icon" href="/sidegust/icon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://halewoodsystems.com/sidegust/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Sidegust","description":"Truck route weather: crosswind, black ice, snow, fog and heavy rain along the route at the hour the truck passes, with the safest departure time, EU driving time and truck driving bans.","url":"https://halewoodsystems.com/sidegust/","applicationCategory":"TravelApplication","operatingSystem":"Web, Android, iPhone","offers":{"@type":"Offer","price":"4.99","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"Halewood Systems","url":"https://halewoodsystems.com/"}}</script>
+<style>
+:root{--bg:#0b0f14;--pn:#11161d;--ln:#232b36;--tx:#e8edf3;--mu:#94a1b2;--ac:#ffb020}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:inherit;text-decoration:none}.w{max-width:1160px;margin:0 auto;padding:0 22px}
+.top{position:sticky;top:0;z-index:50;background:rgba(11,15,20,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--ln)}
+.top .w{display:flex;align-items:center;gap:22px;height:64px;position:relative}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:20px}.logo small{display:block;font-size:10.5px;font-weight:500;color:var(--mu)}
+nav{display:flex;gap:20px;margin-left:12px;font-size:15px;color:#c9d3df}nav a:hover{color:#fff}
+.sp{margin-left:auto;display:flex;gap:8px;align-items:center}
+.b{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:10px 16px;font-weight:700;font-size:15px;border:1px solid var(--ln);background:#161d26;cursor:pointer;color:var(--tx)}
+.b.p{background:var(--ac);border:0;color:#1a1200}.b:hover{filter:brightness(1.08)}
+.burger{display:none;background:none;border:0;color:var(--tx);font-size:24px;cursor:pointer}
+.hero{position:relative;overflow:hidden;padding:72px 0 56px;background:radial-gradient(900px 420px at 80% 10%,rgba(255,176,32,.16),transparent 60%),radial-gradient(700px 400px at 0% 100%,rgba(59,130,246,.12),transparent 60%)}
+.hero .w{display:grid;grid-template-columns:1.05fr 1fr;gap:44px;align-items:center}
+.eye{color:var(--ac);font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:clamp(36px,5vw,58px);line-height:1.05;margin:12px 0 16px;letter-spacing:-.02em}
+.lead{font-size:19px;color:#c9d3df;margin:0 0 24px}
+.qf{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:16px;display:grid;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.qf .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qf input{width:100%;background:#0b0f14;border:1px solid var(--ln);border-radius:10px;padding:13px 14px;color:var(--tx);font-size:15px;outline:none}.qf input:focus{border-color:var(--ac)}
+.seg{display:flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden}.seg button{flex:1;padding:12px;background:none;border:0;color:var(--mu);font-size:15px;cursor:pointer}.seg button.on{background:#1f2937;color:#fff;font-weight:700}
+.qf .b.p{justify-content:center;padding:14px;font-size:16px}
+.note{font-size:13px;color:var(--mu);margin-top:4px}
+.shot{border-radius:16px;overflow:hidden;border:1px solid var(--ln);box-shadow:0 30px 80px rgba(0,0,0,.5)}.shot img{display:block;width:100%;height:auto}
+.stats{border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);background:#0d1218}.stats .w{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:26px 22px}
+.stats b{display:block;font-size:28px;color:#fff}.stats span{color:var(--mu);font-size:14px}
+section{padding:72px 0}.alt{background:#0d1218;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+h2{font-size:clamp(28px,3.4vw,40px);margin:8px 0 12px;letter-spacing:-.01em}.sub{color:var(--mu);font-size:17px;max-width:720px;margin:0 0 34px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:22px}.card .i{font-size:28px}.card h3{margin:10px 0 6px;font-size:18px}.card p{margin:0;color:var(--mu);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}.steps div{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:22px}.steps div:before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ac);color:#1a1200;font-weight:800;margin-bottom:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.ticks{list-style:none;padding:0;margin:0}.ticks li{padding:8px 0 8px 30px;position:relative;color:#d5dde7}.ticks li:before{content:"✓";position:absolute;left:0;top:7px;color:var(--ac);font-weight:800}
+.price{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.price .card{display:flex;flex-direction:column}.price .card.hot{border:2px solid var(--ac)}
+.amt{font-size:38px;font-weight:800;margin:8px 0}.amt small{font-size:15px;color:var(--mu);font-weight:500}.price .b{margin-top:auto;justify-content:center}
+.chat{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:16px;display:grid;gap:10px}.bub{padding:10px 13px;border-radius:12px;max-width:85%}.bu{background:#1f2937;justify-self:end}.ba{background:#0b0f14;border:1px solid var(--ln)}
+details{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:14px 16px;margin-bottom:10px}summary{cursor:pointer;font-weight:700}details p{color:var(--mu);margin:10px 0 0}
+.cta{text-align:center;padding:70px 22px;background:radial-gradient(600px 260px at 50% 0%,rgba(255,176,32,.16),transparent 70%)}
+footer{border-top:1px solid var(--ln);padding:34px 0;color:var(--mu);font-size:14px}footer .w{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between}footer a:hover{color:#fff}
+@media(max-width:900px){nav{display:none}.burger{display:block}nav.open{display:flex;position:absolute;top:64px;left:0;right:0;flex-direction:column;background:var(--bg);padding:16px 22px;border-bottom:1px solid var(--ln)}
+ .hero .w,.two{grid-template-columns:1fr}.grid,.steps,.price{grid-template-columns:1fr}.stats .w{grid-template-columns:1fr 1fr}.sp .b:not(.p){display:none}.qf .row{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
-<header id="nav"></header>
-<main>
-<section class="hero"><div class="wrap feat">
-<div>
-<p class="crumb"><a href="/">Halewood Systems</a> / Sidegust</p>
-<span class="badge live">● New · 14-day free trial</span>
-<h1 style="font-size:clamp(38px,5vw,60px);margin-top:16px">Sidegust</h1>
-<p class="lead">Weather for truck drivers, along the whole route. Sidegust shows the wind, ice, snow and fog you will meet on each part of your trip, <b>at the hour you get there</b>, and tells you the safest time to leave.</p>
-<div class="cta"><a class="btn p" href="/sidegust/app/">Start 14-day free trial →</a><a class="btn g" href="#fleets">For fleets</a></div>
-<div class="meta" style="margin-top:22px"><span>Works on phone and computer</span><span>No card needed</span><span>Europe, North America and worldwide</span></div>
-</div>
-<div class="shot"><img alt="Sidegust showing the weather along a truck route from Munich to Milan" height="800" src="/img/sidegust/app.jpg" width="1280"/></div>
+<header class="top"><div class="w">
+  <a class="logo" href="/sidegust/"><img src="/sidegust/icon.svg" width="32" height="32" alt=""><span>Sidegust<small>by Halewood Systems</small></span></a>
+  <nav id="nav"><a href="#features">Features</a><a href="#fleets">For fleets</a><a href="#pricing">Pricing</a><a href="#support">Support</a><a href="/sidegust/app/">Route check</a></nav>
+  <div class="sp"><a class="b" href="/sidegust/app/">Sign in</a><a class="b p" href="/sidegust/app/">Start free trial</a><button class="burger" id="bg" aria-label="Menu">☰</button></div>
+</div></header>
+
+<section class="hero"><div class="w">
+  <div>
+    <div class="eye">Truck route weather</div>
+    <h1>Know the road before you drive it.</h1>
+    <p class="lead">Crosswind, black ice, snow and fog on every part of your route, <b>at the hour you get there</b>. Plus the safest time to leave, EU breaks, truck bans and costs.</p>
+    <form class="qf" id="qf">
+      <div class="row"><input id="qa" placeholder="From (city or address)" required><input id="qb" placeholder="To" required></div>
+      <div class="seg" id="ql"><button type="button" data-v="empty" class="on">🚛 Empty</button><button type="button" data-v="loaded">📦 Loaded</button></div>
+      <button class="b p" type="submit">Check my route →</button>
+      <div class="note">14-day free trial · no card needed · works on phone and computer</div>
+    </form>
+  </div>
+  <div class="shot"><img src="/img/sidegust/app.jpg" width="1280" height="800" alt="Sidegust showing the weather along a truck route from Munich to Milan"></div>
 </div></section>
-<section class="alt"><div class="wrap"><h2>Built for the dangers trucks face</h2>
-<div class="grid two">
-<div><ul class="ticks"><li><b>Crosswind, not just wind.</b> Sidegust checks the direction of every part of the road against the wind, so you see the side gusts that tip empty and high-sided trucks.</li><li><b>Empty or loaded.</b> Limits change with your load. An empty trailer is warned much earlier.</li><li><b>Black ice and freezing rain.</b> Wet roads near 0 °C, freezing rain and heavy snow are flagged, hour by hour.</li></ul></div>
-<div><ul class="ticks"><li><b>Fog and heavy rain</b> with the visibility in metres.</li><li><b>When to leave.</b> A strip for the next 24 hours shows which departure times are clear, risky or dangerous. One tap moves your trip.</li><li><b>Rest breaks included.</b> EU-style 45-minute breaks every 4.5 hours, so the timing stays real.</li></ul></div>
-</div></div></section>
-<section><div class="wrap"><h2>More than weather</h2>
-<div class="grid two">
-<div><ul class="ticks"><li><b>EU driving time.</b> Your 45-minute breaks and 11-hour rests are planned on the route, with truck parking near each stop.</li><li><b>Truck driving bans.</b> Warns you when you will reach Germany, Austria, France, Italy, Switzerland and other countries during their weekend or night truck bans.</li><li><b>Must arrive by.</b> Give your delivery time. If you can't leave later, Sidegust tells you where to stop and how long to wait so the danger passes and you still arrive on time.</li></ul></div>
-<div><ul class="ticks"><li><b>Safer route.</b> If another road avoids the danger, you see it with the extra kilometres and minutes.</li><li><b>Fuel, cost and CO₂</b> for every trip, plus toll-road warning.</li><li><b>Message for the dispatcher</b> and a <b>printable trip report</b> with the weather on the route, for delays and claims.</li><li><b>Ask Sidegust (AI).</b> Ask about your trip in any language: "Is it safe to drive empty tonight?", "Where should I take my break?"</li><li><b>Email before you leave.</b> We check your saved route one hour before departure and email you the result.</li></ul></div>
-</div></div></section>
-<section><div class="wrap"><h2>How it works</h2>
-<div class="grid two">
-<div><ul class="ticks"><li>Type where you start and where you go, the time you leave and your truck's height and weight.</li><li>Sidegust plans a truck route and reads the forecast for up to 90 points along it.</li><li>Each stretch is coloured green, yellow or red for the hour you will be there.</li></ul></div>
-<div><ul class="ticks"><li>You get one clear answer: Good to go, Drive with care, or Dangerous.</li><li>Every problem is listed with the time, the kilometres and the nearest town.</li><li>See truck parking, rest areas and truck fuel stops on your route.</li></ul></div>
-</div></div></section>
-<section class="alt" id="fleets"><div class="wrap"><h2>For fleets and dispatchers</h2>
-<div class="grid two">
-<div><ul class="ticks"><li>Save every lane or truck in <b>My routes</b>.</li><li>Press <b>Check all</b> in the morning and see which trucks will meet danger, and where.</li><li>Get the safer departure time for each one.</li></ul></div>
-<div><ul class="ticks"><li>Fewer rollovers, delays and damaged loads.</li><li>Email check one hour before each departure, for every saved route.</li><li>Printable trip reports for customers and insurance.</li><li>Want it for your company? <a href="/contact/">Contact us</a>.</li></ul></div>
-</div></div></section>
-<section id="pricing"><div class="wrap"><h2>Pricing</h2>
-<div class="grid two">
-<div class="cc" style="padding:28px;border-radius:16px;background:#fff;border:1px solid #e4e8f1"><h3 style="margin-top:0">Free trial</h3><p style="font-size:34px;font-weight:700;margin:6px 0">14 days</p><p>Everything included. Create an account with email and password, no card needed. After the trial: 1 route check per day.</p><a class="btn p" href="/sidegust/app/">Start free trial</a></div>
-<div class="cc" style="padding:28px;border-radius:16px;background:#fff;border:2px solid #3b6cff"><h3 style="margin-top:0">Pro</h3><p style="font-size:34px;font-weight:700;margin:6px 0">€4.99 <span style="font-size:15px;font-weight:500;color:#6b7488">/ month per driver</span></p><p>Unlimited route checks, email checks before you leave, driving bans, EU stops and trip reports. Fleets: price per truck on request.</p><a class="btn p" href="/contact/">Get Pro</a></div>
-</div></div></section>
-<section class="alt"><div class="wrap"><h2>Questions</h2>
-<div class="faq">
-<details><summary>Where does the weather come from?</summary><p>From the major national weather models (ECMWF, DWD ICON, NOAA GFS and others) through Open-Meteo, updated many times a day. It is the same data behind <a href="https://windrova.com/">Windrova</a>, our live weather map.</p></details>
-<details><summary>Does it work outside Europe?</summary><p>Yes. Routes and weather work in Europe, North America and most of the world.</p></details>
-<details><summary>Is the route planned for trucks?</summary><p>Yes. Sidegust uses a truck route that respects height and weight limits from OpenStreetMap where they are known. If no truck route is found it says so and uses a normal road route.</p></details>
-<details><summary>Can I trust it 100%?</summary><p>No forecast is perfect. Sidegust is a planning aid: always follow official road and weather warnings and your own judgement.</p></details>
-</div></div></section>
-</main>
-<footer id="foot"></footer>
-<script src="/assets/site.js?v=41"></script>
-<script data-cf-beacon='{"token": "a11dfd5ee7a843d0b247e834f27c971c"}' defer="" src="https://static.cloudflareinsights.com/beacon.min.js"></script>
+
+<div class="stats"><div class="w">
+  <div><b>90</b><span>weather checks along each route</span></div>
+  <div><b>24 h</b><span>of departure times compared</span></div>
+  <div><b>9</b><span>countries' truck bans checked</span></div>
+  <div><b>Any</b><span>language for the AI assistant</span></div>
+</div></div>
+
+<section id="features"><div class="w">
+  <div class="eye">Features</div><h2>Built for the people who drive and plan trucks</h2>
+  <p class="sub">A normal weather app tells you the weather where you are now. Sidegust tells you the weather where you will be, when you get there.</p>
+  <div class="grid">
+    <div class="card"><div class="i">💨</div><h3>Crosswind warnings</h3><p>Every part of the road is checked against the wind direction, so you see the side gusts that tip empty and high-sided trucks.</p></div>
+    <div class="card"><div class="i">🧊</div><h3>Ice, snow and fog</h3><p>Black ice on wet roads near 0 °C, freezing rain, heavy snow and thick fog, hour by hour along the route.</p></div>
+    <div class="card"><div class="i">🕒</div><h3>Safest time to leave</h3><p>Compare departure times for the next 24 hours. One tap moves your trip to a clear window.</p></div>
+    <div class="card"><div class="i">⏸️</div><h3>Fixed delivery time?</h3><p>Give your arrival deadline. Sidegust tells you where to stop and how long to wait so you skip the danger and still arrive on time.</p></div>
+    <div class="card"><div class="i">🛏️</div><h3>EU driving time</h3><p>45-minute breaks and 11-hour rests planned on the route, with truck parking near every stop.</p></div>
+    <div class="card"><div class="i">⛔</div><h3>Truck driving bans</h3><p>Warns you when you will reach Germany, Austria, France, Italy, Switzerland and more during their weekend or night bans.</p></div>
+    <div class="card"><div class="i">🛣️</div><h3>Safer route</h3><p>If another road avoids the bad weather, you see it with the extra kilometres and minutes.</p></div>
+    <div class="card"><div class="i">⛽</div><h3>Fuel, cost and CO₂</h3><p>Diesel, fuel cost, CO₂ and toll-road warning for every trip.</p></div>
+    <div class="card"><div class="i">📄</div><h3>Reports and messages</h3><p>A ready message for your dispatcher and a printable trip report with the weather on the route, for delays and claims.</p></div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="w">
+  <div class="eye">How it works</div><h2>Three steps, one clear answer</h2>
+  <div class="steps">
+    <div><h3>Type your trip</h3><p style="color:var(--mu);margin:0">Start, destination, departure time, empty or loaded, height and weight.</p></div>
+    <div><h3>We read the road</h3><p style="color:var(--mu);margin:0">A truck route is planned and the forecast is checked for up to 90 points along it, for the hour you pass each one.</p></div>
+    <div><h3>You get the answer</h3><p style="color:var(--mu);margin:0">🟢 Good to go, 🟡 drive with care or 🔴 dangerous, with every problem listed by time, kilometre and nearest town.</p></div>
+  </div>
+</div></section>
+
+<section id="fleets"><div class="w two">
+  <div>
+    <div class="eye">For fleets and dispatchers</div><h2>Every truck checked before it leaves</h2>
+    <ul class="ticks">
+      <li>Save every lane or truck in <b>My routes</b> and check them all with one tap</li>
+      <li>Automatic <b>email check one hour before each departure</b></li>
+      <li>Safer departure time and stop-and-wait plan for each truck</li>
+      <li>Printable trip reports for customers and insurance</li>
+      <li>Fewer rollovers, damaged loads and late deliveries</li>
+    </ul>
+    <p style="margin-top:20px"><a class="b p" href="mailto:support@halewoodsystems.com?subject=Sidegust%20for%20my%20fleet">Get a fleet price</a></p>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden"><img src="/img/sidegust/app.jpg" width="1280" height="800" alt="" style="display:block;width:100%;height:auto"></div>
+</div></section>
+
+<section class="alt" id="pricing"><div class="w">
+  <div class="eye">Pricing</div><h2>Simple prices</h2><p class="sub">Start free for 14 days with every feature. No card needed.</p>
+  <div class="price">
+    <div class="card"><h3>Free trial</h3><div class="amt">€0 <small>14 days</small></div><ul class="ticks"><li>Everything included</li><li>After the trial: 1 route check per day</li></ul><a class="b" href="/sidegust/app/">Start free trial</a></div>
+    <div class="card hot"><h3>Pro driver</h3><div class="amt">€4.99 <small>/ month</small></div><ul class="ticks"><li>Unlimited route checks</li><li>Email check before you leave</li><li>Truck bans, EU stops, reports</li><li>AI assistant</li></ul><a class="b p" href="/sidegust/app/">Start with Pro</a></div>
+    <div class="card"><h3>Fleet</h3><div class="amt">Per truck <small>/ month</small></div><ul class="ticks"><li>All Pro features for every driver</li><li>Saved routes for all trucks</li><li>Help with setup</li></ul><a class="b" href="mailto:support@halewoodsystems.com?subject=Sidegust%20fleet%20price">Ask for a price</a></div>
+  </div>
+</div></section>
+
+<section id="support"><div class="w two">
+  <div>
+    <div class="eye">Support</div><h2>Ask Sidegust, any time</h2>
+    <p class="sub" style="margin-bottom:18px">The AI assistant inside the app knows your trip. Ask in any language. For anything else, write to us.</p>
+    <ul class="ticks"><li>AI help 24/7 inside the app</li><li>Email: <a href="mailto:support@halewoodsystems.com" style="color:var(--ac)">support@halewoodsystems.com</a></li></ul>
+  </div>
+  <div class="chat">
+    <div style="font-size:12px;color:var(--mu)">Example conversation</div>
+    <div class="bub bu">Is it safe to drive empty to Milan tonight?</div>
+    <div class="bub ba">Not between 21:00 and 23:00: strong crosswind gusts on the mountain pass. Leave at 01:00 instead, or stop before the pass for 2 hours. You still arrive before 09:00.</div>
+    <div class="bub bu">Where can I park?</div>
+    <div class="bub ba">There are truck parking areas before the pass on your route. Tap 🅿️ in the app to see them on the map.</div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="w" style="max-width:820px">
+  <div class="eye">Questions</div><h2>Good to know</h2>
+  <details><summary>Where does the weather come from?</summary><p>From the major national weather models (ECMWF, DWD ICON, NOAA GFS and others), updated many times a day. It is the same data behind Windrova, our live weather map.</p></details>
+  <details><summary>Does it work outside Europe?</summary><p>Yes. Routes and weather work in Europe, North America and most of the world. The truck bans and EU driving rules are for Europe.</p></details>
+  <details><summary>Is the route planned for trucks?</summary><p>Yes. Sidegust plans a truck route that respects height and weight limits from OpenStreetMap where they are known.</p></details>
+  <details><summary>Can I trust it 100%?</summary><p>No forecast is perfect. Sidegust is a planning aid: always follow official road and weather warnings and your own judgement.</p></details>
+</div></section>
+
+<div class="cta"><h2>Check your next trip now</h2><p class="sub" style="margin:0 auto 24px">14 days free. No card needed.</p><a class="b p" href="/sidegust/app/" style="font-size:17px;padding:14px 24px">Start free trial →</a></div>
+
+<footer><div class="w">
+  <div><b style="color:#fff">Sidegust</b> · a product of <a href="/" style="color:var(--ac)">Halewood Systems</a></div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="mailto:support@halewoodsystems.com">Contact</a><a href="/legal/privacy/">Privacy</a><a href="/legal/terms/">Terms</a></div>
+  <div style="width:100%;font-size:12.5px">Weather data: Open-Meteo (CC BY 4.0). Routing: Valhalla / OpenStreetMap contributors. Planning aid only; official warnings come first.</div>
+</div></footer>
+<script>
+document.getElementById('bg').onclick=()=>document.getElementById('nav').classList.toggle('open');
+let load='empty';document.querySelectorAll('#ql button').forEach(b=>b.onclick=()=>{load=b.dataset.v;document.querySelectorAll('#ql button').forEach(x=>x.classList.toggle('on',x===b));});
+document.getElementById('qf').onsubmit=e=>{e.preventDefault();const a=document.getElementById('qa').value.trim(),b=document.getElementById('qb').value.trim();if(!a||!b)return;location.href='/sidegust/app/?from='+encodeURIComponent(a)+'&to='+encodeURIComponent(b)+'&l='+load;};
+</script>
+<script data-cf-beacon='{"token": "a11dfd5ee7a843d0b247e834f27c971c"}' defer src="https://static.cloudflareinsights.com/beacon.min.js"></script>
 </body>
 </html>

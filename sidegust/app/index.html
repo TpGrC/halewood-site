@@ -368,8 +368,8 @@ async function checkOne(c,x){const ch=c.querySelector('[data-chip]'),st=c.queryS
 $('#checkAll').onclick=async()=>{const cs=[...document.querySelectorAll('#rlist .rt')],L2=store.get('routes',[]);for(let k=0;k<cs.length;k++){await checkOne(cs[k],L2[+cs[k].dataset.i]);await new Promise(r=>setTimeout(r,1100));}};
 /* ---------- shared link ---------- */
 (function(){const q=new URLSearchParams(location.search),pf=s=>{if(!s)return null;const a=s.split(',');return{lat:+a[0],lon:+a[1],name:a.slice(2).join(',')||'Point'};};
-  const f=pf(q.get('f')),t=pf(q.get('t'));if(q.get('l')==='loaded')document.querySelector('#load [data-v="loaded"]').click();
-  boot().then(ok=>{if(f&&t){S.from=f;S.to=t;$('#from').value=f.name;$('#to').value=t.name;if(ok)go();else S.pending=true;}});})();
+  const f=pf(q.get('f')),t=pf(q.get('t'));if(!f&&q.get('from'))$('#from').value=q.get('from');if(!t&&q.get('to'))$('#to').value=q.get('to');const byName=!f&&!t&&q.get('from')&&q.get('to');if(q.get('l')==='loaded')document.querySelector('#load [data-v="loaded"]').click();
+  boot().then(ok=>{if(f&&t){S.from=f;S.to=t;$('#from').value=f.name;$('#to').value=t.name;if(ok)go();else S.pending=true;}else if(byName){if(ok)go();else S.pending=true;}});})();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sidegust/app/sw.js').catch(()=>{}));
 </script>
 </body>

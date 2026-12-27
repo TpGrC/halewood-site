@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sidegust — Truck route weather: crosswind, ice and snow on your route</title>
+<meta name="description" content="Sidegust shows the weather you will meet on every part of your truck route, at the hour you pass it: crosswind gusts that tip empty trucks, ice, snow, fog and heavy rain. It finds the safest time to leave.">
+<meta name="theme-color" content="#0b0f14">
+<link rel="icon" href="/sidegust/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/sidegust/app/manifest.webmanifest">
+<link rel="canonical" href="https://halewoodsystems.com/sidegust/app/">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#0b0f14;--pn:#11161d;--ln:#232b36;--tx:#e8edf3;--mu:#8b97a6;--ac:#ffb020;--g:#22c55e;--y:#facc15;--r:#ef4444}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--ac)}button,input,select{font:inherit;color:inherit}
+#app{display:grid;grid-template-columns:420px 1fr;height:100%}
+#side{display:flex;flex-direction:column;border-right:1px solid var(--ln);background:var(--pn);min-height:0}
+#map{height:100%;background:#0e1319}
+header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--ln)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;letter-spacing:-.01em;text-decoration:none;color:var(--tx)}
+.logo small{display:block;font-weight:500;font-size:10.5px;color:var(--mu);letter-spacing:0}
+.tabs{display:flex;gap:4px;margin-left:auto}.tabs button{background:none;border:1px solid var(--ln);border-radius:9px;padding:6px 10px;cursor:pointer;color:var(--mu)}.tabs button.on{background:#1b2430;color:var(--tx);border-color:#334155}
+#body{overflow:auto;padding:14px;flex:1}
+label.f{display:block;font-size:12px;color:var(--mu);margin:10px 0 4px}
+.in{position:relative}.in input,.in select{width:100%;background:#0b0f14;border:1px solid var(--ln);border-radius:10px;padding:10px 12px;outline:none}.in input:focus{border-color:var(--ac)}
+.sug{position:absolute;left:0;right:0;top:100%;z-index:1000;background:#0f141b;border:1px solid var(--ln);border-radius:10px;margin-top:4px;overflow:hidden;display:none}.sug div{padding:8px 12px;cursor:pointer;border-top:1px solid #1a212b}.sug div:first-child{border-top:0}.sug div:hover{background:#18202a}.sug small{color:var(--mu)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg{display:flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden}.seg button{flex:1;padding:9px 6px;background:none;border:0;cursor:pointer;color:var(--mu)}.seg button.on{background:#1f2937;color:var(--tx);font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--ln);background:#18202a;border-radius:10px;padding:9px 12px;cursor:pointer;text-decoration:none;color:var(--tx)}
+.btn.p{background:var(--ac);color:#1a1200;border:0;font-weight:800;width:100%;padding:12px;margin-top:14px;font-size:15px}
+.btn.s{padding:6px 10px;font-size:13px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--mu);font-size:13px}
+.mini{background:none;border:0;color:var(--ac);cursor:pointer;padding:0;font-size:12px}
+.verd{border-radius:14px;padding:14px;margin:14px 0 10px;border:1px solid}
+.verd h2{margin:0 0 4px;font-size:18px}.verd p{margin:0;color:#d5dde7}
+.v0{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.45)}.v1{background:rgba(250,204,21,.09);border-color:rgba(250,204,21,.45)}.v2{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.5)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.stats div{background:#0b0f14;border:1px solid var(--ln);border-radius:10px;padding:8px}.stats span{display:block;font-size:11px;color:var(--mu)}.stats b{font-size:15px}
+h3{font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 8px}
+.dep{display:flex;gap:2px}.dep button{flex:1;height:34px;border:0;border-radius:4px;cursor:pointer;position:relative;padding:0}.dep button.sel{outline:2px solid #fff;outline-offset:1px}
+.dlab{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);margin-top:4px}
+.warn{display:flex;gap:10px;padding:10px;border:1px solid var(--ln);border-radius:12px;margin-bottom:6px;cursor:pointer;background:#0d1218}.warn:hover{border-color:#3a4656}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;margin-top:5px}
+.warn b{display:block}.warn small{color:var(--mu)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.rt{border:1px solid var(--ln);border-radius:12px;padding:10px;margin-bottom:8px;background:#0d1218}.rt .nm{font-weight:700}.rt .st{font-size:12.5px;margin-top:4px;color:var(--mu)}
+.chip{display:inline-block;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:700}
+.foot{font-size:11px;color:var(--mu);padding:10px 14px;border-top:1px solid var(--ln)}
+.spin{width:26px;height:26px;border:3px solid #263040;border-top-color:var(--ac);border-radius:50%;animation:sp 1s linear infinite;margin:18px auto}@keyframes sp{to{transform:rotate(360deg)}}
+.leaflet-container{background:#0e1319;font:inherit}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#11161d;color:var(--tx)}.leaflet-popup-content{margin:10px 12px}
+.dk{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.35)}
+.pin{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
+.lg{position:absolute;right:10px;bottom:24px;z-index:500;background:rgba(17,22,29,.92);border:1px solid var(--ln);border-radius:10px;padding:6px 10px;font-size:12px;display:flex;gap:10px}
+.lg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.askb{position:fixed;right:16px;bottom:16px;z-index:1500;background:var(--ac);color:#1a1200;border:0;border-radius:24px;padding:11px 16px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer}
+.askp{position:fixed;right:16px;bottom:70px;z-index:1500;width:min(380px,calc(100vw - 32px));height:min(520px,70vh);background:var(--pn);border:1px solid var(--ln);border-radius:16px;display:none;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.askp .ms{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}.askp .m{max-width:88%;padding:8px 11px;border-radius:12px;white-space:pre-wrap}.askp .u{align-self:flex-end;background:#1f2937}.askp .a{align-self:flex-start;background:#0b0f14;border:1px solid var(--ln)}
+.askp form{display:flex;gap:6px;padding:10px;border-top:1px solid var(--ln)}.askp input{flex:1;background:#0b0f14;border:1px solid var(--ln);border-radius:10px;padding:9px 11px;outline:none}
+.empty{color:var(--mu);text-align:center;padding:24px 8px}
+@media(max-width:820px){#app{grid-template-columns:1fr;grid-template-rows:42vh 1fr}#mapw{order:1}#side{order:2;border-right:0;border-top:1px solid var(--ln)}}
+</style>
+</head>
+<body>
+<div id="app">
+<aside id="side">
+<header>
+  <a class="logo" href="/sidegust/"><img src="/sidegust/icon.svg" width="28" height="28" alt=""><span>Sidegust<small>by Halewood Systems</small></span></a>
+  <div class="tabs"><button data-tab="plan" class="on" data-i="a_trip">Trip</button><button data-tab="routes" data-i="a_routes">My routes</button><select id="langS" title="Language" style="background:none;border:1px solid var(--ln);border-radius:9px;color:var(--mu);padding:5px 4px;max-width:72px"></select><button id="unitB" title="Units">km</button><button id="instB" title="Install app" style="display:none">📲</button><button id="acctB" title="Account" style="display:none">👤</button></div>
+</header>
+<div id="body">
+ <div id="loginTab" style="display:none">
+  <h2 style="margin:6px 0 4px;font-size:20px" data-i="l_h">Weather for your whole truck route</h2>
+  <p style="color:var(--mu);margin:0 0 12px" data-i="l_s">Crosswind, ice, snow and fog at the hour you pass, the safest time to leave, EU breaks, driving bans and trip costs.</p>
+  <div class="verd v0" style="margin:0 0 12px"><b data-i="l_tr">Start your 14-day free trial</b><p style="margin-top:4px;font-size:13px" data-i="l_tr2">No card needed. Create an account with your email.</p></div>
+  <div class="seg" id="lgT"><button data-m="in" class="on" data-i="l_in">Sign in</button><button data-m="up" data-i="l_up">Create account</button></div>
+  <form id="lgF" onsubmit="return false">
+  <label class="f" data-i="l_e">Email</label><div class="in"><input id="lgE" type="email" placeholder="you@company.com" autocomplete="username" required></div>
+  <div id="lgPw"><label class="f" data-i="l_p">Password</label><div class="in"><input id="lgP" type="password" placeholder="At least 8 characters" autocomplete="current-password" minlength="8"></div></div>
+  <div id="lgC" style="display:none"><label class="f" data-i="l_c">6-digit code we emailed you</label><div class="in"><input id="lgK" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code"></div></div>
+  <button class="btn p" id="lgB" type="submit">Sign in</button></form>
+  <button class="mini" id="lgR" style="margin-top:8px" data-i="l_fg">Forgot password?</button>
+  <p id="lgM" style="color:var(--mu);font-size:13px"></p>
+ </div>
+ <div id="acctTab" style="display:none"></div>
+ <div id="planTab">
+  <label class="f" data-i="a_from">From</label>
+  <div class="in"><input id="from" placeholder="City, address or depot" data-ip="a_pf" autocomplete="off"><div class="sug"></div></div>
+  <button class="mini" id="myLoc" style="margin-top:4px" data-i="a_myloc">📍 Use my location</button>
+  <div id="viaW" style="display:none"><label class="f" data-i="a_stop">Stop on the way</label>
+  <div class="in"><input id="via" placeholder="Pick-up or drop on the way" autocomplete="off"><div class="sug"></div></div></div>
+  <button class="mini" id="viaB" style="margin-top:6px" data-i="a_addstop">＋ Add a stop on the way</button>
+  <label class="f" data-i="a_to">To</label>
+  <div class="in"><input id="to" placeholder="City, address or customer" data-ip="a_pt" autocomplete="off"><div class="sug"></div></div>
+  <div class="row">
+   <div><label class="f" data-i="a_leave">Leave at</label><div class="in"><input id="dep" type="datetime-local"></div></div>
+   <div><label class="f" data-i="a_truck">Truck</label><div class="seg" id="load"><button data-v="empty" class="on" data-i="a_empty">Empty</button><button data-v="loaded" data-i="a_loaded">Loaded</button></div></div>
+  </div>
+  <div class="row">
+   <div><label class="f" data-i="a_h">Height (m)</label><div class="in"><input id="hgt" type="number" step="0.1" min="2" max="5" value="4.0"></div></div>
+   <div><label class="f" data-i="a_w">Weight (t)</label><div class="in"><input id="wgt" type="number" step="1" min="3" max="60" value="40"></div></div>
+  </div>
+  <label class="f"><span data-i="a_dl">Must arrive by</span> <span style="color:#5b6675" data-i="a_opt">(optional)</span></label><div class="in"><input id="dl" type="datetime-local"></div>
+  <label class="chk"><input type="checkbox" id="adr"> <span data-i="a_adr">Dangerous goods (ADR): avoid restricted tunnels and roads</span></label>
+  <label class="chk"><input type="checkbox" id="brk" checked> <span data-i="a_eu2">Plan driving-time breaks and rests</span> <select id="rules" style="background:#0b0f14;border:1px solid var(--ln);border-radius:8px;color:var(--tx);padding:3px"><option value="auto">Auto</option><option value="eu">EU</option><option value="us">USA</option><option value="ca">Canada</option><option value="au">Australia</option><option value="in">India</option></select></label>
+  <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--mu);font-size:13px" data-i="a_fuel">⛽ Fuel and cost settings</summary><div class="row"><div><label class="f">Fuel use (L/100 km)</label><div class="in"><input id="lpk" type="number" step="1" min="10" max="60" placeholder="auto: 25 empty / 33 loaded"></div></div><div><label class="f">Diesel price (€/L)</label><div class="in"><input id="fp" type="number" step="0.01" min="0.5" max="4" placeholder="1.65"></div></div></div></details>
+  <button class="btn p" id="go" data-i="a_go">Check my route</button>
+  <div id="res"></div>
+ </div>
+ <div id="routesTab" style="display:none">
+  <p style="color:var(--mu);margin-top:0">Save the routes you drive often. Check them all with one tap before your trucks leave. Useful for fleets: one line per truck or lane.</p>
+  <button class="btn" id="checkAll" style="width:100%">Check all routes now</button>
+  <div id="rlist" style="margin-top:10px"></div>
+ </div>
+</div>
+<div class="foot">Planning aid only. Always follow official road and weather warnings. Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) · Truck routing: <a href="https://valhalla.github.io/valhalla/" target="_blank" rel="noopener">Valhalla</a> on FOSSGIS servers · Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div>
+</aside>
+<div id="mapw" style="position:relative;min-height:0"><div id="map"></div>
+<div style="position:absolute;right:10px;top:10px;z-index:500;display:flex;flex-direction:column;gap:6px"><button class="btn s" id="radB">🌧️ Radar</button><button class="btn s" id="windB">💨 Wind</button></div>
+<div class="lg"><span><i style="background:var(--g)"></i>OK</span><span><i style="background:var(--y)"></i>Care</span><span><i style="background:var(--r)"></i>Danger</span></div></div>
+</div>
+<button class="askb" id="askB" style="display:none" data-i="ask">💬 Ask Sidegust</button>
+<div class="askp" id="askP"><div style="display:flex;align-items:center;padding:10px 12px;border-bottom:1px solid var(--ln)"><b>💬 Ask Sidegust</b><span style="font-size:11px;color:var(--mu);margin-left:8px">AI assistant</span><button id="askX" style="margin-left:auto;background:none;border:0;font-size:18px;color:var(--mu);cursor:pointer">×</button></div>
+<div class="ms" id="askM"><div class="m a">Hi! Ask me about your trip, the weather on the route, breaks, driving bans or your account. Any language.</div></div>
+<form id="askF"><input id="askI" placeholder="e.g. Is it safe to drive empty tonight?" maxlength="600" autocomplete="off"><button class="btn s" style="background:var(--ac);color:#1a1200;border:0;font-weight:800">Send</button></form></div>
+<script src="/sidegust/i18n.js?v=4"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const T=(k,en)=>window.SGI?SGI.t(k,en):en;
+const $=s=>document.querySelector(s),COL=['#22c55e','#facc15','#ef4444'],LV=['OK','Care','Danger'];
+const store={get(k,d){try{const v=localStorage.getItem('sg_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('sg_'+k,JSON.stringify(v));}catch(e){}}};
+const S={from:null,to:null,load:'empty',imp:store.get('imp',false),run:null,lay:null,park:null};
+/* ---------- map ---------- */
+const map=L.map('map',{zoomControl:true,worldCopyJump:true}).setView([48,12],5);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,className:'dk',attribution:'© OpenStreetMap contributors'}).addTo(map);
+/* ---------- map layers: live radar (RainViewer) + wind arrows on the route ---------- */
+let RAD=null,WIND=null;
+$('#radB').onclick=async()=>{if(RAD){RAD.remove();RAD=null;$('#radB').style.outline='';return;}try{const j=await fetch('https://api.rainviewer.com/public/weather-maps.json').then(x=>x.json()),f=j.radar.past[j.radar.past.length-1];RAD=L.tileLayer(`${j.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`,{opacity:.7,maxNativeZoom:7,maxZoom:18,attribution:'Radar © RainViewer'}).addTo(map);$('#radB').style.outline='2px solid var(--ac)';}catch(e){}};
+function windLayer(){if(WIND){WIND.remove();WIND=null;}const r=S.run;if(!r||!S.windOn)return;WIND=L.layerGroup().addTo(map);const P=r.sp.pts,step=Math.max(1,Math.round(P.length/22));
+  for(let k=0;k<P.length;k+=step){const x=r.main.per[k];if(!x||x.lv<0)continue;const c=x.lv===2?'#ef4444':x.lv===1?'#facc15':'#e8edf3';
+    L.marker([P[k].lat,P[k].lon],{interactive:false,icon:L.divIcon({className:'',html:`<div style="display:flex;align-items:center;gap:2px;color:${c};font:700 11px system-ui;text-shadow:0 0 3px #000;white-space:nowrap"><span style="display:inline-block;transform:rotate(${(x.wd||0)+180}deg);font-size:15px">↑</span>${Math.round(S.imp?(x.g||0)/1.609:(x.g||0))}</div>`,iconSize:[44,18],iconAnchor:[8,9]})}).addTo(WIND);}}
+$('#windB').onclick=()=>{S.windOn=!S.windOn;$('#windB').style.outline=S.windOn?'2px solid var(--ac)':'';windLayer();};
+/* ---------- units ---------- */
+const spd=k=>S.imp?Math.round(k/1.609)+' mph':Math.round(k)+' km/h',dst=k=>S.imp?Math.round(k/1.609)+' mi':Math.round(k)+' km';
+function setUnits(){$('#unitB').textContent=S.imp?'mi':'km';}setUnits();
+$('#unitB').onclick=()=>{S.imp=!S.imp;store.set('imp',S.imp);setUnits();if(S.run)render(S.run);};
+/* ---------- tabs ---------- */
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(!S.acct){needLogin();return;}show(b.dataset.tab+'Tab');if(b.dataset.tab==='routes')listRoutes();});
+document.querySelectorAll('#load button').forEach(b=>b.onclick=()=>{S.load=b.dataset.v;document.querySelectorAll('#load button').forEach(x=>x.classList.toggle('on',x===b));if(S.run){S.run.load=S.load;analyse(S.run);render(S.run);}});
+/* ---------- departure default ---------- */
+$('#lpk').value=store.get('lpk','')||'';$('#fp').value=store.get('fp','')||'';
+function localISO(d){const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,16);}
+{const d=new Date();d.setMinutes(0,0,0);d.setHours(d.getHours()+1);$('#dep').value=localISO(d);$('#dep').min=localISO(new Date(Date.now()-36e5));$('#dep').max=localISO(new Date(Date.now()+2.5*864e5));}
+/* ---------- geocoding (Photon / OSM) ---------- */
+function ac(inp,key){const box=inp.parentNode.querySelector('.sug');let tm=null,seq=0;
+  inp.addEventListener('input',()=>{S[key]=null;clearTimeout(tm);const q=inp.value.trim();if(q.length<3){box.style.display='none';return;}
+    tm=setTimeout(async()=>{const my=++seq;try{const c=map.getCenter();let j;try{j=await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lat=${c.lat}&lon=${c.lng}`,{signal:AbortSignal.timeout(3500)}).then(r=>r.json());}catch(e){const g=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6`).then(r=>r.json());j={features:(g.results||[]).map(x=>({geometry:{coordinates:[x.longitude,x.latitude]},properties:{name:x.name,state:x.admin1,country:x.country}}))};}if(my!==seq)return;
+      const F=j.features||[];if(!F.length){box.innerHTML='<div><small>No places found</small></div>';box.style.display='block';return;}
+      box.innerHTML=F.map((f,i)=>{const p=f.properties,nm=[p.name,p.street&&p.housenumber?p.street+' '+p.housenumber:p.street].filter(Boolean).join(', ')||p.city,sub=[p.city!==p.name?p.city:'',p.state,p.country].filter(Boolean).join(', ');return `<div data-i="${i}">${nm}<br><small>${sub}</small></div>`;}).join('');box.style.display='block';
+      box.onclick=e=>{const el=e.target.closest('[data-i]');if(!el)return;const f=F[+el.dataset.i],p=f.properties;S[key]={name:[p.name||p.street,p.city&&p.city!==p.name?p.city:'',p.country].filter(Boolean).join(', '),lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]};inp.value=S[key].name;box.style.display='none';};}catch(e){}},300);});
+  inp.addEventListener('blur',()=>setTimeout(()=>box.style.display='none',200));}
+ac($('#from'),'from');ac($('#to'),'to');ac($('#via'),'via');
+$('#viaB').onclick=()=>{const on=$('#viaW').style.display==='none';$('#viaW').style.display=on?'':'none';$('#viaB').textContent=on?'－ Remove the stop':'＋ Add a stop on the way';if(!on){S.via=null;$('#via').value='';}};
+async function geocode(q){try{const j=await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=1`,{signal:AbortSignal.timeout(4000)}).then(r=>r.json());const f=j.features&&j.features[0];if(f){const p=f.properties;return{name:[p.name,p.country].filter(Boolean).join(', '),lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]};}}catch(e){}
+  try{const j=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q.split(',')[0])}&count=1`).then(r=>r.json());const g=j.results&&j.results[0];if(g)return{name:[g.name,g.country].filter(Boolean).join(', '),lat:g.latitude,lon:g.longitude};}catch(e){}return null;}
+async function placeName(lat,lon){try{const b=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`,{signal:AbortSignal.timeout(4000)}).then(r=>r.json());const n=b&&(b.city||b.locality);if(n)return n;}catch(e){}try{const j=await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}&limit=1`,{signal:AbortSignal.timeout(5000)}).then(r=>r.json());const p=j.features&&j.features[0]&&j.features[0].properties;if(!p)return '';return p.city||p.town||p.village||p.name||p.county||p.state||'';}catch(e){return '';}}
+$('#myLoc').onclick=()=>{if(!navigator.geolocation)return;$('#from').value='Finding you…';navigator.geolocation.getCurrentPosition(async p=>{const la=p.coords.latitude,lo=p.coords.longitude,n=await placeName(la,lo);S.from={name:n||'My location',lat:la,lon:lo};$('#from').value=S.from.name;},()=>{$('#from').value='';alert('Location blocked. Type your start instead.');},{timeout:8000});};
+/* ---------- geometry ---------- */
+const R=6371,rad=x=>x*Math.PI/180,deg=x=>x*180/Math.PI;
+function hav(a,b){const dl=rad(b[0]-a[0]),dn=rad(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+function brg(a,b){const y=Math.sin(rad(b[1]-a[1]))*Math.cos(rad(b[0])),x=Math.cos(rad(a[0]))*Math.sin(rad(b[0]))-Math.sin(rad(a[0]))*Math.cos(rad(b[0]))*Math.cos(rad(b[1]-a[1]));return (deg(Math.atan2(y,x))+360)%360;}
+function poly6(s){let i=0,la=0,lo=0;const o=[];while(i<s.length){let b,sh=0,r=0;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5;}while(b>=32);la+=r&1?~(r>>1):r>>1;sh=0;r=0;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5;}while(b>=32);lo+=r&1?~(r>>1):r>>1;o.push([la/1e6,lo/1e6]);}return o;}
+/* ---------- routing: Valhalla truck profile, OSRM fallback ---------- */
+async function route(a,b,h,w,via,hz){
+  for(const rad of [2000,6000]){try{const q={locations:[{lat:a.lat,lon:a.lon,radius:rad},...(via?[{lat:via.lat,lon:via.lon,radius:rad,type:'break'}]:[]),{lat:b.lat,lon:b.lon,radius:rad}],costing:'truck',costing_options:{truck:{height:h,weight:w,length:16.5,hazmat:!!hz}},units:'kilometers',directions_type:'none',alternates:2};
+    const j=await fetch('https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(q))).then(r=>r.json());
+    if(j.trip){const mk=tr=>{let pts=[];tr.legs.forEach(l=>pts=pts.concat(poly6(l.shape)));return{pts,km:tr.summary.length,sec:tr.summary.time,src:'truck',toll:!!tr.summary.has_toll};};const o=mk(j.trip);o.alts=via?[]:(j.alternates||[]).map(a=>mk(a.trip));return o;}}catch(e){}await new Promise(r=>setTimeout(r,1100));}
+  const j=await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${via?via.lon+','+via.lat+';':''}${b.lon},${b.lat}?overview=full&geometries=geojson`).then(r=>r.json());
+  if(!j.routes||!j.routes[0])throw new Error('No road route found between these places.');
+  return{pts:j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]),km:j.routes[0].distance/1000,sec:j.routes[0].duration*1.18,src:'car'};}
+/* ---------- sample the route ---------- */
+function sample(rt){const P=rt.pts,cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+hav(P[i-1],P[i]));const tot=cum[cum.length-1]||rt.km;
+  const n=Math.max(8,Math.min(90,Math.round(tot/15))),out=[];let j=0;
+  const at=d=>{while(j<P.length-2&&cum[j+1]<d)j++;const s=cum[j+1]-cum[j]||1,f=Math.min(1,Math.max(0,(d-cum[j])/s));return[P[j][0]+(P[j+1][0]-P[j][0])*f,P[j][1]+(P[j+1][1]-P[j][1])*f];};
+  for(let i=0;i<=n;i++){const d=tot*i/n;j=0;const p=at(d);j=0;const p1=at(Math.max(0,d-1.5));j=0;const p2=at(Math.min(tot,d+1.5));out.push({lat:p[0],lon:p[1],km:d,frac:d/tot,head:brg(p1,p2)});}
+  return{pts:out,tot};}
+/* ---------- weather (Open-Meteo, many points in one call) ---------- */
+async function weather(pts){const la=pts.map(p=>p.lat.toFixed(3)).join(','),lo=pts.map(p=>p.lon.toFixed(3)).join(',');
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=temperature_2m,precipitation,snowfall,weather_code,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m&forecast_days=4&past_days=1&timezone=GMT`;
+  let j=await fetch(u).then(r=>r.json());if(!Array.isArray(j))j=[j];if(j[0]&&j[0].error)throw new Error(j[0].reason||'Weather unavailable');return j;}
+/* ---------- risk rules ---------- */
+const LIM={empty:[45,60],loaded:[60,80]};
+function risk(W,i,head,load){const H=W.hourly;if(i<0||i>=H.time.length)return null;
+  const g=H.wind_gusts_10m[i]||0,ws=H.wind_speed_10m[i]||0,wd=H.wind_direction_10m[i]||0,t=H.temperature_2m[i],pr=H.precipitation[i]||0,sn=H.snowfall[i]||0,vis=H.visibility[i],wc=H.weather_code[i];
+  const ang=Math.abs(Math.sin(rad(wd-head))),cx=g*ang,L=LIM[load],o=[];let lv=0;const up=(l,txt)=>{lv=Math.max(lv,l);o.push([l,txt]);};
+  if(cx>=L[1])up(2,`${T('r_cx','Crosswind gusts')} ${spd(cx)}`);else if(cx>=L[0])up(1,`${T('r_cx','Crosswind gusts')} ${spd(cx)}`);
+  if(g>=95)up(2,`${T('r_st','Storm gusts')} ${spd(g)}`);else if(g>=75&&cx<L[0])up(1,`${T('r_sg','Strong gusts')} ${spd(g)}`);
+  const prev=[1,2,3].reduce((s,k)=>s+((H.precipitation[i-k])||0),0);
+  if(wc===56||wc===57||wc===66||wc===67)up(2,T('r_fz','Freezing rain: glazed roads'));
+  else if(t!=null&&t<=0.5&&sn<0.05&&(pr>=0.1||prev>=0.3))up(2,`${T('r_ice','Black ice risk')} (${Math.round(t)}°C)`);
+  if(sn>=1)up(2,`${T('r_hs','Heavy snow')} ${sn.toFixed(1)} cm/h`);else if(sn>=0.1)up(1,T('r_sn','Snow on the road'));
+  if(vis!=null&&vis<200)up(2,`${T('r_tf','Thick fog')} (${Math.round(vis)} m)`);else if(vis!=null&&vis<1000)up(1,`${T('r_fg','Fog')} (${Math.round(vis)} m)`);
+  if(pr>=8&&sn<0.1)up(2,`${T('r_vhr','Very heavy rain')} ${pr.toFixed(0)} mm/h`);else if(pr>=3&&sn<0.1)up(1,`${T('r_hr','Heavy rain')} ${pr.toFixed(0)} mm/h`);
+  return{lv,why:o.sort((a,b)=>b[0]-a[0]),g,cx,wd,t,ws};}
+/* ---------- run a trip for a departure time ---------- */
+/* driving-time rules: be = break after (s of driving), bl = break length, dd = max daily driving, rs = daily rest */
+const RULES={eu:{n:'EU',be:16200,bl:2700,dd:32400,rs:39600},us:{n:'USA (FMCSA)',be:28800,bl:1800,dd:39600,rs:36000},ca:{n:'Canada',be:46800,bl:0,dd:46800,rs:36000},au:{n:'Australia',be:18900,bl:900,dd:43200,rs:25200},in:{n:'India',be:16200,bl:1800,dd:32400,rs:36000},other:{n:'Standard',be:16200,bl:2700,dd:32400,rs:39600}};
+function regionOf(p){const la=p.lat,lo=p.lon;if(la>24&&la<50&&lo>-125&&lo<-66)return 'us';if(la>51&&la<72&&lo>-170&&lo<-129)return 'us';if(la>=49&&la<84&&lo>-141&&lo<-52)return 'ca';if(la>-44&&la<-10&&lo>112&&lo<154)return 'au';if(la>6&&la<36&&lo>68&&lo<98)return 'in';if(la>34&&la<72&&lo>-25&&lo<45)return 'eu';return 'other';}
+let RG=RULES.eu;
+function restEv(s,R){R=R||RG;const ev=[];let drove=0,day=0,sb=0,add=0;for(let g=0;g<60;g++){const nx=Math.min(R.be-sb,R.dd-day);if(drove+nx>=s-1)break;drove+=nx;day+=nx;sb+=nx;if(day>=R.dd-1){ev.push({d:drove,add,rest:true});add+=R.rs;day=0;sb=0;}else{if(R.bl)ev.push({d:drove,add,rest:false});add+=R.bl;sb=0;}}return{ev,add};}
+function restAdd(s){return restEv(s).add;}
+function eta(r,frac,depMs){let s=r.sec*frac;if(r.brk)s+=restAdd(s);return depMs+s*1000;}
+function evalPause(r,depMs,k0,wH){const t0=Date.parse(r.W[0].hourly.time[0]+':00Z');let worst=0,score=0,miss=false;const per=r.sp.pts.map((p,k)=>{const e=eta(r,p.frac,depMs)+(k>k0?wH*36e5:0),i=Math.round((e-t0)/36e5),x=risk(r.W[k],i,p.head,r.load);if(!x){miss=true;return{e,lv:-1,why:[]};}worst=Math.max(worst,x.lv);score+=x.lv===2?10:x.lv;return{e,...x};});return{per,worst,score,miss,dep:depMs,k0,wH};}
+function evalTrip(r,depMs){const t0=Date.parse(r.W[0].hourly.time[0]+':00Z');let worst=0,score=0,miss=false;const per=r.sp.pts.map((p,k)=>{const e=eta(r,p.frac,depMs),i=Math.round((e-t0)/36e5),x=risk(r.W[k],i,p.head,r.load);if(!x){miss=true;return{e,lv:-1,why:[]};}worst=Math.max(worst,x.lv);score+=x.lv===2?10:x.lv;return{e,...x};});return{per,worst,score,miss,dep:depMs};}
+function analyse(r){if(r.rules)RG=r.rules;r.main=evalTrip(r,r.dep);r.opts=[];const base=r.dep,now=Date.now()-9e5;
+  for(let k=-6;k<24;k++){const d=base+k*36e5;if(d<now)continue;const x=evalTrip(r,d);if(x.miss){if(k>0)break;continue;}r.opts.push(x);}
+  const arr=x=>x.per[x.per.length-1].e,okT=x=>!r.dl||arr(x)<=r.dl;
+  const ok=r.opts.filter(okT);r.best=ok.length?ok.reduce((a,b)=>b.score<a.score||(b.score===a.score&&Math.abs(b.dep-base)<Math.abs(a.dep-base))?b:a):null;
+  r.pause=null;const m=r.main;if(m.worst>=1){const st=stretches(m.per,r.sp.pts),s0=st.find(z=>z.lv===m.worst)||st[0];if(s0&&s0.a>0){const k0=Math.max(0,s0.a-1);
+    for(let w=1;w<=8;w++){const x=evalPause(r,r.dep,k0,w);if(x.miss)break;if(!okT(x))break;if(x.worst<m.worst||x.score<m.score*0.5){r.pause=x;break;}}}}}
+async function runTrip(f,t,opt){const sel=$('#rules')?$('#rules').value:'auto';RG=RULES[sel==='auto'?regionOf(f):sel]||RULES.eu;const rt=await route(f,t,opt.h,opt.w,opt.via,opt.hz),sp=sample(rt),W=await weather(sp.pts);const r={rules:RG,f,t,rt,sp,W,sec:rt.sec,brk:opt.brk,load:opt.load,dep:opt.dep,dl:opt.dl||0,alts:rt.alts||[],via:opt.via||null,hz:!!opt.hz};analyse(r);return r;}
+async function altCheck(r){if(!r.alts||!r.alts.length||r.main.worst===0)return null;let best=null;for(const a of r.alts.slice(0,2)){try{const sp=sample(a),W=await weather(sp.pts),x={...r,rt:a,sp,W,sec:a.sec,alts:[]};analyse(x);if(x.main.score<r.main.score&&(!best||x.main.score<best.main.score))best=x;}catch(e){}}return best;}
+/* ---------- render ---------- */
+const fmtT=ms=>new Date(ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),fmtD=ms=>new Date(ms).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+function stretches(per,pts){const o=[];let cur=null;per.forEach((x,k)=>{if(x.lv>=1){if(!cur)cur={a:k,b:k,lv:x.lv,top:k};else{cur.b=k;if(x.lv>cur.lv||(x.lv===cur.lv&&(x.cx||0)>(per[cur.top].cx||0))){cur.lv=Math.max(cur.lv,x.lv);cur.top=k;}}}else if(cur){o.push(cur);cur=null;}});if(cur)o.push(cur);return o;}
+async function render(r){const m=r.main,per=m.per,P=r.sp.pts,st=stretches(per,P);
+  if(S.lay)S.lay.remove();S.lay=L.layerGroup().addTo(map);
+  for(let k=0;k<P.length-1;k++){const lv=Math.max(per[k].lv,per[k+1].lv);L.polyline([[P[k].lat,P[k].lon],[P[k+1].lat,P[k+1].lon]],{color:lv<0?'#64748b':COL[lv],weight:6,opacity:.95}).addTo(S.lay);}
+  const pin=(p,c,t)=>L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html:`<div class="pin" style="background:${c}"></div>`,iconSize:[14,14],iconAnchor:[7,7]})}).bindPopup(t).addTo(S.lay);
+  pin(r.f,'#3b82f6','<b>Start</b><br>'+r.f.name+'<br>'+fmtD(m.dep)+' '+fmtT(m.dep));
+  if(r.via)pin(r.via,'#f97316','<b>Stop</b><br>'+r.via.name);
+  const arr=eta(r,1,m.dep);pin(r.t,'#a855f7','<b>Arrive</b><br>'+r.t.name+'<br>'+fmtD(arr)+' '+fmtT(arr));
+  if(!S.fitted){map.fitBounds(L.latLngBounds(P.map(p=>[p.lat,p.lon])),{padding:[30,30]});S.fitted=true;}
+  const bt=r.best,better=bt&&bt.score<m.score&&bt.dep!==m.dep;
+  const late=r.dl&&arr>r.dl?Math.round((arr-r.dl)/6e4):0;
+  const pz=r.pause?`<div class="verd" style="background:#0d1218;border-color:#334155;margin-top:0"><b>⏸ Can't change your start time?</b><p style="margin-top:4px">Stop before km ${Math.round(P[r.pause.k0].km)}<span id="pzn"></span> for about <b>${r.pause.wH} h</b>, then go on: ${r.pause.worst===0?'all clear':r.pause.worst===1?'only care stretches':'fewer problems'}. You arrive about <b>${fmtT(r.pause.per[r.pause.per.length-1].e)}</b>${r.dl?(r.pause.per[r.pause.per.length-1].e<=r.dl?' — still on time ✅':''):''}.</p><div class="acts"><button class="btn s" id="pzp">🅿️ Truck parking there</button></div></div>`:'';
+  const vt=m.worst===2?T('v2','Dangerous on this route'):m.worst===1?T('v1','Drive with care'):T('v0','Good to go');
+  const vs=m.worst===0?'No dangerous wind, ice, snow or fog expected on your route at the times you pass.':`${st.filter(s=>s.lv===2).length} danger and ${st.filter(s=>s.lv===1).length} care stretch${st.length>1?'es':''} on your route.`;
+  const tip=better?`<p style="margin-top:8px"><b>Safer: leave at ${fmtT(bt.dep)}${new Date(bt.dep).getDate()!==new Date(m.dep).getDate()?' ('+fmtD(bt.dep)+')':''}</b> — ${bt.worst===0?'all clear':bt.worst===1?'only care stretches':'fewer problems'}. <button class="mini" data-dep="${bt.dep}">Use this time</button></p>`:'';
+  let h=`<div class="verd v${m.worst}"><h2>${['🟢','🟡','🔴'][m.worst]} ${vt}</h2><p>${vs}</p>${late?`<p style="margin-top:6px;color:#fca5a5">⏰ At this speed you arrive ${Math.floor(late/60)} h ${late%60} m after your deadline.</p>`:''}${tip}</div>${pz}<div id="altBox"></div>
+  <div class="stats"><div><span>${T('s_dist','Distance')}</span><b>${dst(r.sp.tot)}</b></div><div><span>${r.brk?T('s_trip','Trip with rests'):T('s_trip0','Trip')}</span><b>${Math.floor((arr-m.dep)/36e5)} h ${Math.round(((arr-m.dep)/6e4)%60)} m</b></div><div><span>${T('s_arr','Arrive')}</span><b>${fmtT(arr)}</b></div></div>
+  ${r.rt.src==='truck'?`<p style="font-size:12px;color:var(--mu)">🚛 Truck route: avoids roads with height or weight limits below ${$('#hgt').value} m / ${$('#wgt').value} t, so it can be longer than a car route.</p>`:''}${r.rt.src==='car'?'<p style="font-size:12px;color:var(--y)">Truck routing was busy, so this uses a car route with truck speeds. Check height and weight limits yourself.</p>':''}
+  <h3>${T('h_when','When to leave')} · ${r.opts.length} h</h3><div class="dep">${r.opts.map(x=>`<button title="${fmtT(x.dep)} · ${LV[x.worst]}" data-dep="${x.dep}" class="${x.dep===m.dep?'sel':''}" style="background:${COL[x.worst]};opacity:${x.dep===m.dep?1:.75}"></button>`).join('')}</div>
+  <div class="dlab"><span>${r.opts[0]?fmtT(r.opts[0].dep):''}</span><span>${r.opts.length>12?fmtT(r.opts[12].dep):''}</span><span>${r.opts.length?fmtT(r.opts[r.opts.length-1].dep):''}</span></div>
+  <div id="offw"></div><div id="bans"></div><h3>${T('h_prof','Route profile')}</h3><div id="prof" style="position:relative"><canvas id="pc" height="150" style="width:100%;height:150px;display:block;background:#0b0f14;border:1px solid var(--ln);border-radius:10px"></canvas><div id="pinfo" style="font-size:12px;color:var(--mu);margin-top:4px"></div></div><h3>${T('h_way','On your way')}</h3><div id="wl">${st.length?'':'<div class="empty">✅ '+T('nothing','Nothing to watch out for.')+'</div>'}</div>
+  <div class="acts"><button class="btn s" id="save">⭐ ${T('b_save','Save route')}</button><button class="btn s" id="park">🅿️ ${T('b_park','Truck parking on route')}</button><button class="btn s" id="share">🔗 ${T('b_share','Share')}</button>${m.worst?'<button class="btn s" id="msg">📨 '+T('b_msg','Message for dispatcher')+'</button>':''}<button class="btn s" id="mail">📧 ${T('b_mail','Email me before I leave')}</button></div><div id="extra"></div>
+  <h3>${T('h_stops2','Stops (driving time)')}</h3><div id="stops"></div>
+  <h3>${T('h_cost','Trip cost')}</h3><div id="cost"></div>
+  <div class="acts"><button class="btn s" id="fbB">💬 ${T('b_fb','Send feedback')}</button><button class="btn s" id="rep">📄 ${T('b_rep','Trip report (print / PDF)')}</button></div>`;
+  $('#res').innerHTML=h;
+  const wl=$('#wl');
+  st.slice(0,12).forEach((s,n)=>{const x=per[s.top],p=P[s.top],d=document.createElement('div');d.className='warn';
+    d.innerHTML=`<span class="dot" style="background:${COL[s.lv]}"></span><div><b>${x.why[0]?x.why[0][1]:LV[s.lv]}</b><small>${fmtT(per[s.a].e)}${s.b>s.a?'–'+fmtT(per[s.b].e):''} · km ${Math.round(P[s.a].km)}${s.b>s.a?'–'+Math.round(P[s.b].km):''}<span class="pl" data-n="${n}"></span>${x.why.length>1?'<br>Also: '+x.why.slice(1).map(w=>w[1]).join(', '):''}${s.lv===2&&x.why[0]&&/Crosswind/.test(x.why[0][1])&&r.load==='empty'?'<br>⚠️ High risk of tipping for an empty or high-sided truck.':''}</small></div>`;
+    d.onclick=()=>map.flyTo([p.lat,p.lon],10);wl.appendChild(d);
+    L.circleMarker([p.lat,p.lon],{radius:8,color:'#fff',weight:2,fillColor:COL[s.lv],fillOpacity:1}).bindPopup(`<b>${x.why.map(w=>w[1]).join('<br>')}</b><br>${fmtT(x.e)} · wind from ${Math.round(x.wd)}°, ${x.t!=null?Math.round(x.t)+'°C':''}`).addTo(S.lay);
+    if(n<6)placeName(p.lat,p.lon).then(nm=>{const el=wl.querySelector(`.pl[data-n="${n}"]`);if(el&&nm)el.textContent=' · near '+nm;});});
+  $('#res').querySelectorAll('[data-dep]').forEach(b=>b.onclick=()=>{r.dep=+b.dataset.dep;$('#dep').value=localISO(new Date(r.dep));analyse(r);render(r);});
+  $('#save').onclick=()=>{const L2=store.get('routes',[]);const nm=prompt('Name for this route (e.g. truck plate or lane):',`${r.f.name.split(',')[0]} → ${r.t.name.split(',')[0]}`);if(!nm)return;L2.push({nm,f:r.f,t:r.t,load:r.load,h:+$('#hgt').value,w:+$('#wgt').value});store.set('routes',L2);syncRoutes();$('#save').textContent='✅ Saved';};
+  $('#park').onclick=()=>parking(r);
+  if(S.demo){['save','mail','msg'].forEach(id=>{const e=$('#'+id);if(e)e.style.display='none';});}
+  extras(r,arr);windLayer();
+  $('#fbB').onclick=feedback;
+  $('#rep').onclick=()=>report(r);
+  if(r.pause){const pp=P[r.pause.k0];placeName(pp.lat,pp.lon).then(n=>{const e=$('#pzn');if(e&&n)e.textContent=' (near '+n+')';});L.circleMarker([pp.lat,pp.lon],{radius:9,color:'#fff',weight:2,fillColor:'#3b82f6',fillOpacity:1}).bindPopup(`<b>⏸ Stop here ~${r.pause.wH} h</b>`).addTo(S.lay);$('#pzp').onclick=()=>parking(r,pp);}
+  if(m.worst&&!r._altDone){r._altDone=true;altCheck(r).then(x=>{const b=$('#altBox');if(!x||!b||S.run!==r)return;const dk=Math.round(x.sp.tot-r.sp.tot),dm=Math.round((x.sec-r.sec)/60);
+    b.innerHTML=`<div class="verd v${x.main.worst}" style="margin-top:0"><b>🛣️ Another route is safer</b><p style="margin-top:4px">${x.main.worst===0?'All clear':x.main.worst===1?'Only care stretches':'Fewer problems'} · ${dk>=0?'+':''}${dst(dk)} · ${dm>=0?'+':''}${dm} min</p><div class="acts"><button class="btn s" id="useAlt">Use this route</button></div></div>`;
+    $('#useAlt').onclick=()=>{x._altDone=true;S.run=x;S.fitted=false;render(x);};});}
+  const mb=$('#msg');if(mb)mb.onclick=async()=>{const top=st.slice().sort((a,b)=>b.lv-a.lv).slice(0,3).map(z=>{const x=per[z.top];return `${x.why[0]?x.why[0][1]:''} around km ${Math.round(P[z.a].km)}, ${fmtT(per[z.a].e)}${z.b>z.a?'–'+fmtT(per[z.b].e):''}`;});
+    const plan=better?`leave at ${fmtT(bt.dep)} instead, new ETA about ${fmtT(bt.per[bt.per.length-1].e)}`:r.pause?`stop and wait about ${r.pause.wH} h before the danger, new ETA about ${fmtT(r.pause.per[r.pause.per.length-1].e)}`:`drive with extra care, ETA about ${fmtT(arr)}`;
+    const t=`Weather warning on my route ${r.f.name.split(',')[0]} → ${r.t.name.split(',')[0]} (${r.load} truck):\n- ${top.join('\n- ')}\nFor safety I plan to ${plan}.\n(Checked with Sidegust)`;
+    try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);mb.textContent='✅ Message copied';}}catch(e){try{await navigator.clipboard.writeText(t);mb.textContent='✅ Message copied';}catch(_){}}};
+  $('#mail').onclick=()=>{const ex=$('#extra'),d=new Date(m.dep);ex.innerHTML=`<div class="verd" style="background:#0d1218;border-color:#334155"><b>📧 Route check by email</b><p style="margin:4px 0 8px;font-size:13px">We check this route for you one hour before you leave and email you the result. Free.</p>
+      <p style="margin:0;font-size:13px">To: <b>${S.acct?S.acct.email:""}</b></p><div class="row" style="margin-top:8px"><div class="in"><input id="mt" type="time" value="${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}"></div><label class="chk" style="margin:0"><input type="checkbox" id="mw"> Weekdays only</label></div>
+      <button class="btn" id="ms" style="width:100%;margin-top:8px">Send me the checks</button><p id="mr" style="font-size:12.5px;color:var(--mu);margin:6px 0 0"></p></div>`;
+    $('#ms').onclick=async()=>{const e=S.acct?S.acct.email:'',o=$('#mr');o.textContent='Sending…';
+      try{const res=await fetch('https://windrova-api.thomaslipknot1.workers.dev/sg/new',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({session:store.get('sess',''),email:e,f:r.f,t:r.t,load:r.load,h:+$('#hgt').value,w:+$('#wgt').value,dep:$('#mt').value,tzo:new Date().getTimezoneOffset(),days:$('#mw').checked?'wd':'all',nm:`${r.f.name.split(',')[0]} → ${r.t.name.split(',')[0]}`})}).then(x=>x.json());
+        o.textContent=res.ok?'✅ Check your inbox and tap the link to switch it on.':res.error==='pro'?'Email checks need Pro.':res.error==='login'?'Please sign in again.':res.error==='max'?'You already have 5 routes on this email.':res.error==='slow'?'Too many tries today. Try tomorrow.':'Could not send. Try again later.';}catch(err){o.textContent='Could not send. Try again later.';}};};
+  $('#share').onclick=async()=>{const u=new URL(location.href.split('?')[0]);u.searchParams.set('f',`${r.f.lat.toFixed(4)},${r.f.lon.toFixed(4)},${r.f.name}`);u.searchParams.set('t',`${r.t.lat.toFixed(4)},${r.t.lon.toFixed(4)},${r.t.name}`);u.searchParams.set('l',r.load);
+    try{if(navigator.share)await navigator.share({title:'Sidegust route weather',url:u.href});else{await navigator.clipboard.writeText(u.href);$('#share').textContent='✅ Link copied';}}catch(e){}};}
+/* ---------- stops, driving bans, costs, report ---------- */
+const BANS={de:['Germany','Europe/Berlin',(d,h,m)=>d===0&&h<22,'Sundays 00:00–22:00'],at:['Austria','Europe/Vienna',(d,h)=>(d===6&&h>=15)||(d===0&&h<22),'Sat 15:00 – Sun 22:00'],fr:['France','Europe/Paris',(d,h)=>(d===6&&h>=22)||(d===0&&h<22),'Sat 22:00 – Sun 22:00'],
+ it:['Italy','Europe/Rome',(d,h,m)=>d===0&&h>=((m>=6&&m<=9)?7:9)&&h<22,'Sundays from 07:00/09:00 to 22:00'],ch:['Switzerland','Europe/Zurich',(d,h)=>d===0||h>=22||h<5,'nights 22:00–05:00 and all Sunday'],hu:['Hungary','Europe/Budapest',(d,h)=>(d===6&&h>=22)||(d===0&&h<22),'Sat 22:00 – Sun 22:00'],
+ cz:['Czechia','Europe/Prague',(d,h)=>d===0&&h>=13&&h<22,'Sundays 13:00–22:00'],sk:['Slovakia','Europe/Bratislava',(d,h)=>d===0&&h<22,'Sundays 00:00–22:00'],si:['Slovenia','Europe/Ljubljana',(d,h)=>d===0&&h>=8&&h<22,'Sundays 08:00–22:00'],pl:['Poland','Europe/Warsaw',()=>false,'public holidays'],lu:['Luxembourg','Europe/Luxembourg',()=>false,'']};
+const DOW={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+function inTz(ms,tz){const p={};new Intl.DateTimeFormat('en-GB',{timeZone:tz,weekday:'short',hour:'numeric',month:'numeric',hourCycle:'h23'}).formatToParts(new Date(ms)).forEach(x=>p[x.type]=x.value);return[DOW[p.weekday],+p.hour,+p.month];}
+async function countryAt(lat,lon){try{const b=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`,{signal:AbortSignal.timeout(5000)}).then(r=>r.json());if(b&&b.countryCode){countryAt.props[lat+','+lon]={state:b.principalSubdivision,city:b.city||b.locality,county:(b.localityInfo&&b.localityInfo.administrative||[]).map(a=>a.name).slice(-2,-1)[0]};return b.countryCode.toLowerCase();}}catch(e){}
+  try{const j=await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}&limit=1`,{signal:AbortSignal.timeout(4000)}).then(r=>r.json());const p=j.features&&j.features[0]&&j.features[0].properties;if(p&&p.countrycode){countryAt.props[lat+','+lon]=p;return p.countrycode.toLowerCase();}}catch(e){}return '';}
+countryAt.props={};
+const ISO={hr:'191',cy:'196',cz:'203',ee:'233',fi:'246',fr:'250',de:'276',gr:'300',ie:'372',il:'376',it:'380',lv:'428',lt:'440',md:'498',no:'578',pl:'616',rs:'688',sk:'703',es:'724',se:'752',ua:'804',gb:'826',ba:'070',at:'040',ad:'020',be:'056',nl:'528',ch:'756',hu:'348',ro:'642',bg:'100',si:'705',lu:'442',dk:'208',pt:'620',mt:'470',mk:'807',me:'499',is:'352'};
+let WARN=null;async function officialWarnings(r,idx,cc){const box=$('#offw');try{if(!WARN)WARN=await fetch('https://windrova-api.thomaslipknot1.workers.dev/warnings').then(x=>x.json());}catch(e){WARN={countries:{}};}
+  const m=r.main,P=r.sp.pts,hits=[],seen=new Set(),low=x=>String(x||'').toLowerCase();
+  idx.forEach(i=>{const c=cc[i],W=c&&WARN.countries&&WARN.countries[ISO[c]];if(!W)return;const p=countryAt.props[P[i].lat+','+P[i].lon]||{},names=[p.state,p.county,p.city,p.district,p.name].filter(Boolean).map(low),e=m.per[i].e;
+    W.items.forEach(w=>{const on=Date.parse(w.onset),ex=Date.parse(w.expires);if(!(e>=on-36e5&&e<=ex))return;const a=low(w.area);if(!names.some(n=>n.length>3&&(a.includes(n)||n.includes(a.split(',')[0].trim()))))return;const k=w.area+w.type;if(seen.has(k))return;seen.add(k);hits.push({...w,km:Math.round(P[i].km),e});});});
+  const us=idx.filter(i=>cc[i]==='us').slice(0,10),ca=idx.filter(i=>cc[i]==='ca').slice(0,10);
+  await Promise.all(us.map(async i=>{try{const j=await fetch(`https://api.weather.gov/alerts/active?point=${P[i].lat.toFixed(3)},${P[i].lon.toFixed(3)}`).then(x=>x.json());const e=m.per[i].e;
+    (j.features||[]).forEach(f=>{const p=f.properties,on=Date.parse(p.onset||p.effective),ex=Date.parse(p.ends||p.expires);if(!(e>=on-36e5&&e<=ex))return;const k=p.event+p.areaDesc;if(seen.has(k))return;seen.add(k);hits.push({level:p.severity==='Extreme'?4:p.severity==='Severe'?3:2,type:p.event,area:String(p.areaDesc||'').split(';').slice(0,3).join(','),text:p.headline||'',km:Math.round(P[i].km),e,src:'NWS'});});}catch(e){}}));
+  await Promise.all(ca.map(async i=>{try{const d=.05,j=await fetch(`https://api.weather.gc.ca/collections/weather-alerts/items?f=json&limit=20&bbox=${(P[i].lon-d).toFixed(3)},${(P[i].lat-d).toFixed(3)},${(P[i].lon+d).toFixed(3)},${(P[i].lat+d).toFixed(3)}`).then(x=>x.json());const e=m.per[i].e;
+    (j.features||[]).forEach(f=>{const p=f.properties,on=Date.parse(p.validity_datetime||p.publication_datetime),ex=Date.parse(p.event_end_datetime||p.expiration_datetime);if(!(e>=on-36e5&&e<=ex))return;const k=p.alert_short_name_en+(p.feature_name_en||'');if(seen.has(k))return;seen.add(k);hits.push({level:p.risk_colour_en==='red'?4:p.risk_colour_en==='orange'?3:2,type:p.alert_short_name_en||p.alert_name_en,area:p.feature_name_en||'',text:String(p.alert_text_en||'').slice(0,180),km:Math.round(P[i].km),e,src:'Environment Canada'});});}catch(e){}}));
+  r.offw=hits;if(!hits.length){box.innerHTML='';return;}const col={2:'#facc15',3:'#f97316',4:'#ef4444'},nm={2:'Yellow',3:'Orange',4:'Red'};
+  box.innerHTML=`<div class="verd" style="margin:10px 0;background:rgba(249,115,22,.08);border-color:rgba(249,115,22,.5)"><b>📢 Official weather warnings on your route</b>${hits.slice(0,6).map(w=>`<p style="margin-top:6px"><span class="chip" style="background:${col[w.level]||'#facc15'};color:#111">${nm[w.level]||''} · ${w.type}</span> ${w.area} · you pass about ${fmtT(w.e)} (km ${w.km})${w.text?`<br><small style="color:var(--mu)">${String(w.text).slice(0,180)}</small>`:''}</p>`).join('')}<p style="font-size:11.5px;color:var(--mu);margin-top:6px">Source: ${[...new Set(hits.map(h=>h.src||'MeteoAlarm (EUMETNET)'))].join(', ')}.</p></div>`;}
+async function profile(r){const P=r.sp.pts,m=r.main,cv=$('#pc');if(!cv)return;
+  if(!r.elev){try{const step=Math.max(1,Math.ceil(P.length/100)),ii=P.map((p,i)=>i).filter(i=>i%step===0||i===P.length-1);const j=await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${ii.map(i=>P[i].lat.toFixed(3)).join(',')}&longitude=${ii.map(i=>P[i].lon.toFixed(3)).join(',')}`).then(x=>x.json());
+    r.elev=P.map((p,k)=>{let a=0;while(a<ii.length-2&&ii[a+1]<k)a++;const i0=ii[a],i1=ii[Math.min(a+1,ii.length-1)],f=i1>i0?(k-i0)/(i1-i0):0;return j.elevation[a]+(j.elevation[Math.min(a+1,ii.length-1)]-j.elevation[a])*f;});}catch(e){r.elev=P.map(()=>0);}}
+  if(S.run!==r)return;const dpr=devicePixelRatio||1,W=cv.clientWidth,H=150;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,W,H);
+  const E=r.elev,mx=Math.max(300,...E)*1.15,tot=r.sp.tot,X=k=>8+(W-16)*P[k].km/tot,Y=v=>H-18-(H-34)*v/mx;
+  for(let k=0;k<P.length-1;k++){const lv=Math.max(m.per[k].lv,m.per[k+1].lv);g.fillStyle=lv<0?'#334155':['rgba(34,197,94,.55)','rgba(250,204,21,.7)','rgba(239,68,68,.8)'][lv];g.beginPath();g.moveTo(X(k),H-18);g.lineTo(X(k),Y(E[k]));g.lineTo(X(k+1),Y(E[k+1]));g.lineTo(X(k+1),H-18);g.fill();}
+  const gx=Math.max(60,...m.per.map(x=>x.cx||0)),YG=v=>H-18-(H-34)*v/gx;g.strokeStyle='#93c5fd';g.lineWidth=1.5;g.beginPath();m.per.forEach((x,k)=>{const y=YG(x.cx||0);k?g.lineTo(X(k),y):g.moveTo(X(k),y);});g.stroke();
+  m.per.forEach((x,k)=>{if(x.t!=null&&x.t<=0.5){g.fillStyle='#a5f3fc';g.fillRect(X(k)-1,H-16,2,4);}});
+  g.fillStyle='#94a1b2';g.font='11px system-ui';g.fillText('0',8,H-4);g.fillText(dst(tot),W-50,H-4);g.fillText(Math.round(mx/1.15)+' m',10,14);
+  let top=0;E.forEach((v,k)=>{if(v>E[top])top=k;});g.fillStyle='#fff';g.beginPath();g.arc(X(top),Y(E[top]),3,0,7);g.fill();
+  const hi=E.filter(v=>v>=1000).length;const pn=$('#pinfo');pn.innerHTML=`Highest point <b style="color:var(--tx)">${Math.round(E[top])} m</b> at km ${Math.round(P[top].km)}${hi?` · ${Math.round(hi/P.length*100)}% of the route above 1000 m`:''} · <span style="color:#93c5fd">— crosswind gusts</span> · <span style="color:#a5f3fc">▮ freezing</span>`;
+  placeName(P[top].lat,P[top].lon).then(n=>{if(n&&pn)pn.innerHTML=pn.innerHTML.replace(`at km ${Math.round(P[top].km)}`,`at km ${Math.round(P[top].km)} (near ${n})`);});
+  cv.onclick=e=>{const b=cv.getBoundingClientRect(),km=(e.clientX-b.left-8)/(W-16)*tot;let k=0;P.forEach((p,i)=>{if(Math.abs(p.km-km)<Math.abs(P[k].km-km))k=i;});map.flyTo([P[k].lat,P[k].lon],10);L.popup().setLatLng([P[k].lat,P[k].lon]).setContent(`<b>km ${Math.round(P[k].km)} · ${fmtT(m.per[k].e)}</b><br>${Math.round(E[k])} m · ${m.per[k].t!=null?Math.round(m.per[k].t)+'°C · ':''}gusts ${spd(m.per[k].g||0)}${m.per[k].why&&m.per[k].why[0]?'<br>'+m.per[k].why[0][1]:''}`).openOn(map);};}
+async function extras(r,arr){const P=r.sp.pts,m=r.main;
+  // stops
+  const sb=$('#stops');if(!r.brk){sb.innerHTML='<div class="empty" style="padding:8px">Turn on EU driving time to plan breaks and rests.</div>';}else{const L2=restEv(r.sec).ev.map((x,k)=>{const fr=x.d/r.sec,i=Math.min(P.length-1,Math.round(fr*(P.length-1)));return{k,i,t:m.dep+(x.d+x.add)*1000,rest:x.rest};});const Rg=r.rules||RG;
+    sb.innerHTML=L2.length?L2.map((x,n)=>`<div class="warn" data-st="${x.i}"><span style="font-size:18px">${x.rest?'🛏️':'☕'}</span><div><b>${x.rest?`${Math.round(Rg.rs/3600)}-hour rest`:`${Math.round(Rg.bl/60)}-minute break`}</b><small>${fmtD(x.t)} ${fmtT(x.t)} · km ${Math.round(P[x.i].km)}<span class="sn" data-n="${n}"></span><br><button class="mini" data-pk="${x.i}">🅿️ Truck parking here</button></small></div></div>`).join(''):`<div class="empty" style="padding:8px">No break needed (${Rg.n} rules).</div>`;sb.insertAdjacentHTML('afterbegin',`<p style="font-size:12px;color:var(--mu);margin:0 0 6px">Rules: ${Rg.n}</p>`);
+    sb.onclick=e=>{const b=e.target.closest('[data-pk]');if(b){parking(r,P[+b.dataset.pk],b);return;}const w=e.target.closest('[data-st]');if(w){const p=P[+w.dataset.st];map.flyTo([p.lat,p.lon],10);}};
+    L2.forEach((x,n)=>{L.marker([P[x.i].lat,P[x.i].lon],{icon:L.divIcon({className:'',html:`<div style="font-size:17px">${x.rest?'🛏️':'☕'}</div>`,iconSize:[18,18],iconAnchor:[9,9]})}).bindPopup(`<b>${x.rest?'11-hour rest':'45-min break'}</b><br>${fmtT(x.t)}`).addTo(S.lay);if(n<6)placeName(P[x.i].lat,P[x.i].lon).then(nm=>{const el=sb.querySelector(`.sn[data-n="${n}"]`);if(el&&nm)el.textContent=' · near '+nm;});});}
+  // cost
+  const lpk=+$('#lpk').value||(r.load==='loaded'?33:25),fp=+$('#fp').value||1.65;store.set('lpk',$('#lpk').value);store.set('fp',$('#fp').value);const lit=r.sp.tot*lpk/100;
+  $('#cost').innerHTML=`<div class="stats"><div><span>Diesel</span><b>${Math.round(lit)} L</b></div><div><span>Fuel cost</span><b>€${Math.round(lit*fp)}</b></div><div><span>CO₂</span><b>${(lit*2.64/1000).toFixed(2)} t</b></div></div><p style="font-size:12px;color:var(--mu);margin:2px 0">${lpk} L/100 km at €${fp.toFixed(2)}/L.${r.rt.toll?' 💶 This route uses toll roads.':''}</p>`;
+  r.cost={lit,eur:lit*fp,co2:lit*2.64/1000};
+  // driving bans
+  const bx=$('#bans');bx.innerHTML='<p style="font-size:12px;color:var(--mu)">Checking truck driving bans on your way…</p>';
+  const step=Math.max(1,Math.round(P.length/10)),idx=[];for(let i=0;i<P.length;i+=step)idx.push(i);if(idx[idx.length-1]!==P.length-1)idx.push(P.length-1);
+  profile(r);
+  const cc={};for(const i of idx){cc[i]=await countryAt(P[i].lat,P[i].lon);}
+  officialWarnings(r,idx,cc);
+  const near=k=>{let b=idx[0];for(const i of idx)if(Math.abs(i-k)<Math.abs(b-k))b=i;return cc[b];};
+  const hit={},seen={};m.per.forEach((x,k)=>{const c=near(k);if(!c)return;seen[c]=1;const B=BANS[c];if(!B||!x.e)return;const[d,h,mo]=inTz(x.e,B[1]);if(B[2](d,h,mo)){(hit[c]=hit[c]||{a:k,b:k});hit[c].b=k;}});
+  r.bans=Object.keys(hit).map(c=>({c,n:BANS[c][0],rule:BANS[c][3],t1:m.per[hit[c].a].e,t2:m.per[hit[c].b].e,km:Math.round(P[hit[c].a].km)}));
+  bx.innerHTML=r.bans.length?`<div class="verd v2" style="margin:10px 0"><b>⛔ Truck driving ban on your way</b>${r.bans.map(b=>`<p style="margin-top:6px">${b.n}: you are there ${fmtD(b.t1)} ${fmtT(b.t1)}${b.t2>b.t1?'–'+fmtT(b.t2):''} (km ${b.km}). Trucks over 7.5 t may not drive ${b.rule}.</p>`).join('')}<p style="font-size:12px;margin-top:6px;color:var(--mu)">Holidays, exemptions and local rules can change this. Check the national rules.</p></div>`:Object.keys(seen).some(c=>BANS[c])?'<p style="font-size:12px;color:var(--g)">✅ No weekend/night truck ban at the times you pass.</p>':'';
+  if(r.bans.length&&S.run===r){const v=$('.verd');if(v&&m.worst<2){}}}
+function report(r){const m=r.main,P=r.sp.pts,arr=m.per[m.per.length-1].e,st=stretches(m.per,P),w=window.open('','_blank');if(!w)return;
+  const rows=st.map(s=>{const x=m.per[s.top];return `<tr><td>${s.lv===2?'🔴 Danger':'🟡 Care'}</td><td>${fmtT(m.per[s.a].e)}${s.b>s.a?'–'+fmtT(m.per[s.b].e):''}</td><td>km ${Math.round(P[s.a].km)}${s.b>s.a?'–'+Math.round(P[s.b].km):''}</td><td>${x.why.map(z=>z[1]).join(', ')}</td></tr>`;}).join('')||'<tr><td colspan="4">No dangerous weather expected at the times passed.</td></tr>';
+  w.document.write(`<!doctype html><title>Sidegust trip report</title><style>body{font:14px system-ui;margin:30px;color:#111}h1{margin:0}table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border:1px solid #ccc;padding:6px;text-align:left}small{color:#666}</style>
+  <h1>Sidegust trip report</h1><small>Made ${new Date().toLocaleString('en-GB')} · halewoodsystems.com/sidegust</small>
+  <p><b>${r.f.name}</b> → <b>${r.t.name}</b> · ${r.load} truck · ${dst(r.sp.tot)}<br>Departure ${fmtD(m.dep)} ${fmtT(m.dep)} · Arrival about ${fmtD(arr)} ${fmtT(arr)}${r.brk?' (with EU breaks and rests)':''}</p>
+  <h3>Weather on the route (at the time of passing)</h3><table><tr><th>Level</th><th>Time</th><th>Where</th><th>What</th></tr>${rows}</table>
+  ${r.offw&&r.offw.length?'<h3>Official weather warnings (MeteoAlarm)</h3><ul>'+r.offw.map(w=>`<li>${w.type} (level ${w.level}): ${w.area}, passing about ${fmtT(w.e)}</li>`).join('')+'</ul>':''}
+  ${r.bans&&r.bans.length?'<h3>Truck driving bans</h3><ul>'+r.bans.map(b=>`<li>${b.n}: ${fmtD(b.t1)} ${fmtT(b.t1)} — ban ${b.rule}</li>`).join('')+'</ul>':''}
+  ${r.cost?`<h3>Cost estimate</h3><p>Diesel ${Math.round(r.cost.lit)} L · fuel €${Math.round(r.cost.eur)} · CO₂ ${r.cost.co2.toFixed(2)} t${r.rt.toll?' · toll roads on route':''}</p>`:''}
+  <p><small>Forecast data: Open-Meteo (CC BY 4.0). Routing: Valhalla / OpenStreetMap. Planning aid; official warnings take priority.</small></p><script>setTimeout(()=>print(),400)<\/script>`);w.document.close();}
+/* ---------- truck parking (OpenStreetMap / Overpass) ---------- */
+async function parking(r,pt,btn){const b=btn||(pt?$('#pzp'):$('#park'));b.textContent='Searching…';
+  const step=Math.max(1,Math.floor(r.sp.pts.length/60)),ll=pt?`${pt.lat.toFixed(4)},${pt.lon.toFixed(4)}`:r.sp.pts.filter((p,i)=>i%step===0).map(p=>p.lat.toFixed(4)+','+p.lon.toFixed(4)).join(',');
+  const q=`[out:json][timeout:25];(nwr["amenity"="parking"]["hgv"~"yes|designated"](around:${pt?15000:2500},${ll});nwr["highway"="rest_area"](around:${pt?15000:1500},${ll});nwr["amenity"="fuel"]["hgv"~"yes|designated"](around:${pt?15000:1500},${ll}););out center 300;`;
+  try{let j=null;for(const U of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter']){try{j=await fetch(U,{method:'POST',body:'data='+encodeURIComponent(q)}).then(x=>{if(!x.ok)throw 0;return x.json();});break;}catch(e){}}if(!j)throw 0;
+    if(S.park)S.park.remove();S.park=L.layerGroup().addTo(map);let n=0;
+    (j.elements||[]).forEach(e=>{const la=e.lat||(e.center&&e.center.lat),lo=e.lon||(e.center&&e.center.lon);if(la==null)return;n++;const tg=e.tags||{},k=tg.amenity==='fuel'?'⛽':tg.highway==='rest_area'?'🛋️':'🅿️';
+      L.marker([la,lo],{icon:L.divIcon({className:'',html:`<div style="font-size:16px;line-height:16px">${k}</div>`,iconSize:[16,16],iconAnchor:[8,8]})}).bindPopup(`<b>${tg.name||(k==='⛽'?'Truck fuel':k==='🛋️'?'Rest area':'Truck parking')}</b>${tg.capacity?'<br>Spaces: '+tg.capacity:''}${tg.fee?'<br>Fee: '+tg.fee:''}${tg.opening_hours?'<br>'+tg.opening_hours:''}`).addTo(S.park);});
+    b.textContent=`🅿️ ${n} truck stops shown`;if(pt)map.flyTo([pt.lat,pt.lon],11);}catch(e){b.textContent='🅿️ Parking search busy, try again';}}
+/* ---------- account: email code login, 14-day trial, Pro ---------- */
+const API='https://windrova-api.thomaslipknot1.workers.dev/sg/',PRO_BASE='https://halewoodsystems.gumroad.com/l/sidegust-pro';
+const post=(op,b)=>fetch(API+op,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({session:store.get('sess',''),...b})}).then(async r=>({st:r.status,...(await r.json().catch(()=>({})))}));
+function show(tab){['loginTab','acctTab','planTab','routesTab'].forEach(id=>$('#'+id).style.display=id===tab?'':'none');document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab+'Tab'===tab));}
+function acctLabel(){const a=S.acct;if(!a)return;const b=$('#acctB');b.style.display='';const d=Math.max(0,Math.ceil((a.trialEnd-Date.now())/864e5));b.textContent=a.pro?'⭐ Pro':a.trial?`Trial · ${d}d`:'Upgrade';b.style.color=a.active?'':'var(--ac)';}
+function setAcct(a){S.acct=a;acctLabel();$('#askB').style.display='';if(Array.isArray(a.routes)&&a.routes.length)store.set('routes',a.routes);document.querySelector('.tabs').style.visibility='visible';}
+async function syncRoutes(){if(S.acct)post('routes',{routes:store.get('routes',[])}).catch(()=>{});}
+function needLogin(){document.querySelector('.tabs').style.visibility='hidden';show('loginTab');}
+const DEMO={f:{lat:48.1374,lon:11.5755,name:'Munich, Germany'},t:{lat:45.4642,lon:9.19,name:'Milan, Italy'}};
+async function boot(){const dq=new URLSearchParams(location.search).get('demo');if(dq&&dq!=='1'){try{const L3=await fetch('/sidegust/routes/demos.json').then(x=>x.json());if(L3[dq]){DEMO.f=L3[dq].f;DEMO.t=L3[dq].t;DEMO.n=L3[dq].n;}}catch(e){}}if(dq){S.demo=true;show('planTab');document.querySelector('.tabs').style.visibility='hidden';const b=document.createElement('div');b.className='verd v1';b.style.margin='0 0 12px';b.innerHTML='<b>Live demo: '+(DEMO.n?DEMO.n+' · ':'')+DEMO.f.name.split(',')[0]+' → '+DEMO.t.name.split(',')[0]+'</b><p style="margin-top:4px;font-size:13px">Real weather, right now. To check your own routes, <a href="/sidegust/app/" style="color:var(--ac)">create a free account</a> (14-day trial).</p>';$('#planTab').prepend(b);['from','to','via'].forEach(id=>$('#'+id).disabled=true);setTimeout(go,50);return false;}if(!store.get('sess','')){needLogin();return false;}const r=await post('me',{}).catch(()=>null);if(!r||r.st===401||!r.ok){store.set('sess','');needLogin();return false;}setAcct(r);return true;}
+S.lm='in';S.lstep=0;
+function lgMode(m){S.lm=m;S.lstep=0;document.querySelectorAll('#lgT button').forEach(b=>b.classList.toggle('on',b.dataset.m===m||(m==='reset'&&false)));$('#lgC').style.display='none';$('#lgPw').style.display='';$('#lgM').textContent='';
+  $('#lgP').autocomplete=m==='in'?'current-password':'new-password';$('#lgP').placeholder=m==='in'?'Your password':m==='reset'?'New password (8+ characters)':'Choose a password (8+ characters)';$('#lgB').textContent=m==='in'?T('l_in','Sign in'):m==='up'?T('l_up','Create account'):T('l_set','Set new password');$('#lgR').style.display=m==='in'?'':'none';}
+document.querySelectorAll('#lgT button').forEach(b=>b.onclick=()=>lgMode(b.dataset.m));
+$('#lgR').onclick=()=>{lgMode('reset');$('#lgM').textContent='Type your email and a new password. We will email you a code.';};
+function loggedIn(r){store.set('sess',r.session);setAcct(r);show('planTab');if(S.pending){S.pending=false;go();}}
+$('#lgB').onclick=async()=>{const e=$('#lgE').value.trim(),p=$('#lgP').value,m=$('#lgM');if(!/^\S+@\S+\.\S+$/.test(e)){m.textContent='Type your email.';return;}
+  if(S.lstep===1){const r=await post('confirmcode',{email:e,code:$('#lgK').value.trim()}).catch(()=>({}));if(r.ok&&r.session)return loggedIn(r);m.textContent=r.error==='wrong'?'Wrong code. Try again.':'Code expired. Start again.';if(r.error!=='wrong')lgMode(S.lm);return;}
+  if(p.length<8){m.textContent='Password: at least 8 characters.';return;}
+  if(S.lm==='in'){m.textContent='Signing in…';const r=await post('signin',{email:e,password:p}).catch(()=>({}));if(r.ok&&r.session)return loggedIn(r);m.textContent=r.error==='slow'?'Too many tries. Wait 15 minutes.':'Wrong email or password.';return;}
+  m.textContent='Sending code…';const r=await post(S.lm==='up'?'signup':'reset',{email:e,password:p}).catch(()=>({}));
+  if(r.ok){S.lstep=1;$('#lgC').style.display='';$('#lgPw').style.display='none';$('#lgB').textContent='Confirm';m.textContent='We emailed you a 6-digit code. Check spam too.';$('#lgK').focus();}
+  else m.textContent=r.error==='exists'?'This email already has an account. Sign in or reset your password.':r.error==='short'?'Password: at least 8 characters.':r.error==='slow'?'Too many tries. Wait a few minutes.':'Could not send the code. Try again.';};
+$('#lgK').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lgB').click();});
+function upgradeHTML(){return `<div class="verd v1"><h2>⭐ Sidegust Pro</h2><p>${S.acct&&S.acct.trial?'':'Your free trial has ended. '}Unlimited route checks, safer departure times, driving bans, EU stops, email checks before you leave and trip reports.</p><p style="font-size:22px;font-weight:800;margin:8px 0">€4.99 <span style="font-size:13px;font-weight:500;color:var(--mu)">/ month per driver</span></p><a class="btn p" style="margin-top:6px" href="${PRO_BASE}?wanted=true${S.acct?'&email='+encodeURIComponent(S.acct.email):''}" target="_blank" rel="noopener">Get Pro · €4.99/month</a><p style="font-size:12px;color:var(--mu);margin-top:6px">Pay with the same email as your account and Pro switches on by itself. Or paste the licence key below.</p><p style="font-size:12.5px;color:var(--mu);margin-top:8px">Fleets: ask us for a price per truck.</p></div>`;}
+$('#acctB').onclick=()=>{const a=S.acct;if(!a)return;const d=Math.max(0,Math.ceil((a.trialEnd-Date.now())/864e5));
+  $('#acctTab').innerHTML=`<h3 style="margin-top:0">Account</h3><p><b>${a.email}</b><br><span style="color:var(--mu)">${a.pro?'Sidegust Pro is active.':a.trial?`Free trial: ${d} day${d===1?'':'s'} left.`:'Free trial ended: 1 route check per day.'}</span></p>${a.pro?'':upgradeHTML()}
+  <label class="f">Have a Pro licence key?</label><div class="in"><input id="pk" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX"></div><button class="btn" id="pkB" style="width:100%;margin-top:8px">Activate</button><p id="pkM" style="font-size:13px;color:var(--mu)"></p>
+  <div class="acts"><button class="btn s" id="back">← Back to my trip</button><button class="btn s" id="lo">Log out</button></div>`;show('acctTab');
+  $('#back').onclick=()=>show('planTab');$('#lo').onclick=async()=>{await post('logout',{}).catch(()=>{});store.set('sess','');store.set('routes',[]);S.acct=null;$('#acctB').style.display='none';$('#askB').style.display='none';$('#askP').style.display='none';needLogin();};
+  $('#pkB').onclick=async()=>{const m=$('#pkM');m.textContent='Checking…';const r=await post('pro',{key:$('#pk').value.trim()}).catch(()=>({}));if(r.ok){const me=await post('me',{});setAcct(me);m.textContent='✅ Pro is active. Thank you!';}else m.textContent='This key is not valid or the subscription has ended.';};};
+async function allowed(){if(!S.acct){needLogin();return false;}const r=await post('use',{}).catch(()=>null);if(!r)return true;if(r.st===401){store.set('sess','');needLogin();return false;}return r.allowed!==false;}
+/* ---------- feedback (goes to the Halewood inbox) + install ---------- */
+function feedback(){const ex=$('#extra')||$('#res');const d=document.createElement('div');d.className='verd';d.style.cssText='background:#0d1218;border-color:#334155';
+  d.innerHTML=`<b>💬 ${T('b_fb','Send feedback')}</b><p style="margin:4px 0 8px;font-size:13px">${T('fb_s','What works, what is missing, what is wrong? We read every message.')}</p><textarea id="fbT" rows="4" style="width:100%;background:#0b0f14;border:1px solid var(--ln);border-radius:10px;padding:10px;color:var(--tx);font:inherit"></textarea><button class="btn" id="fbS" style="width:100%;margin-top:8px">${T('fb_b','Send')}</button><p id="fbM" style="font-size:12.5px;color:var(--mu)"></p>`;
+  ex.appendChild(d);d.scrollIntoView({behavior:'smooth'});$('#fbS').onclick=async()=>{const m=$('#fbT').value.trim();if(m.length<5)return;$('#fbM').textContent='…';
+    const r=S.run,ctx=r?`Route: ${r.f.name} -> ${r.t.name}, ${r.load}, verdict ${r.main.worst}`:'';
+    try{const x=await fetch('https://windrova-api.thomaslipknot1.workers.dev/hw/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:'support',name:'Sidegust user',email:S.acct?S.acct.email:'no-reply@halewoodsystems.com',subject:'Sidegust feedback',message:m+'\n\n'+ctx,product:'Sidegust',lang:window.SGI?SGI.lang:'en',page:location.pathname})}).then(y=>y.json());
+      $('#fbM').textContent=x.ok?'✅ '+T('fb_ok','Thank you! Your message was sent.'):T('fb_err','Could not send. Try again later.');}catch(e){$('#fbM').textContent=T('fb_err','Could not send. Try again later.');}};}
+let INST=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;$('#instB').style.display='';});
+$('#instB').onclick=()=>{if(INST){INST.prompt();INST=null;$('#instB').style.display='none';}};
+if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone){$('#instB').style.display='';$('#instB').onclick=()=>alert(T('ios_i','To install: tap Share ⬆️ in Safari, then “Add to Home Screen”.'));}
+/* ---------- AI assistant ---------- */
+S.hist=[];
+function tripCtx(){const r=S.run;if(!r)return '';const m=r.main,P=r.sp.pts,arr=m.per[m.per.length-1].e,st=stretches(m.per,P);
+  const L2=[`Route: ${r.f.name} -> ${r.t.name}, ${Math.round(r.sp.tot)} km, ${r.load} truck, height ${$('#hgt').value} m, weight ${$('#wgt').value} t.`,`Departure ${fmtD(m.dep)} ${fmtT(m.dep)}, arrival about ${fmtD(arr)} ${fmtT(arr)}${r.brk?' (EU breaks/rests included)':''}. Times are the user's local time.`,
+    `Verdict: ${['Good to go','Drive with care','Dangerous'][m.worst]}.`];
+  st.forEach(z=>{const x=m.per[z.top];L2.push(`${z.lv===2?'DANGER':'CARE'} ${fmtT(m.per[z.a].e)}${z.b>z.a?'-'+fmtT(m.per[z.b].e):''}, km ${Math.round(P[z.a].km)}${z.b>z.a?'-'+Math.round(P[z.b].km):''}: ${x.why.map(w=>w[1]).join(', ')}`);});
+  if(r.best&&r.best.dep!==m.dep&&r.best.score<m.score)L2.push(`Safer departure: ${fmtD(r.best.dep)} ${fmtT(r.best.dep)} (${['all clear','only care','fewer problems'][r.best.worst]}).`);
+  if(r.pause)L2.push(`If start time is fixed: stop before km ${Math.round(P[r.pause.k0].km)} for ${r.pause.wH} h, arrive ${fmtT(r.pause.per[r.pause.per.length-1].e)}.`);
+  if(r.dl)L2.push(`Must arrive by ${fmtD(r.dl)} ${fmtT(r.dl)}.`);
+  if(r.bans&&r.bans.length)r.bans.forEach(b=>L2.push(`Truck ban: ${b.n} ${b.rule}; user is there ${fmtD(b.t1)} ${fmtT(b.t1)}.`));
+  if(r.cost)L2.push(`Diesel ${Math.round(r.cost.lit)} L, fuel about €${Math.round(r.cost.eur)}, CO2 ${r.cost.co2.toFixed(2)} t${r.rt.toll?', toll roads':''}.`);
+  return L2.join('\n');}
+function addMsg(t,who){const d=document.createElement('div');d.className='m '+who;d.textContent=t;$('#askM').appendChild(d);$('#askM').scrollTop=1e6;return d;}
+$('#askB').onclick=()=>{const p=$('#askP');p.style.display=p.style.display==='flex'?'none':'flex';if(p.style.display==='flex')$('#askI').focus();};
+$('#askX').onclick=()=>$('#askP').style.display='none';
+$('#askF').onsubmit=async e=>{e.preventDefault();const q=$('#askI').value.trim();if(!q)return;$('#askI').value='';addMsg(q,'u');const w=addMsg('…','a');
+  const r=await post('ask',{q,ctx:tripCtx(),hist:S.hist}).catch(()=>({}));
+  if(r.ok){w.textContent=r.a;S.hist.push({r:'u',t:q},{r:'a',t:r.a});S.hist=S.hist.slice(-8);}else w.textContent=r.error==='limit'?'You reached today\'s question limit. Pro gives you many more.':r.st===401?'Please sign in again.':'Sorry, I could not answer now. Try again.';};
+/* ---------- go ---------- */
+async function go(){if(S.demo){S.from=DEMO.f;S.to=DEMO.t;$('#from').value=DEMO.f.name;$('#to').value=DEMO.t.name;}else{if(!S.acct){S.pending=true;needLogin();return;}if(!(await allowed())){$('#res').innerHTML=upgradeHTML()+'<p class="empty" style="padding:6px">Free plan: 1 route check per day.</p>';return;}}const res=$('#res');res.innerHTML='<div class="spin"></div><p style="text-align:center;color:var(--mu)">'+T('spin','Planning the truck route and reading the weather for every part of it…')+'</p>';S.fitted=false;
+  try{if(!S.from&&$('#from').value.trim())S.from=await geocode($('#from').value.trim());if(!S.to&&$('#to').value.trim())S.to=await geocode($('#to').value.trim());
+    if(!S.from||!S.to){res.innerHTML='<p class="empty">Type a start and a destination.</p>';return;}
+    const dep=new Date($('#dep').value).getTime()||Date.now();
+    if($('#viaW').style.display!=='none'&&!S.via&&$('#via').value.trim())S.via=await geocode($('#via').value.trim());const dl=$('#dl').value?new Date($('#dl').value).getTime():0;S.run=await runTrip(S.from,S.to,{via:$('#viaW').style.display!=='none'?S.via:null,hz:$('#adr').checked,h:+$('#hgt').value||4,w:+$('#wgt').value||40,brk:$('#brk').checked,load:S.load,dep,dl});render(S.run);
+    if(innerWidth<820)$('#res').scrollIntoView({behavior:'smooth'});}
+  catch(e){res.innerHTML=`<p class="empty">${e.message||'Something went wrong. Try again.'}</p>`;}}
+$('#go').onclick=go;
+/* ---------- my routes / fleet ---------- */
+function listRoutes(){const L2=store.get('routes',[]),box=$('#rlist');if(!L2.length){box.innerHTML='<div class="empty">No saved routes yet. Check a trip and press ⭐ Save route.</div>';return;}
+  box.innerHTML=L2.map((x,i)=>`<div class="rt" data-i="${i}"><div style="display:flex;gap:8px;align-items:center"><span class="nm">${x.nm}</span><span class="chip" data-chip style="margin-left:auto;background:#1f2937;color:var(--mu)">not checked</span></div><div class="st">${x.f.name.split(',')[0]} → ${x.t.name.split(',')[0]} · ${x.load}</div><div class="acts"><button class="btn s" data-a="chk">Check now</button><button class="btn s" data-a="open">Open</button><button class="btn s" data-a="del">Delete</button></div></div>`).join('');
+  box.onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const c=b.closest('.rt'),i=+c.dataset.i,x=store.get('routes',[])[i];
+    if(b.dataset.a==='del'){if(!confirm('Delete this saved route?'))return;const L3=store.get('routes',[]);L3.splice(i,1);store.set('routes',L3);syncRoutes();listRoutes();return;}
+    if(b.dataset.a==='open'){S.from=x.f;S.to=x.t;$('#from').value=x.f.name;$('#to').value=x.t.name;$('#hgt').value=x.h||4;$('#wgt').value=x.w||40;document.querySelector(`#load [data-v="${x.load}"]`).click();document.querySelector('[data-tab="plan"]').click();go();return;}
+    await checkOne(c,x);};}
+async function checkOne(c,x){const ch=c.querySelector('[data-chip]'),st=c.querySelector('.st');if(!(await allowed())){ch.textContent='Pro';st.innerHTML+='<br><b style="color:var(--ac)">Upgrade to Pro for more checks</b>';return;}ch.textContent='checking…';
+  try{const r=await runTrip(x.f,x.t,{h:x.h||4,w:x.w||40,brk:true,load:x.load,dep:Date.now()});const m=r.main,b=r.best,s=stretches(m.per,r.sp.pts);ch.textContent=LV[m.worst];ch.style.background=COL[m.worst];ch.style.color='#111';
+    st.innerHTML=`${x.f.name.split(',')[0]} → ${x.t.name.split(',')[0]} · ${x.load}<br>${m.worst?s.map(z=>m.per[z.top].why[0]?m.per[z.top].why[0][1]:'').filter(Boolean).slice(0,2).join(' · '):'All clear if leaving now'}${b&&b.score<m.score?`<br><b style="color:var(--tx)">Safer to leave at ${fmtT(b.dep)}</b>`:''}`;}
+  catch(e){ch.textContent='error';}}
+$('#checkAll').onclick=async()=>{const cs=[...document.querySelectorAll('#rlist .rt')],L2=store.get('routes',[]);for(let k=0;k<cs.length;k++){await checkOne(cs[k],L2[+cs[k].dataset.i]);await new Promise(r=>setTimeout(r,1100));}};
+/* ---------- shared link ---------- */
+(function(){const q=new URLSearchParams(location.search),pf=s=>{if(!s)return null;const a=s.split(',');return{lat:+a[0],lon:+a[1],name:a.slice(2).join(',')||'Point'};};
+  const f=pf(q.get('f')),t=pf(q.get('t'));if(!f&&q.get('from'))$('#from').value=q.get('from');if(!t&&q.get('to'))$('#to').value=q.get('to');const byName=!f&&!t&&q.get('from')&&q.get('to');if(q.get('l')==='loaded')document.querySelector('#load [data-v="loaded"]').click();
+  boot().then(ok=>{if(f&&t){S.from=f;S.to=t;$('#from').value=f.name;$('#to').value=t.name;if(ok)go();else S.pending=true;}else if(byName){if(ok)go();else S.pending=true;}});})();
+if(window.SGI){SGI.mount($('#langS'));SGI.onchange=()=>{if(S.run){analyse(S.run);render(S.run);}};}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sidegust/app/sw.js').catch(()=>{}));
+</script>
+</body>
+</html>

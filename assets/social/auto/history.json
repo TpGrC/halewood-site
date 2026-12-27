@@ -193,5 +193,12 @@
 "topic": "storm",
 "title": "Storm gusts Sakha (Yakutia), Russia",
 "region": "asia"
+},
+{
+"t": 1798333287.688346,
+"key": "gd-WF-1034570",
+"topic": "disaster",
+"title": "Wildfire in Australia",
+"region": "oceania"
 }
 ]

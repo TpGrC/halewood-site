@@ -61,9 +61,18 @@ h3{font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;
 <aside id="side">
 <header>
   <a class="logo" href="/sidegust/"><img src="/sidegust/icon.svg" width="28" height="28" alt=""><span>Sidegust<small>by Halewood Systems</small></span></a>
-  <div class="tabs"><button data-tab="plan" class="on">Trip</button><button data-tab="routes">My routes</button><button id="unitB" title="Units">km</button></div>
+  <div class="tabs"><button data-tab="plan" class="on">Trip</button><button data-tab="routes">My routes</button><button id="unitB" title="Units">km</button><button id="acctB" title="Account" style="display:none">👤</button></div>
 </header>
 <div id="body">
+ <div id="loginTab" style="display:none">
+  <h2 style="margin:6px 0 4px;font-size:20px">Weather for your whole truck route</h2>
+  <p style="color:var(--mu);margin:0 0 12px">Crosswind, ice, snow and fog at the hour you pass, the safest time to leave, EU breaks, driving bans and trip costs.</p>
+  <div class="verd v0" style="margin:0 0 12px"><b>Start your 14-day free trial</b><p style="margin-top:4px;font-size:13px">No card needed. Sign in with your email.</p></div>
+  <label class="f">Email</label><div class="in"><input id="lgE" type="email" placeholder="you@company.com" autocomplete="email"></div>
+  <div id="lgC" style="display:none"><label class="f">6-digit code we emailed you</label><div class="in"><input id="lgK" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code"></div></div>
+  <button class="btn p" id="lgB">Email me a code</button><p id="lgM" style="color:var(--mu);font-size:13px"></p>
+ </div>
+ <div id="acctTab" style="display:none"></div>
  <div id="planTab">
   <label class="f">From</label>
   <div class="in"><input id="from" placeholder="City, address or depot" autocomplete="off"><div class="sug"></div></div>
@@ -108,7 +117,7 @@ const spd=k=>S.imp?Math.round(k/1.609)+' mph':Math.round(k)+' km/h',dst=k=>S.imp
 function setUnits(){$('#unitB').textContent=S.imp?'mi':'km';}setUnits();
 $('#unitB').onclick=()=>{S.imp=!S.imp;store.set('imp',S.imp);setUnits();if(S.run)render(S.run);};
 /* ---------- tabs ---------- */
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));$('#planTab').style.display=b.dataset.tab==='plan'?'':'none';$('#routesTab').style.display=b.dataset.tab==='routes'?'':'none';if(b.dataset.tab==='routes')listRoutes();});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(!S.acct){needLogin();return;}show(b.dataset.tab+'Tab');if(b.dataset.tab==='routes')listRoutes();});
 document.querySelectorAll('#load button').forEach(b=>b.onclick=()=>{S.load=b.dataset.v;document.querySelectorAll('#load button').forEach(x=>x.classList.toggle('on',x===b));if(S.run){S.run.load=S.load;analyse(S.run);render(S.run);}});
 /* ---------- departure default ---------- */
 $('#lpk').value=store.get('lpk','')||'';$('#fp').value=store.get('fp','')||'';
@@ -210,7 +219,7 @@ async function render(r){const m=r.main,per=m.per,P=r.sp.pts,st=stretches(per,P)
     L.circleMarker([p.lat,p.lon],{radius:8,color:'#fff',weight:2,fillColor:COL[s.lv],fillOpacity:1}).bindPopup(`<b>${x.why.map(w=>w[1]).join('<br>')}</b><br>${fmtT(x.e)} · wind from ${Math.round(x.wd)}°, ${x.t!=null?Math.round(x.t)+'°C':''}`).addTo(S.lay);
     if(n<6)placeName(p.lat,p.lon).then(nm=>{const el=wl.querySelector(`.pl[data-n="${n}"]`);if(el&&nm)el.textContent=' · near '+nm;});});
   $('#res').querySelectorAll('[data-dep]').forEach(b=>b.onclick=()=>{r.dep=+b.dataset.dep;$('#dep').value=localISO(new Date(r.dep));analyse(r);render(r);});
-  $('#save').onclick=()=>{const L2=store.get('routes',[]);const nm=prompt('Name for this route (e.g. truck plate or lane):',`${r.f.name.split(',')[0]} → ${r.t.name.split(',')[0]}`);if(!nm)return;L2.push({nm,f:r.f,t:r.t,load:r.load,h:+$('#hgt').value,w:+$('#wgt').value});store.set('routes',L2);$('#save').textContent='✅ Saved';};
+  $('#save').onclick=()=>{const L2=store.get('routes',[]);const nm=prompt('Name for this route (e.g. truck plate or lane):',`${r.f.name.split(',')[0]} → ${r.t.name.split(',')[0]}`);if(!nm)return;L2.push({nm,f:r.f,t:r.t,load:r.load,h:+$('#hgt').value,w:+$('#wgt').value});store.set('routes',L2);syncRoutes();$('#save').textContent='✅ Saved';};
   $('#park').onclick=()=>parking(r);
   extras(r,arr);
   $('#rep').onclick=()=>report(r);
@@ -223,11 +232,11 @@ async function render(r){const m=r.main,per=m.per,P=r.sp.pts,st=stretches(per,P)
     const t=`Weather warning on my route ${r.f.name.split(',')[0]} → ${r.t.name.split(',')[0]} (${r.load} truck):\n- ${top.join('\n- ')}\nFor safety I plan to ${plan}.\n(Checked with Sidegust)`;
     try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);mb.textContent='✅ Message copied';}}catch(e){try{await navigator.clipboard.writeText(t);mb.textContent='✅ Message copied';}catch(_){}}};
   $('#mail').onclick=()=>{const ex=$('#extra'),d=new Date(m.dep);ex.innerHTML=`<div class="verd" style="background:#0d1218;border-color:#334155"><b>📧 Route check by email</b><p style="margin:4px 0 8px;font-size:13px">We check this route for you one hour before you leave and email you the result. Free.</p>
-      <div class="in"><input id="me" type="email" placeholder="your@email.com"></div><div class="row" style="margin-top:8px"><div class="in"><input id="mt" type="time" value="${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}"></div><label class="chk" style="margin:0"><input type="checkbox" id="mw"> Weekdays only</label></div>
+      <p style="margin:0;font-size:13px">To: <b>${S.acct?S.acct.email:""}</b></p><div class="row" style="margin-top:8px"><div class="in"><input id="mt" type="time" value="${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}"></div><label class="chk" style="margin:0"><input type="checkbox" id="mw"> Weekdays only</label></div>
       <button class="btn" id="ms" style="width:100%;margin-top:8px">Send me the checks</button><p id="mr" style="font-size:12.5px;color:var(--mu);margin:6px 0 0"></p></div>`;
-    $('#ms').onclick=async()=>{const e=$('#me').value.trim(),o=$('#mr');if(!/^\S+@\S+\.\S+$/.test(e)){o.textContent='Type a valid email.';return;}o.textContent='Sending…';
-      try{const res=await fetch('https://windrova-api.thomaslipknot1.workers.dev/sg/new',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({email:e,f:r.f,t:r.t,load:r.load,h:+$('#hgt').value,w:+$('#wgt').value,dep:$('#mt').value,tzo:new Date().getTimezoneOffset(),days:$('#mw').checked?'wd':'all',nm:`${r.f.name.split(',')[0]} → ${r.t.name.split(',')[0]}`})}).then(x=>x.json());
-        o.textContent=res.ok?'✅ Check your inbox and tap the link to switch it on.':res.error==='max'?'You already have 5 routes on this email.':res.error==='slow'?'Too many tries today. Try tomorrow.':'Could not send. Try again later.';}catch(err){o.textContent='Could not send. Try again later.';}};};
+    $('#ms').onclick=async()=>{const e=S.acct?S.acct.email:'',o=$('#mr');o.textContent='Sending…';
+      try{const res=await fetch('https://windrova-api.thomaslipknot1.workers.dev/sg/new',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({session:store.get('sess',''),email:e,f:r.f,t:r.t,load:r.load,h:+$('#hgt').value,w:+$('#wgt').value,dep:$('#mt').value,tzo:new Date().getTimezoneOffset(),days:$('#mw').checked?'wd':'all',nm:`${r.f.name.split(',')[0]} → ${r.t.name.split(',')[0]}`})}).then(x=>x.json());
+        o.textContent=res.ok?'✅ Check your inbox and tap the link to switch it on.':res.error==='pro'?'Email checks need Pro.':res.error==='login'?'Please sign in again.':res.error==='max'?'You already have 5 routes on this email.':res.error==='slow'?'Too many tries today. Try tomorrow.':'Could not send. Try again later.';}catch(err){o.textContent='Could not send. Try again later.';}};};
   $('#share').onclick=async()=>{const u=new URL(location.href.split('?')[0]);u.searchParams.set('f',`${r.f.lat.toFixed(4)},${r.f.lon.toFixed(4)},${r.f.name}`);u.searchParams.set('t',`${r.t.lat.toFixed(4)},${r.t.lon.toFixed(4)},${r.t.name}`);u.searchParams.set('l',r.load);
     try{if(navigator.share)await navigator.share({title:'Sidegust route weather',url:u.href});else{await navigator.clipboard.writeText(u.href);$('#share').textContent='✅ Link copied';}}catch(e){}};}
 /* ---------- stops, driving bans, costs, report ---------- */
@@ -274,8 +283,29 @@ async function parking(r,pt,btn){const b=btn||(pt?$('#pzp'):$('#park'));b.textCo
     (j.elements||[]).forEach(e=>{const la=e.lat||(e.center&&e.center.lat),lo=e.lon||(e.center&&e.center.lon);if(la==null)return;n++;const tg=e.tags||{},k=tg.amenity==='fuel'?'⛽':tg.highway==='rest_area'?'🛋️':'🅿️';
       L.marker([la,lo],{icon:L.divIcon({className:'',html:`<div style="font-size:16px;line-height:16px">${k}</div>`,iconSize:[16,16],iconAnchor:[8,8]})}).bindPopup(`<b>${tg.name||(k==='⛽'?'Truck fuel':k==='🛋️'?'Rest area':'Truck parking')}</b>${tg.capacity?'<br>Spaces: '+tg.capacity:''}${tg.fee?'<br>Fee: '+tg.fee:''}${tg.opening_hours?'<br>'+tg.opening_hours:''}`).addTo(S.park);});
     b.textContent=`🅿️ ${n} truck stops shown`;if(pt)map.flyTo([pt.lat,pt.lon],11);}catch(e){b.textContent='🅿️ Parking search busy, try again';}}
+/* ---------- account: email code login, 14-day trial, Pro ---------- */
+const API='https://windrova-api.thomaslipknot1.workers.dev/sg/',PRO_URL='';
+const post=(op,b)=>fetch(API+op,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({session:store.get('sess',''),...b})}).then(async r=>({st:r.status,...(await r.json().catch(()=>({})))}));
+function show(tab){['loginTab','acctTab','planTab','routesTab'].forEach(id=>$('#'+id).style.display=id===tab?'':'none');document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab+'Tab'===tab));}
+function acctLabel(){const a=S.acct;if(!a)return;const b=$('#acctB');b.style.display='';const d=Math.max(0,Math.ceil((a.trialEnd-Date.now())/864e5));b.textContent=a.pro?'⭐ Pro':a.trial?`Trial · ${d}d`:'Upgrade';b.style.color=a.active?'':'var(--ac)';}
+function setAcct(a){S.acct=a;acctLabel();if(Array.isArray(a.routes)&&a.routes.length)store.set('routes',a.routes);document.querySelector('.tabs').style.visibility='visible';}
+async function syncRoutes(){if(S.acct)post('routes',{routes:store.get('routes',[])}).catch(()=>{});}
+function needLogin(){document.querySelector('.tabs').style.visibility='hidden';show('loginTab');}
+async function boot(){if(!store.get('sess','')){needLogin();return false;}const r=await post('me',{}).catch(()=>null);if(!r||r.st===401||!r.ok){store.set('sess','');needLogin();return false;}setAcct(r);return true;}
+$('#lgB').onclick=async()=>{const e=$('#lgE').value.trim(),m=$('#lgM');if(!/^\S+@\S+\.\S+$/.test(e)){m.textContent='Type your email.';return;}
+  if($('#lgC').style.display==='none'){m.textContent='Sending…';const r=await post('login',{email:e}).catch(()=>({}));if(r.ok){$('#lgC').style.display='';$('#lgB').textContent='Sign in';m.textContent='We emailed you a 6-digit code. Check spam too.';$('#lgK').focus();}else m.textContent=r.error==='slow'?'Too many tries. Wait a few minutes.':'Could not send the code. Try again.';return;}
+  const r=await post('verify',{email:e,code:$('#lgK').value.trim()}).catch(()=>({}));if(r.ok&&r.session){store.set('sess',r.session);setAcct(r);show('planTab');if(S.pending){S.pending=false;go();}}else m.textContent=r.error==='wrong'?'Wrong code. Try again.':'Code expired. Press the button again for a new one.',r.error!=='wrong'&&($('#lgC').style.display='none',$('#lgB').textContent='Email me a code');};
+$('#lgK').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lgB').click();});
+function upgradeHTML(){return `<div class="verd v1"><h2>⭐ Sidegust Pro</h2><p>${S.acct&&S.acct.trial?'':'Your free trial has ended. '}Unlimited route checks, safer departure times, driving bans, EU stops, email checks before you leave and trip reports.</p><p style="font-size:22px;font-weight:800;margin:8px 0">€4.99 <span style="font-size:13px;font-weight:500;color:var(--mu)">/ month per driver</span></p>${PRO_URL?`<a class="btn p" style="margin-top:6px" href="${PRO_URL}" target="_blank" rel="noopener">Get Pro</a>`:`<a class="btn p" style="margin-top:6px" href="/contact/">Get Pro — contact us</a>`}<p style="font-size:12.5px;color:var(--mu);margin-top:8px">Fleets: ask us for a price per truck.</p></div>`;}
+$('#acctB').onclick=()=>{const a=S.acct;if(!a)return;const d=Math.max(0,Math.ceil((a.trialEnd-Date.now())/864e5));
+  $('#acctTab').innerHTML=`<h3 style="margin-top:0">Account</h3><p><b>${a.email}</b><br><span style="color:var(--mu)">${a.pro?'Sidegust Pro is active.':a.trial?`Free trial: ${d} day${d===1?'':'s'} left.`:'Free trial ended: 1 route check per day.'}</span></p>${a.pro?'':upgradeHTML()}
+  <label class="f">Have a Pro licence key?</label><div class="in"><input id="pk" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX"></div><button class="btn" id="pkB" style="width:100%;margin-top:8px">Activate</button><p id="pkM" style="font-size:13px;color:var(--mu)"></p>
+  <div class="acts"><button class="btn s" id="back">← Back to my trip</button><button class="btn s" id="lo">Log out</button></div>`;show('acctTab');
+  $('#back').onclick=()=>show('planTab');$('#lo').onclick=async()=>{await post('logout',{}).catch(()=>{});store.set('sess','');store.set('routes',[]);S.acct=null;$('#acctB').style.display='none';needLogin();};
+  $('#pkB').onclick=async()=>{const m=$('#pkM');m.textContent='Checking…';const r=await post('pro',{key:$('#pk').value.trim()}).catch(()=>({}));if(r.ok){const me=await post('me',{});setAcct(me);m.textContent='✅ Pro is active. Thank you!';}else m.textContent=r.error==='soon'?'Pro licences open soon.':'This key is not valid or the subscription has ended.';};};
+async function allowed(){if(!S.acct){needLogin();return false;}const r=await post('use',{}).catch(()=>null);if(!r)return true;if(r.st===401){store.set('sess','');needLogin();return false;}return r.allowed!==false;}
 /* ---------- go ---------- */
-async function go(){const res=$('#res');res.innerHTML='<div class="spin"></div><p style="text-align:center;color:var(--mu)">Planning the truck route and reading the weather for every part of it…</p>';S.fitted=false;
+async function go(){if(!S.acct){S.pending=true;needLogin();return;}if(!(await allowed())){$('#res').innerHTML=upgradeHTML()+'<p class="empty" style="padding:6px">Free plan: 1 route check per day.</p>';return;}const res=$('#res');res.innerHTML='<div class="spin"></div><p style="text-align:center;color:var(--mu)">Planning the truck route and reading the weather for every part of it…</p>';S.fitted=false;
   try{if(!S.from&&$('#from').value.trim())S.from=await geocode($('#from').value.trim());if(!S.to&&$('#to').value.trim())S.to=await geocode($('#to').value.trim());
     if(!S.from||!S.to){res.innerHTML='<p class="empty">Type a start and a destination.</p>';return;}
     const dep=new Date($('#dep').value).getTime()||Date.now();
@@ -287,10 +317,10 @@ $('#go').onclick=go;
 function listRoutes(){const L2=store.get('routes',[]),box=$('#rlist');if(!L2.length){box.innerHTML='<div class="empty">No saved routes yet. Check a trip and press ⭐ Save route.</div>';return;}
   box.innerHTML=L2.map((x,i)=>`<div class="rt" data-i="${i}"><div style="display:flex;gap:8px;align-items:center"><span class="nm">${x.nm}</span><span class="chip" data-chip style="margin-left:auto;background:#1f2937;color:var(--mu)">not checked</span></div><div class="st">${x.f.name.split(',')[0]} → ${x.t.name.split(',')[0]} · ${x.load}</div><div class="acts"><button class="btn s" data-a="chk">Check now</button><button class="btn s" data-a="open">Open</button><button class="btn s" data-a="del">Delete</button></div></div>`).join('');
   box.onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const c=b.closest('.rt'),i=+c.dataset.i,x=store.get('routes',[])[i];
-    if(b.dataset.a==='del'){if(!confirm('Delete this saved route?'))return;const L3=store.get('routes',[]);L3.splice(i,1);store.set('routes',L3);listRoutes();return;}
+    if(b.dataset.a==='del'){if(!confirm('Delete this saved route?'))return;const L3=store.get('routes',[]);L3.splice(i,1);store.set('routes',L3);syncRoutes();listRoutes();return;}
     if(b.dataset.a==='open'){S.from=x.f;S.to=x.t;$('#from').value=x.f.name;$('#to').value=x.t.name;$('#hgt').value=x.h||4;$('#wgt').value=x.w||40;document.querySelector(`#load [data-v="${x.load}"]`).click();document.querySelector('[data-tab="plan"]').click();go();return;}
     await checkOne(c,x);};}
-async function checkOne(c,x){const ch=c.querySelector('[data-chip]'),st=c.querySelector('.st');ch.textContent='checking…';
+async function checkOne(c,x){const ch=c.querySelector('[data-chip]'),st=c.querySelector('.st');if(!(await allowed())){ch.textContent='Pro';st.innerHTML+='<br><b style="color:var(--ac)">Upgrade to Pro for more checks</b>';return;}ch.textContent='checking…';
   try{const r=await runTrip(x.f,x.t,{h:x.h||4,w:x.w||40,brk:true,load:x.load,dep:Date.now()});const m=r.main,b=r.best,s=stretches(m.per,r.sp.pts);ch.textContent=LV[m.worst];ch.style.background=COL[m.worst];ch.style.color='#111';
     st.innerHTML=`${x.f.name.split(',')[0]} → ${x.t.name.split(',')[0]} · ${x.load}<br>${m.worst?s.map(z=>m.per[z.top].why[0]?m.per[z.top].why[0][1]:'').filter(Boolean).slice(0,2).join(' · '):'All clear if leaving now'}${b&&b.score<m.score?`<br><b style="color:var(--tx)">Safer to leave at ${fmtT(b.dep)}</b>`:''}`;}
   catch(e){ch.textContent='error';}}
@@ -298,7 +328,7 @@ $('#checkAll').onclick=async()=>{const cs=[...document.querySelectorAll('#rlist 
 /* ---------- shared link ---------- */
 (function(){const q=new URLSearchParams(location.search),pf=s=>{if(!s)return null;const a=s.split(',');return{lat:+a[0],lon:+a[1],name:a.slice(2).join(',')||'Point'};};
   const f=pf(q.get('f')),t=pf(q.get('t'));if(q.get('l')==='loaded')document.querySelector('#load [data-v="loaded"]').click();
-  if(f&&t){S.from=f;S.to=t;$('#from').value=f.name;$('#to').value=t.name;go();}})();
+  boot().then(ok=>{if(f&&t){S.from=f;S.to=t;$('#from').value=f.name;$('#to').value=t.name;if(ok)go();else S.pending=true;}});})();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sidegust/app/sw.js').catch(()=>{}));
 </script>
 </body>

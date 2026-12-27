@@ -33,7 +33,7 @@ def page(slug, name, a, alat, alon, b, blat, blon, txt):
     t = f"{name} truck weather: crosswind, ice and snow — {a} to {b} | Sidegust"
     d = f"Live truck weather for {name}, {a} to {b}: crosswind gusts, black ice, snow and fog at the hour you pass, the safest time to leave, truck bans and official warnings."
     return f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(t)}</title><meta name="description" content="{html.escape(d)}"><link rel="canonical" href="https://halewoodsystems.com/sidegust/routes/{slug}/">
+<title>{html.escape(t)}</title><meta name="description" content="{html.escape(d)}"><link rel="canonical" href="https://sidegust.com/routes/{slug}/">
 <meta property="og:title" content="{html.escape(t)}"><meta property="og:image" content="https://halewoodsystems.com/img/sidegust/app.jpg"><link rel="icon" href="/sidegust/icon.svg" type="image/svg+xml"><meta name="theme-color" content="#0a0d12">
 <style>{css}</style></head><body>
 <header class="top"><div class="w"><a class="logo" href="/sidegust/"><img src="/sidegust/icon.svg" width="34" height="34" alt=""><span>Sidegust<small>by Halewood Systems</small></span></a>
@@ -58,7 +58,7 @@ idx = page('', 'Truck route weather', 'Europe', 0, 0, 'North America', 0, 0, 'Li
 open(f'{OUT}/index.html', 'w').write(idx)
 json.dump({r[0]: {"f": {"lat": r[3], "lon": r[4], "name": r[2]}, "t": {"lat": r[6], "lon": r[7], "name": r[5]}, "n": r[1]} for r in R}, open('sidegust/routes/demos.json', 'w'))
 sm = open('sitemap.xml').read()
-add = ''.join(f'<url><loc>https://halewoodsystems.com/sidegust/routes/{r[0]}/</loc><lastmod>2026-12-27</lastmod></url>\n' for r in R if f'/sidegust/routes/{r[0]}/' not in sm)
-if '/sidegust/routes/</loc>' not in sm: add += '<url><loc>https://halewoodsystems.com/sidegust/routes/</loc><lastmod>2026-12-27</lastmod></url>\n'
+add = ''.join(f'<url><loc>https://sidegust.com/routes/{r[0]}/</loc><lastmod>2026-12-27</lastmod></url>\n' for r in R if f'/sidegust/routes/{r[0]}/' not in sm)
+if '/sidegust/routes/</loc>' not in sm: add += '<url><loc>https://sidegust.com/routes/</loc><lastmod>2026-12-27</lastmod></url>\n'
 open('sitemap.xml', 'w').write(sm.replace('</urlset>', add + '</urlset>'))
 print(len(R), 'pages')

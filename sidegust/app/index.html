@@ -67,10 +67,15 @@ h3{font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;
  <div id="loginTab" style="display:none">
   <h2 style="margin:6px 0 4px;font-size:20px">Weather for your whole truck route</h2>
   <p style="color:var(--mu);margin:0 0 12px">Crosswind, ice, snow and fog at the hour you pass, the safest time to leave, EU breaks, driving bans and trip costs.</p>
-  <div class="verd v0" style="margin:0 0 12px"><b>Start your 14-day free trial</b><p style="margin-top:4px;font-size:13px">No card needed. Sign in with your email.</p></div>
-  <label class="f">Email</label><div class="in"><input id="lgE" type="email" placeholder="you@company.com" autocomplete="email"></div>
+  <div class="verd v0" style="margin:0 0 12px"><b>Start your 14-day free trial</b><p style="margin-top:4px;font-size:13px">No card needed. Create an account with your email.</p></div>
+  <div class="seg" id="lgT"><button data-m="in" class="on">Sign in</button><button data-m="up">Create account</button></div>
+  <form id="lgF" onsubmit="return false">
+  <label class="f">Email</label><div class="in"><input id="lgE" type="email" placeholder="you@company.com" autocomplete="username" required></div>
+  <div id="lgPw"><label class="f">Password</label><div class="in"><input id="lgP" type="password" placeholder="At least 8 characters" autocomplete="current-password" minlength="8"></div></div>
   <div id="lgC" style="display:none"><label class="f">6-digit code we emailed you</label><div class="in"><input id="lgK" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code"></div></div>
-  <button class="btn p" id="lgB">Email me a code</button><p id="lgM" style="color:var(--mu);font-size:13px"></p>
+  <button class="btn p" id="lgB" type="submit">Sign in</button></form>
+  <button class="mini" id="lgR" style="margin-top:8px">Forgot password?</button>
+  <p id="lgM" style="color:var(--mu);font-size:13px"></p>
  </div>
  <div id="acctTab" style="display:none"></div>
  <div id="planTab">
@@ -292,9 +297,19 @@ function setAcct(a){S.acct=a;acctLabel();if(Array.isArray(a.routes)&&a.routes.le
 async function syncRoutes(){if(S.acct)post('routes',{routes:store.get('routes',[])}).catch(()=>{});}
 function needLogin(){document.querySelector('.tabs').style.visibility='hidden';show('loginTab');}
 async function boot(){if(!store.get('sess','')){needLogin();return false;}const r=await post('me',{}).catch(()=>null);if(!r||r.st===401||!r.ok){store.set('sess','');needLogin();return false;}setAcct(r);return true;}
-$('#lgB').onclick=async()=>{const e=$('#lgE').value.trim(),m=$('#lgM');if(!/^\S+@\S+\.\S+$/.test(e)){m.textContent='Type your email.';return;}
-  if($('#lgC').style.display==='none'){m.textContent='Sending…';const r=await post('login',{email:e}).catch(()=>({}));if(r.ok){$('#lgC').style.display='';$('#lgB').textContent='Sign in';m.textContent='We emailed you a 6-digit code. Check spam too.';$('#lgK').focus();}else m.textContent=r.error==='slow'?'Too many tries. Wait a few minutes.':'Could not send the code. Try again.';return;}
-  const r=await post('verify',{email:e,code:$('#lgK').value.trim()}).catch(()=>({}));if(r.ok&&r.session){store.set('sess',r.session);setAcct(r);show('planTab');if(S.pending){S.pending=false;go();}}else m.textContent=r.error==='wrong'?'Wrong code. Try again.':'Code expired. Press the button again for a new one.',r.error!=='wrong'&&($('#lgC').style.display='none',$('#lgB').textContent='Email me a code');};
+S.lm='in';S.lstep=0;
+function lgMode(m){S.lm=m;S.lstep=0;document.querySelectorAll('#lgT button').forEach(b=>b.classList.toggle('on',b.dataset.m===m||(m==='reset'&&false)));$('#lgC').style.display='none';$('#lgPw').style.display='';$('#lgM').textContent='';
+  $('#lgP').autocomplete=m==='in'?'current-password':'new-password';$('#lgP').placeholder=m==='in'?'Your password':m==='reset'?'New password (8+ characters)':'Choose a password (8+ characters)';$('#lgB').textContent=m==='in'?'Sign in':m==='up'?'Create account':'Set new password';$('#lgR').style.display=m==='in'?'':'none';}
+document.querySelectorAll('#lgT button').forEach(b=>b.onclick=()=>lgMode(b.dataset.m));
+$('#lgR').onclick=()=>{lgMode('reset');$('#lgM').textContent='Type your email and a new password. We will email you a code.';};
+function loggedIn(r){store.set('sess',r.session);setAcct(r);show('planTab');if(S.pending){S.pending=false;go();}}
+$('#lgB').onclick=async()=>{const e=$('#lgE').value.trim(),p=$('#lgP').value,m=$('#lgM');if(!/^\S+@\S+\.\S+$/.test(e)){m.textContent='Type your email.';return;}
+  if(S.lstep===1){const r=await post('confirmcode',{email:e,code:$('#lgK').value.trim()}).catch(()=>({}));if(r.ok&&r.session)return loggedIn(r);m.textContent=r.error==='wrong'?'Wrong code. Try again.':'Code expired. Start again.';if(r.error!=='wrong')lgMode(S.lm);return;}
+  if(p.length<8){m.textContent='Password: at least 8 characters.';return;}
+  if(S.lm==='in'){m.textContent='Signing in…';const r=await post('signin',{email:e,password:p}).catch(()=>({}));if(r.ok&&r.session)return loggedIn(r);m.textContent=r.error==='slow'?'Too many tries. Wait 15 minutes.':'Wrong email or password.';return;}
+  m.textContent='Sending code…';const r=await post(S.lm==='up'?'signup':'reset',{email:e,password:p}).catch(()=>({}));
+  if(r.ok){S.lstep=1;$('#lgC').style.display='';$('#lgPw').style.display='none';$('#lgB').textContent='Confirm';m.textContent='We emailed you a 6-digit code. Check spam too.';$('#lgK').focus();}
+  else m.textContent=r.error==='exists'?'This email already has an account. Sign in or reset your password.':r.error==='short'?'Password: at least 8 characters.':r.error==='slow'?'Too many tries. Wait a few minutes.':'Could not send the code. Try again.';};
 $('#lgK').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lgB').click();});
 function upgradeHTML(){return `<div class="verd v1"><h2>⭐ Sidegust Pro</h2><p>${S.acct&&S.acct.trial?'':'Your free trial has ended. '}Unlimited route checks, safer departure times, driving bans, EU stops, email checks before you leave and trip reports.</p><p style="font-size:22px;font-weight:800;margin:8px 0">€4.99 <span style="font-size:13px;font-weight:500;color:var(--mu)">/ month per driver</span></p>${PRO_URL?`<a class="btn p" style="margin-top:6px" href="${PRO_URL}" target="_blank" rel="noopener">Get Pro</a>`:`<a class="btn p" style="margin-top:6px" href="/contact/">Get Pro — contact us</a>`}<p style="font-size:12.5px;color:var(--mu);margin-top:8px">Fleets: ask us for a price per truck.</p></div>`;}
 $('#acctB').onclick=()=>{const a=S.acct;if(!a)return;const d=Math.max(0,Math.ceil((a.trialEnd-Date.now())/864e5));

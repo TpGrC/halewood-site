@@ -38,7 +38,7 @@
   if (nav) {
     nav.className = 'nav';
     nav.innerHTML = `<div class="wrap">
-      <a class="brand" href="${P}/" aria-label="Halewood Systems home"><img src="/img/logo-mark-96.png" alt="" width="52" height="32" style="width:auto;height:32px"><span><b>HALEWOOD</b><small>SYSTEMS</small></span></a>
+      <a class="brand" href="${P}/" aria-label="Halewood Systems home"><img src="/img/mark.svg" alt="" width="29" height="30" style="width:auto;height:30px"><span><b>HALEWOOD</b><small>SYSTEMS</small></span></a>
       <ul class="menu" id="menu">${links.map(([h, t, sub]) => `<li${sub ? ' class="dd"' : ''}><a href="${h.startsWith('/e-rechnung') || h.startsWith('http') ? '' : P}${h}"${here.startsWith(h) ? ' class="on" aria-current="page"' : ''}>${t}${sub ? ' <i aria-hidden="true">▾</i>' : ''}</a>${sub ? `<ul class="sub">${sub.map(([sh, st, ic, ds]) => `<li><a href="${sh.startsWith('/products/') || sh.startsWith('/games/') || sh === '/ypiresies/' ? P : ''}${sh}"${here0 === sh ? ' class="on"' : ''}${ic ? ' class="lvi"' : ''}>${ic ? `<img src="${ic}" alt="" width="30" height="30"><span><b>${st}</b><small>${ds}</small></span>` : st}</a></li>`).join('')}</ul>` : ''}</li>`).join('')}</ul>
       ${pick}
       <button class="burger" aria-label="${W[5]}" aria-expanded="false" aria-controls="menu">☰</button>
@@ -52,7 +52,7 @@
     foot.className = 'foot';
     foot.innerHTML = `<div class="wrap">
       <div class="cols">
-        <div><a class="brand" href="${P}/"><img src="/img/logo-mark-96.png" alt="" width="45" height="28" style="width:auto;height:28px"><span><b style="font-size:16px">HALEWOOD</b><small>SYSTEMS</small></span></a>
+        <div><a class="brand" href="${P}/"><img src="/img/mark.svg" alt="" width="25" height="26" style="width:auto;height:26px"><span><b style="font-size:16px">HALEWOOD</b><small>SYSTEMS</small></span></a>
           <p style="margin-top:14px;max-width:260px">${W[6]}</p><p style="margin-top:10px"><a class="mail" href="mailto:contact@halewoodsystems.com">contact@halewoodsystems.com</a></p></div>
         <div><h4>${W[0]}</h4><ul><li><a href="/solder/">Solder</a></li><li><a href="${P}/products/windrova/">Windrova</a></li><li><a href="https://windrova.com/business/">Windrova Business</a></li></ul></div>
         <div><h4>${W[7]}</h4><ul><li><a href="${P}/about/">${W[3]}</a></li><li><a href="${P}/news/">${W2[0]}</a></li><li><a href="${P}/help/">${W2[1]}</a></li><li><a href="${P}/support/">${W[2]}</a></li><li><a href="${P}/contact/">${FT[2]}</a></li><li><a href="https://www.youtube.com/@HalewoodSystems" target="_blank" rel="noopener">YouTube</a></li><li><a href="https://www.instagram.com/halewoodsystems/" target="_blank" rel="noopener">Instagram</a></li><li><a href="https://www.facebook.com/profile.php?id=61597208602727" target="_blank" rel="noopener">Facebook</a></li><li><a href="https://x.com/halewoodsystems" target="_blank" rel="noopener">X</a></li></ul></div>

@@ -144,9 +144,9 @@ footer{border-top:1px solid var(--ln);padding:36px 0;color:var(--mu);font-size:1
     <div class="card rv"><div class="ic">🧊</div><h3 data-i="f2t">Ice, snow and fog</h3><p data-i="f2d">Black ice on wet roads near 0 °C, freezing rain, heavy snow and thick fog, hour by hour.</p></div>
     <div class="card rv"><div class="ic">🕒</div><h3 data-i="f3t">Safest time to leave</h3><p data-i="f3d">Compare departures for the next 24 hours and move your trip to a clear window with one tap.</p></div>
     <div class="card rv"><div class="ic">⏸️</div><h3 data-i="f4t">Fixed delivery time?</h3><p data-i="f4d">Sidegust tells you where to stop and how long to wait, so you skip the danger and still arrive on time.</p></div>
-    <div class="card rv"><div class="ic">🛏️</div><h3 data-i="f5t">EU driving time</h3><p data-i="f5d">45-minute breaks and 11-hour rests planned on the route, with truck parking near every stop.</p></div>
+    <div class="card rv"><div class="ic">🛏️</div><h3 data-i="f5t">Driving-time rules</h3><p data-i="f5d">Breaks and rests planned on the route for EU, USA, Canada, Australia and India rules, with truck parking near every stop.</p></div>
     <div class="card rv"><div class="ic">⛔</div><h3 data-i="f6t">Truck driving bans</h3><p data-i="f6d">Weekend and night bans in Germany, Austria, France, Italy, Switzerland and more.</p></div>
-    <div class="card rv"><div class="ic">📢</div><h3 data-i="f7t">Official warnings</h3><p data-i="f7d">Red, orange and yellow warnings from the national weather services for the regions you cross.</p></div>
+    <div class="card rv"><div class="ic">📢</div><h3 data-i="f7t">Official warnings</h3><p data-i="f7d">Warnings from the national weather services for the regions you cross: Europe (MeteoAlarm), USA (NWS) and Canada.</p></div>
     <div class="card rv"><div class="ic">⛰️</div><h3 data-i="f8t">Profile, radar and wind</h3><p data-i="f8d">Climbs, mountain passes and freezing sections in one chart, with live rain radar and wind on the map.</p></div>
     <div class="card rv"><div class="ic">📄</div><h3 data-i="f9t">Costs, reports, messages</h3><p data-i="f9d">Fuel, CO₂ and tolls, a printable trip report and a ready message for your dispatcher.</p></div>
   </div>
@@ -202,7 +202,7 @@ footer{border-top:1px solid var(--ln);padding:36px 0;color:var(--mu);font-size:1
 <section><div class="w" style="max-width:840px">
   <div class="eye" data-i="faq_e">Questions</div><h2 data-i="faq_t">Good to know</h2>
   <details><summary data-i="q1">Where does the weather come from?</summary><p data-i="a1">From the major weather models (ECMWF, DWD ICON, NOAA GFS and others), updated many times a day, and official warnings from MeteoAlarm.</p></details>
-  <details><summary data-i="q2">Does it work outside Europe?</summary><p data-i="a2">Yes. Routes and weather work in most of the world. Truck bans and EU driving rules are for Europe.</p></details>
+  <details><summary data-i="q2">Does it work outside Europe?</summary><p data-i="a2">Yes. Weather, truck routes, parking and costs work worldwide. Driving-time rules follow the EU, USA, Canada, Australia or India, official warnings cover Europe, the USA and Canada, and truck bans cover Europe.</p></details>
   <details><summary data-i="q3">Is the route planned for trucks?</summary><p data-i="a3">Yes. It respects height and weight limits and dangerous-goods rules from OpenStreetMap where they are known.</p></details>
   <details><summary data-i="q4">Can I trust it 100%?</summary><p data-i="a4">No forecast is perfect. Sidegust is a planning aid: official warnings and your own judgement always come first.</p></details>
 </div></section>
@@ -214,7 +214,7 @@ footer{border-top:1px solid var(--ln);padding:36px 0;color:var(--mu);font-size:1
   <div style="display:flex;gap:16px;flex-wrap:wrap"><a href="#features" data-i="nav_f">Features</a><a href="#pricing" data-i="nav_p">Pricing</a><a href="mailto:support@halewoodsystems.com" data-i="sup2">Email</a><a href="/sidegust/routes/" data-i="nav_r">Truck routes</a><a href="/legal/privacy/" data-i="priv">Privacy</a><a href="/legal/terms/" data-i="terms">Terms</a></div>
   <div style="width:100%;font-size:12.5px" data-i="disc">Weather data: Open-Meteo (CC BY 4.0). Routing: Valhalla / OpenStreetMap contributors. Planning aid only; official warnings come first.</div>
 </div></footer>
-<script src="/sidegust/i18n.js?v=3"></script>
+<script src="/sidegust/i18n.js?v=4"></script>
 <script>
 document.getElementById('bg').onclick=()=>document.getElementById('nav').classList.toggle('open');
 let load='empty';document.querySelectorAll('#ql button').forEach(b=>b.onclick=()=>{load=b.dataset.v;document.querySelectorAll('#ql button').forEach(x=>x.classList.toggle('on',x===b));});

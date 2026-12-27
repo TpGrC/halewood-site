@@ -17,6 +17,13 @@ R = [
  ("i80-wyoming", "I-80 across Wyoming", "Salt Lake City", 40.7608, -111.891, "Cheyenne", 41.14, -104.8202, "I-80 across southern Wyoming is known for extreme wind. Sections are often closed to light high-profile vehicles, and winter brings blowing snow and black ice."),
  ("i70-colorado", "I-70 through the Rockies", "Denver", 39.7392, -104.9903, "Grand Junction", 39.0639, -108.5506, "I-70 climbs over the Rockies through the Eisenhower Tunnel and Vail Pass, above 3,000 m. Snow, ice and steep grades make it one of the hardest truck routes in the US."),
  ("trans-canada-rogers", "Trans-Canada through Rogers Pass", "Calgary", 51.0447, -114.0719, "Kamloops", 50.6745, -120.3273, "The Trans-Canada Highway crosses the Rockies and Rogers Pass. Heavy snow, avalanche closures and black ice are common in winter."),
+ ("br116-brazil", "BR-116 São Paulo–Curitiba", "São Paulo", -23.5505, -46.6333, "Curitiba", -25.4284, -49.2733, "The Régis Bittencourt highway (BR-116) is one of Brazil's busiest truck routes, with the steep Serra do Cafezal. Heavy tropical rain, fog and slippery roads cause frequent accidents."),
+ ("hume-australia", "Hume Highway Sydney–Melbourne", "Sydney", -33.8688, 151.2093, "Melbourne", -37.8136, 144.9631, "The Hume Highway is Australia's main truck corridor. Strong crosswinds, heavy rain, fog in the ranges and summer bushfire smoke can make it dangerous."),
+ ("n3-south-africa", "N3 Johannesburg–Durban", "Johannesburg", -26.2041, 28.0473, "Durban", -29.8587, 31.0218, "The N3 is South Africa's main freight route to the port of Durban. Van Reenen's Pass brings thick fog, storms and sometimes snow."),
+ ("mumbai-pune", "Mumbai–Pune Expressway", "Mumbai", 19.076, 72.8777, "Pune", 18.5204, 73.8567, "The expressway climbs the Western Ghats. Monsoon rain, landslides and dense fog on the ghat section are the main risks for trucks."),
+ ("mexico-queretaro", "México–Querétaro (57D)", "Mexico City", 19.4326, -99.1332, "Querétaro", 20.5888, -100.3899, "Federal Highway 57D carries much of Mexico's north–south freight. Storms in the rainy season, fog and strong winds on the high plateau are common."),
+ ("istanbul-ankara", "Istanbul–Ankara (O-4)", "Istanbul", 41.0082, 28.9784, "Ankara", 39.9334, 32.8597, "The O-4 motorway and the Bolu mountain section are key truck routes in Turkey. Winter brings snow, ice and fog in the Bolu mountains."),
+ ("los-libertadores", "Paso Los Libertadores", "Santiago", -33.4489, -70.6693, "Mendoza", -32.8895, -68.8458, "The Cristo Redentor crossing links Chile and Argentina over the Andes at more than 3,000 m. Snowstorms often close the pass to trucks in winter."),
 ]
 OUT = 'sidegust/routes'
 os.makedirs(OUT, exist_ok=True)
@@ -47,7 +54,7 @@ def page(slug, name, a, alat, alon, b, blat, blon, txt):
 for r in R:
     os.makedirs(f'{OUT}/{r[0]}', exist_ok=True)
     open(f'{OUT}/{r[0]}/index.html', 'w').write(page(*r))
-idx = page('', 'Truck route weather', 'Europe', 0, 0, 'North America', 0, 0, 'Live crosswind, ice, snow and fog for the main truck corridors and mountain passes.').replace('<a class="b p" href="/sidegust/app/?demo="','<a class="b p" href="/sidegust/app/?demo=1"')
+idx = page('', 'Truck route weather', 'Europe', 0, 0, 'North America', 0, 0, 'Live crosswind, ice, snow and fog for the main truck corridors and mountain passes of the world.').replace('<a class="b p" href="/sidegust/app/?demo="','<a class="b p" href="/sidegust/app/?demo=1"')
 open(f'{OUT}/index.html', 'w').write(idx)
 json.dump({r[0]: {"f": {"lat": r[3], "lon": r[4], "name": r[2]}, "t": {"lat": r[6], "lon": r[7], "name": r[5]}, "n": r[1]} for r in R}, open('sidegust/routes/demos.json', 'w'))
 sm = open('sitemap.xml').read()

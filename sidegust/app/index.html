@@ -79,7 +79,8 @@ h3{font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;
    <div><label class="f">Weight (t)</label><div class="in"><input id="wgt" type="number" step="1" min="3" max="60" value="40"></div></div>
   </div>
   <label class="f">Must arrive by <span style="color:#5b6675">(optional)</span></label><div class="in"><input id="dl" type="datetime-local"></div>
-  <label class="chk"><input type="checkbox" id="brk" checked> Add rest breaks (45 min every 4.5 h driving)</label>
+  <label class="chk"><input type="checkbox" id="brk" checked> EU driving time: 45-min break every 4.5 h, 11-h rest after 9 h</label>
+  <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--mu);font-size:13px">⛽ Fuel and cost settings</summary><div class="row"><div><label class="f">Fuel use (L/100 km)</label><div class="in"><input id="lpk" type="number" step="1" min="10" max="60" placeholder="auto: 25 empty / 33 loaded"></div></div><div><label class="f">Diesel price (€/L)</label><div class="in"><input id="fp" type="number" step="0.01" min="0.5" max="4" placeholder="1.65"></div></div></div></details>
   <button class="btn p" id="go">Check my route</button>
   <div id="res"></div>
  </div>
@@ -110,6 +111,7 @@ $('#unitB').onclick=()=>{S.imp=!S.imp;store.set('imp',S.imp);setUnits();if(S.run
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));$('#planTab').style.display=b.dataset.tab==='plan'?'':'none';$('#routesTab').style.display=b.dataset.tab==='routes'?'':'none';if(b.dataset.tab==='routes')listRoutes();});
 document.querySelectorAll('#load button').forEach(b=>b.onclick=()=>{S.load=b.dataset.v;document.querySelectorAll('#load button').forEach(x=>x.classList.toggle('on',x===b));if(S.run){S.run.load=S.load;analyse(S.run);render(S.run);}});
 /* ---------- departure default ---------- */
+$('#lpk').value=store.get('lpk','')||'';$('#fp').value=store.get('fp','')||'';
 function localISO(d){const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,16);}
 {const d=new Date();d.setMinutes(0,0,0);d.setHours(d.getHours()+1);$('#dep').value=localISO(d);$('#dep').min=localISO(new Date(Date.now()-36e5));$('#dep').max=localISO(new Date(Date.now()+2.5*864e5));}
 /* ---------- geocoding (Photon / OSM) ---------- */
@@ -133,7 +135,7 @@ function poly6(s){let i=0,la=0,lo=0;const o=[];while(i<s.length){let b,sh=0,r=0;
 async function route(a,b,h,w){
   for(const rad of [2000,6000]){try{const q={locations:[{lat:a.lat,lon:a.lon,radius:rad},{lat:b.lat,lon:b.lon,radius:rad}],costing:'truck',costing_options:{truck:{height:h,weight:w,length:16.5}},units:'kilometers',directions_type:'none',alternates:2};
     const j=await fetch('https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(q))).then(r=>r.json());
-    if(j.trip){const mk=tr=>{let pts=[];tr.legs.forEach(l=>pts=pts.concat(poly6(l.shape)));return{pts,km:tr.summary.length,sec:tr.summary.time,src:'truck'};};const o=mk(j.trip);o.alts=(j.alternates||[]).map(a=>mk(a.trip));return o;}}catch(e){}await new Promise(r=>setTimeout(r,1100));}
+    if(j.trip){const mk=tr=>{let pts=[];tr.legs.forEach(l=>pts=pts.concat(poly6(l.shape)));return{pts,km:tr.summary.length,sec:tr.summary.time,src:'truck',toll:!!tr.summary.has_toll};};const o=mk(j.trip);o.alts=(j.alternates||[]).map(a=>mk(a.trip));return o;}}catch(e){}await new Promise(r=>setTimeout(r,1100));}
   const j=await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson`).then(r=>r.json());
   if(!j.routes||!j.routes[0])throw new Error('No road route found between these places.');
   return{pts:j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]),km:j.routes[0].distance/1000,sec:j.routes[0].duration*1.18,src:'car'};}
@@ -162,7 +164,8 @@ function risk(W,i,head,load){const H=W.hourly;if(i<0||i>=H.time.length)return nu
   if(pr>=8&&sn<0.1)up(2,`Very heavy rain ${pr.toFixed(0)} mm/h`);else if(pr>=3&&sn<0.1)up(1,`Heavy rain ${pr.toFixed(0)} mm/h`);
   return{lv,why:o.sort((a,b)=>b[0]-a[0]),g,cx,wd,t,ws};}
 /* ---------- run a trip for a departure time ---------- */
-function eta(r,frac,depMs){let s=r.sec*frac;if(r.brk)s+=Math.floor(s/(4.5*3600))*2700;return depMs+s*1000;}
+function restAdd(s){let a=0;const n=Math.floor(s/16200);for(let k=1;k<=n;k++){if(k*16200>=s)break;a+=k%2===0?39600:2700;}return a;}
+function eta(r,frac,depMs){let s=r.sec*frac;if(r.brk)s+=restAdd(s);return depMs+s*1000;}
 function evalPause(r,depMs,k0,wH){const t0=Date.parse(r.W[0].hourly.time[0]+':00Z');let worst=0,score=0,miss=false;const per=r.sp.pts.map((p,k)=>{const e=eta(r,p.frac,depMs)+(k>k0?wH*36e5:0),i=Math.round((e-t0)/36e5),x=risk(r.W[k],i,p.head,r.load);if(!x){miss=true;return{e,lv:-1,why:[]};}worst=Math.max(worst,x.lv);score+=x.lv===2?10:x.lv;return{e,...x};});return{per,worst,score,miss,dep:depMs,k0,wH};}
 function evalTrip(r,depMs){const t0=Date.parse(r.W[0].hourly.time[0]+':00Z');let worst=0,score=0,miss=false;const per=r.sp.pts.map((p,k)=>{const e=eta(r,p.frac,depMs),i=Math.round((e-t0)/36e5),x=risk(r.W[k],i,p.head,r.load);if(!x){miss=true;return{e,lv:-1,why:[]};}worst=Math.max(worst,x.lv);score+=x.lv===2?10:x.lv;return{e,...x};});return{per,worst,score,miss,dep:depMs};}
 function analyse(r){r.main=evalTrip(r,r.dep);r.opts=[];const base=r.dep,now=Date.now()-9e5;
@@ -190,12 +193,15 @@ async function render(r){const m=r.main,per=m.per,P=r.sp.pts,st=stretches(per,P)
   const vs=m.worst===0?'No dangerous wind, ice, snow or fog expected on your route at the times you pass.':`${st.filter(s=>s.lv===2).length} danger and ${st.filter(s=>s.lv===1).length} care stretch${st.length>1?'es':''} on your route.`;
   const tip=better?`<p style="margin-top:8px"><b>Safer: leave at ${fmtT(bt.dep)}${new Date(bt.dep).getDate()!==new Date(m.dep).getDate()?' ('+fmtD(bt.dep)+')':''}</b> — ${bt.worst===0?'all clear':bt.worst===1?'only care stretches':'fewer problems'}. <button class="mini" data-dep="${bt.dep}">Use this time</button></p>`:'';
   let h=`<div class="verd v${m.worst}"><h2>${['🟢','🟡','🔴'][m.worst]} ${vt}</h2><p>${vs}</p>${late?`<p style="margin-top:6px;color:#fca5a5">⏰ At this speed you arrive ${Math.floor(late/60)} h ${late%60} m after your deadline.</p>`:''}${tip}</div>${pz}<div id="altBox"></div>
-  <div class="stats"><div><span>Distance</span><b>${dst(r.sp.tot)}</b></div><div><span>Driving${r.brk?' + breaks':''}</span><b>${Math.floor((arr-m.dep)/36e5)} h ${Math.round(((arr-m.dep)/6e4)%60)} m</b></div><div><span>Arrive</span><b>${fmtT(arr)}</b></div></div>
+  <div class="stats"><div><span>Distance</span><b>${dst(r.sp.tot)}</b></div><div><span>Trip${r.brk?' with rests':''}</span><b>${Math.floor((arr-m.dep)/36e5)} h ${Math.round(((arr-m.dep)/6e4)%60)} m</b></div><div><span>Arrive</span><b>${fmtT(arr)}</b></div></div>
   ${r.rt.src==='truck'?`<p style="font-size:12px;color:var(--mu)">🚛 Truck route: avoids roads with height or weight limits below ${$('#hgt').value} m / ${$('#wgt').value} t, so it can be longer than a car route.</p>`:''}${r.rt.src==='car'?'<p style="font-size:12px;color:var(--y)">Truck routing was busy, so this uses a car route with truck speeds. Check height and weight limits yourself.</p>':''}
   <h3>When to leave · next ${r.opts.length} h</h3><div class="dep">${r.opts.map(x=>`<button title="${fmtT(x.dep)} · ${LV[x.worst]}" data-dep="${x.dep}" class="${x.dep===m.dep?'sel':''}" style="background:${COL[x.worst]};opacity:${x.dep===m.dep?1:.75}"></button>`).join('')}</div>
   <div class="dlab"><span>${r.opts[0]?fmtT(r.opts[0].dep):''}</span><span>${r.opts.length>12?fmtT(r.opts[12].dep):''}</span><span>${r.opts.length?fmtT(r.opts[r.opts.length-1].dep):''}</span></div>
-  <h3>On your way</h3><div id="wl">${st.length?'':'<div class="empty">✅ Nothing to watch out for.</div>'}</div>
-  <div class="acts"><button class="btn s" id="save">⭐ Save route</button><button class="btn s" id="park">🅿️ Truck parking on route</button><button class="btn s" id="share">🔗 Share</button>${m.worst?'<button class="btn s" id="msg">📨 Message for dispatcher</button>':''}<button class="btn s" id="mail">📧 Email me before I leave</button></div><div id="extra"></div>`;
+  <div id="bans"></div><h3>On your way</h3><div id="wl">${st.length?'':'<div class="empty">✅ Nothing to watch out for.</div>'}</div>
+  <div class="acts"><button class="btn s" id="save">⭐ Save route</button><button class="btn s" id="park">🅿️ Truck parking on route</button><button class="btn s" id="share">🔗 Share</button>${m.worst?'<button class="btn s" id="msg">📨 Message for dispatcher</button>':''}<button class="btn s" id="mail">📧 Email me before I leave</button></div><div id="extra"></div>
+  <h3>Stops (EU driving time)</h3><div id="stops"></div>
+  <h3>Trip cost</h3><div id="cost"></div>
+  <div class="acts"><button class="btn s" id="rep">📄 Trip report (print / PDF)</button></div>`;
   $('#res').innerHTML=h;
   const wl=$('#wl');
   st.slice(0,12).forEach((s,n)=>{const x=per[s.top],p=P[s.top],d=document.createElement('div');d.className='warn';
@@ -206,6 +212,8 @@ async function render(r){const m=r.main,per=m.per,P=r.sp.pts,st=stretches(per,P)
   $('#res').querySelectorAll('[data-dep]').forEach(b=>b.onclick=()=>{r.dep=+b.dataset.dep;$('#dep').value=localISO(new Date(r.dep));analyse(r);render(r);});
   $('#save').onclick=()=>{const L2=store.get('routes',[]);const nm=prompt('Name for this route (e.g. truck plate or lane):',`${r.f.name.split(',')[0]} → ${r.t.name.split(',')[0]}`);if(!nm)return;L2.push({nm,f:r.f,t:r.t,load:r.load,h:+$('#hgt').value,w:+$('#wgt').value});store.set('routes',L2);$('#save').textContent='✅ Saved';};
   $('#park').onclick=()=>parking(r);
+  extras(r,arr);
+  $('#rep').onclick=()=>report(r);
   if(r.pause){const pp=P[r.pause.k0];placeName(pp.lat,pp.lon).then(n=>{const e=$('#pzn');if(e&&n)e.textContent=' (near '+n+')';});L.circleMarker([pp.lat,pp.lon],{radius:9,color:'#fff',weight:2,fillColor:'#3b82f6',fillOpacity:1}).bindPopup(`<b>⏸ Stop here ~${r.pause.wH} h</b>`).addTo(S.lay);$('#pzp').onclick=()=>parking(r,pp);}
   if(m.worst&&!r._altDone){r._altDone=true;altCheck(r).then(x=>{const b=$('#altBox');if(!x||!b||S.run!==r)return;const dk=Math.round(x.sp.tot-r.sp.tot),dm=Math.round((x.sec-r.sec)/60);
     b.innerHTML=`<div class="verd v${x.main.worst}" style="margin-top:0"><b>🛣️ Another route is safer</b><p style="margin-top:4px">${x.main.worst===0?'All clear':x.main.worst===1?'Only care stretches':'Fewer problems'} · ${dk>=0?'+':''}${dst(dk)} · ${dm>=0?'+':''}${dm} min</p><div class="acts"><button class="btn s" id="useAlt">Use this route</button></div></div>`;
@@ -222,8 +230,43 @@ async function render(r){const m=r.main,per=m.per,P=r.sp.pts,st=stretches(per,P)
         o.textContent=res.ok?'✅ Check your inbox and tap the link to switch it on.':res.error==='max'?'You already have 5 routes on this email.':res.error==='slow'?'Too many tries today. Try tomorrow.':'Could not send. Try again later.';}catch(err){o.textContent='Could not send. Try again later.';}};};
   $('#share').onclick=async()=>{const u=new URL(location.href.split('?')[0]);u.searchParams.set('f',`${r.f.lat.toFixed(4)},${r.f.lon.toFixed(4)},${r.f.name}`);u.searchParams.set('t',`${r.t.lat.toFixed(4)},${r.t.lon.toFixed(4)},${r.t.name}`);u.searchParams.set('l',r.load);
     try{if(navigator.share)await navigator.share({title:'Sidegust route weather',url:u.href});else{await navigator.clipboard.writeText(u.href);$('#share').textContent='✅ Link copied';}}catch(e){}};}
+/* ---------- stops, driving bans, costs, report ---------- */
+const BANS={de:['Germany','Europe/Berlin',(d,h,m)=>d===0&&h<22,'Sundays 00:00–22:00'],at:['Austria','Europe/Vienna',(d,h)=>(d===6&&h>=15)||(d===0&&h<22),'Sat 15:00 – Sun 22:00'],fr:['France','Europe/Paris',(d,h)=>(d===6&&h>=22)||(d===0&&h<22),'Sat 22:00 – Sun 22:00'],
+ it:['Italy','Europe/Rome',(d,h,m)=>d===0&&h>=((m>=6&&m<=9)?7:9)&&h<22,'Sundays from 07:00/09:00 to 22:00'],ch:['Switzerland','Europe/Zurich',(d,h)=>d===0||h>=22||h<5,'nights 22:00–05:00 and all Sunday'],hu:['Hungary','Europe/Budapest',(d,h)=>(d===6&&h>=22)||(d===0&&h<22),'Sat 22:00 – Sun 22:00'],
+ cz:['Czechia','Europe/Prague',(d,h)=>d===0&&h>=13&&h<22,'Sundays 13:00–22:00'],sk:['Slovakia','Europe/Bratislava',(d,h)=>d===0&&h<22,'Sundays 00:00–22:00'],si:['Slovenia','Europe/Ljubljana',(d,h)=>d===0&&h>=8&&h<22,'Sundays 08:00–22:00'],pl:['Poland','Europe/Warsaw',()=>false,'public holidays'],lu:['Luxembourg','Europe/Luxembourg',()=>false,'']};
+const DOW={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+function inTz(ms,tz){const p={};new Intl.DateTimeFormat('en-GB',{timeZone:tz,weekday:'short',hour:'numeric',month:'numeric',hourCycle:'h23'}).formatToParts(new Date(ms)).forEach(x=>p[x.type]=x.value);return[DOW[p.weekday],+p.hour,+p.month];}
+async function countryAt(lat,lon){try{const j=await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}&limit=1`).then(r=>r.json());const p=j.features&&j.features[0]&&j.features[0].properties;return p&&p.countrycode?p.countrycode.toLowerCase():'';}catch(e){return '';}}
+async function extras(r,arr){const P=r.sp.pts,m=r.main;
+  // stops
+  const sb=$('#stops');if(!r.brk){sb.innerHTML='<div class="empty" style="padding:8px">Turn on EU driving time to plan breaks and rests.</div>';}else{const n=Math.floor(r.sec/16200),L2=[];for(let k=1;k<=n;k++){if(k*16200>=r.sec)break;const fr=k*16200/r.sec,i=Math.min(P.length-1,Math.round(fr*(P.length-1))),t=m.dep+(k*16200+restAdd(k*16200-1))*1000;L2.push({k,i,t,rest:k%2===0});}
+    sb.innerHTML=L2.length?L2.map((x,n)=>`<div class="warn" data-st="${x.i}"><span style="font-size:18px">${x.rest?'🛏️':'☕'}</span><div><b>${x.rest?'11-hour daily rest':'45-minute break'}</b><small>${fmtD(x.t)} ${fmtT(x.t)} · km ${Math.round(P[x.i].km)}<span class="sn" data-n="${n}"></span><br><button class="mini" data-pk="${x.i}">🅿️ Truck parking here</button></small></div></div>`).join(''):'<div class="empty" style="padding:8px">No break needed: under 4.5 h of driving.</div>';
+    sb.onclick=e=>{const b=e.target.closest('[data-pk]');if(b){parking(r,P[+b.dataset.pk],b);return;}const w=e.target.closest('[data-st]');if(w){const p=P[+w.dataset.st];map.flyTo([p.lat,p.lon],10);}};
+    L2.forEach((x,n)=>{L.marker([P[x.i].lat,P[x.i].lon],{icon:L.divIcon({className:'',html:`<div style="font-size:17px">${x.rest?'🛏️':'☕'}</div>`,iconSize:[18,18],iconAnchor:[9,9]})}).bindPopup(`<b>${x.rest?'11-hour rest':'45-min break'}</b><br>${fmtT(x.t)}`).addTo(S.lay);if(n<6)placeName(P[x.i].lat,P[x.i].lon).then(nm=>{const el=sb.querySelector(`.sn[data-n="${n}"]`);if(el&&nm)el.textContent=' · near '+nm;});});}
+  // cost
+  const lpk=+$('#lpk').value||(r.load==='loaded'?33:25),fp=+$('#fp').value||1.65;store.set('lpk',$('#lpk').value);store.set('fp',$('#fp').value);const lit=r.sp.tot*lpk/100;
+  $('#cost').innerHTML=`<div class="stats"><div><span>Diesel</span><b>${Math.round(lit)} L</b></div><div><span>Fuel cost</span><b>€${Math.round(lit*fp)}</b></div><div><span>CO₂</span><b>${(lit*2.64/1000).toFixed(2)} t</b></div></div><p style="font-size:12px;color:var(--mu);margin:2px 0">${lpk} L/100 km at €${fp.toFixed(2)}/L.${r.rt.toll?' 💶 This route uses toll roads.':''}</p>`;
+  r.cost={lit,eur:lit*fp,co2:lit*2.64/1000};
+  // driving bans
+  const bx=$('#bans');bx.innerHTML='<p style="font-size:12px;color:var(--mu)">Checking truck driving bans on your way…</p>';
+  const step=Math.max(1,Math.round(P.length/14)),idx=[];for(let i=0;i<P.length;i+=step)idx.push(i);if(idx[idx.length-1]!==P.length-1)idx.push(P.length-1);
+  const cc={};for(const i of idx){cc[i]=await countryAt(P[i].lat,P[i].lon);}
+  const near=k=>{let b=idx[0];for(const i of idx)if(Math.abs(i-k)<Math.abs(b-k))b=i;return cc[b];};
+  const hit={},seen={};m.per.forEach((x,k)=>{const c=near(k);if(!c)return;seen[c]=1;const B=BANS[c];if(!B||!x.e)return;const[d,h,mo]=inTz(x.e,B[1]);if(B[2](d,h,mo)){(hit[c]=hit[c]||{a:k,b:k});hit[c].b=k;}});
+  r.bans=Object.keys(hit).map(c=>({c,n:BANS[c][0],rule:BANS[c][3],t1:m.per[hit[c].a].e,t2:m.per[hit[c].b].e,km:Math.round(P[hit[c].a].km)}));
+  bx.innerHTML=r.bans.length?`<div class="verd v2" style="margin:10px 0"><b>⛔ Truck driving ban on your way</b>${r.bans.map(b=>`<p style="margin-top:6px">${b.n}: you are there ${fmtD(b.t1)} ${fmtT(b.t1)}${b.t2>b.t1?'–'+fmtT(b.t2):''} (km ${b.km}). Trucks over 7.5 t may not drive ${b.rule}.</p>`).join('')}<p style="font-size:12px;margin-top:6px;color:var(--mu)">Holidays, exemptions and local rules can change this. Check the national rules.</p></div>`:Object.keys(seen).some(c=>BANS[c])?'<p style="font-size:12px;color:var(--g)">✅ No weekend/night truck ban at the times you pass.</p>':'';
+  if(r.bans.length&&S.run===r){const v=$('.verd');if(v&&m.worst<2){}}}
+function report(r){const m=r.main,P=r.sp.pts,arr=m.per[m.per.length-1].e,st=stretches(m.per,P),w=window.open('','_blank');if(!w)return;
+  const rows=st.map(s=>{const x=m.per[s.top];return `<tr><td>${s.lv===2?'🔴 Danger':'🟡 Care'}</td><td>${fmtT(m.per[s.a].e)}${s.b>s.a?'–'+fmtT(m.per[s.b].e):''}</td><td>km ${Math.round(P[s.a].km)}${s.b>s.a?'–'+Math.round(P[s.b].km):''}</td><td>${x.why.map(z=>z[1]).join(', ')}</td></tr>`;}).join('')||'<tr><td colspan="4">No dangerous weather expected at the times passed.</td></tr>';
+  w.document.write(`<!doctype html><title>Sidegust trip report</title><style>body{font:14px system-ui;margin:30px;color:#111}h1{margin:0}table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border:1px solid #ccc;padding:6px;text-align:left}small{color:#666}</style>
+  <h1>Sidegust trip report</h1><small>Made ${new Date().toLocaleString('en-GB')} · halewoodsystems.com/sidegust</small>
+  <p><b>${r.f.name}</b> → <b>${r.t.name}</b> · ${r.load} truck · ${dst(r.sp.tot)}<br>Departure ${fmtD(m.dep)} ${fmtT(m.dep)} · Arrival about ${fmtD(arr)} ${fmtT(arr)}${r.brk?' (with EU breaks and rests)':''}</p>
+  <h3>Weather on the route (at the time of passing)</h3><table><tr><th>Level</th><th>Time</th><th>Where</th><th>What</th></tr>${rows}</table>
+  ${r.bans&&r.bans.length?'<h3>Truck driving bans</h3><ul>'+r.bans.map(b=>`<li>${b.n}: ${fmtD(b.t1)} ${fmtT(b.t1)} — ban ${b.rule}</li>`).join('')+'</ul>':''}
+  ${r.cost?`<h3>Cost estimate</h3><p>Diesel ${Math.round(r.cost.lit)} L · fuel €${Math.round(r.cost.eur)} · CO₂ ${r.cost.co2.toFixed(2)} t${r.rt.toll?' · toll roads on route':''}</p>`:''}
+  <p><small>Forecast data: Open-Meteo (CC BY 4.0). Routing: Valhalla / OpenStreetMap. Planning aid; official warnings take priority.</small></p><script>setTimeout(()=>print(),400)<\/script>`);w.document.close();}
 /* ---------- truck parking (OpenStreetMap / Overpass) ---------- */
-async function parking(r,pt){const b=pt?$('#pzp'):$('#park');b.textContent='Searching…';
+async function parking(r,pt,btn){const b=btn||(pt?$('#pzp'):$('#park'));b.textContent='Searching…';
   const step=Math.max(1,Math.floor(r.sp.pts.length/60)),ll=pt?`${pt.lat.toFixed(4)},${pt.lon.toFixed(4)}`:r.sp.pts.filter((p,i)=>i%step===0).map(p=>p.lat.toFixed(4)+','+p.lon.toFixed(4)).join(',');
   const q=`[out:json][timeout:25];(nwr["amenity"="parking"]["hgv"~"yes|designated"](around:${pt?15000:2500},${ll});nwr["highway"="rest_area"](around:${pt?15000:1500},${ll});nwr["amenity"="fuel"]["hgv"~"yes|designated"](around:${pt?15000:1500},${ll}););out center 300;`;
   try{const j=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q)}).then(x=>x.json());

@@ -65,45 +65,45 @@ h3{font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;
 <aside id="side">
 <header>
   <a class="logo" href="/sidegust/"><img src="/sidegust/icon.svg" width="28" height="28" alt=""><span>Sidegust<small>by Halewood Systems</small></span></a>
-  <div class="tabs"><button data-tab="plan" class="on">Trip</button><button data-tab="routes">My routes</button><button id="unitB" title="Units">km</button><button id="acctB" title="Account" style="display:none">👤</button></div>
+  <div class="tabs"><button data-tab="plan" class="on" data-i="a_trip">Trip</button><button data-tab="routes" data-i="a_routes">My routes</button><select id="langS" title="Language" style="background:none;border:1px solid var(--ln);border-radius:9px;color:var(--mu);padding:5px 4px;max-width:72px"></select><button id="unitB" title="Units">km</button><button id="acctB" title="Account" style="display:none">👤</button></div>
 </header>
 <div id="body">
  <div id="loginTab" style="display:none">
-  <h2 style="margin:6px 0 4px;font-size:20px">Weather for your whole truck route</h2>
-  <p style="color:var(--mu);margin:0 0 12px">Crosswind, ice, snow and fog at the hour you pass, the safest time to leave, EU breaks, driving bans and trip costs.</p>
-  <div class="verd v0" style="margin:0 0 12px"><b>Start your 14-day free trial</b><p style="margin-top:4px;font-size:13px">No card needed. Create an account with your email.</p></div>
-  <div class="seg" id="lgT"><button data-m="in" class="on">Sign in</button><button data-m="up">Create account</button></div>
+  <h2 style="margin:6px 0 4px;font-size:20px" data-i="l_h">Weather for your whole truck route</h2>
+  <p style="color:var(--mu);margin:0 0 12px" data-i="l_s">Crosswind, ice, snow and fog at the hour you pass, the safest time to leave, EU breaks, driving bans and trip costs.</p>
+  <div class="verd v0" style="margin:0 0 12px"><b data-i="l_tr">Start your 14-day free trial</b><p style="margin-top:4px;font-size:13px" data-i="l_tr2">No card needed. Create an account with your email.</p></div>
+  <div class="seg" id="lgT"><button data-m="in" class="on" data-i="l_in">Sign in</button><button data-m="up" data-i="l_up">Create account</button></div>
   <form id="lgF" onsubmit="return false">
-  <label class="f">Email</label><div class="in"><input id="lgE" type="email" placeholder="you@company.com" autocomplete="username" required></div>
-  <div id="lgPw"><label class="f">Password</label><div class="in"><input id="lgP" type="password" placeholder="At least 8 characters" autocomplete="current-password" minlength="8"></div></div>
-  <div id="lgC" style="display:none"><label class="f">6-digit code we emailed you</label><div class="in"><input id="lgK" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code"></div></div>
+  <label class="f" data-i="l_e">Email</label><div class="in"><input id="lgE" type="email" placeholder="you@company.com" autocomplete="username" required></div>
+  <div id="lgPw"><label class="f" data-i="l_p">Password</label><div class="in"><input id="lgP" type="password" placeholder="At least 8 characters" autocomplete="current-password" minlength="8"></div></div>
+  <div id="lgC" style="display:none"><label class="f" data-i="l_c">6-digit code we emailed you</label><div class="in"><input id="lgK" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code"></div></div>
   <button class="btn p" id="lgB" type="submit">Sign in</button></form>
-  <button class="mini" id="lgR" style="margin-top:8px">Forgot password?</button>
+  <button class="mini" id="lgR" style="margin-top:8px" data-i="l_fg">Forgot password?</button>
   <p id="lgM" style="color:var(--mu);font-size:13px"></p>
  </div>
  <div id="acctTab" style="display:none"></div>
  <div id="planTab">
-  <label class="f">From</label>
-  <div class="in"><input id="from" placeholder="City, address or depot" autocomplete="off"><div class="sug"></div></div>
-  <button class="mini" id="myLoc" style="margin-top:4px">📍 Use my location</button>
-  <div id="viaW" style="display:none"><label class="f">Stop on the way</label>
+  <label class="f" data-i="a_from">From</label>
+  <div class="in"><input id="from" placeholder="City, address or depot" data-ip="a_pf" autocomplete="off"><div class="sug"></div></div>
+  <button class="mini" id="myLoc" style="margin-top:4px" data-i="a_myloc">📍 Use my location</button>
+  <div id="viaW" style="display:none"><label class="f" data-i="a_stop">Stop on the way</label>
   <div class="in"><input id="via" placeholder="Pick-up or drop on the way" autocomplete="off"><div class="sug"></div></div></div>
-  <button class="mini" id="viaB" style="margin-top:6px">＋ Add a stop on the way</button>
-  <label class="f">To</label>
-  <div class="in"><input id="to" placeholder="City, address or customer" autocomplete="off"><div class="sug"></div></div>
+  <button class="mini" id="viaB" style="margin-top:6px" data-i="a_addstop">＋ Add a stop on the way</button>
+  <label class="f" data-i="a_to">To</label>
+  <div class="in"><input id="to" placeholder="City, address or customer" data-ip="a_pt" autocomplete="off"><div class="sug"></div></div>
   <div class="row">
-   <div><label class="f">Leave at</label><div class="in"><input id="dep" type="datetime-local"></div></div>
-   <div><label class="f">Truck</label><div class="seg" id="load"><button data-v="empty" class="on">Empty</button><button data-v="loaded">Loaded</button></div></div>
+   <div><label class="f" data-i="a_leave">Leave at</label><div class="in"><input id="dep" type="datetime-local"></div></div>
+   <div><label class="f" data-i="a_truck">Truck</label><div class="seg" id="load"><button data-v="empty" class="on" data-i="a_empty">Empty</button><button data-v="loaded" data-i="a_loaded">Loaded</button></div></div>
   </div>
   <div class="row">
-   <div><label class="f">Height (m)</label><div class="in"><input id="hgt" type="number" step="0.1" min="2" max="5" value="4.0"></div></div>
-   <div><label class="f">Weight (t)</label><div class="in"><input id="wgt" type="number" step="1" min="3" max="60" value="40"></div></div>
+   <div><label class="f" data-i="a_h">Height (m)</label><div class="in"><input id="hgt" type="number" step="0.1" min="2" max="5" value="4.0"></div></div>
+   <div><label class="f" data-i="a_w">Weight (t)</label><div class="in"><input id="wgt" type="number" step="1" min="3" max="60" value="40"></div></div>
   </div>
-  <label class="f">Must arrive by <span style="color:#5b6675">(optional)</span></label><div class="in"><input id="dl" type="datetime-local"></div>
-  <label class="chk"><input type="checkbox" id="adr"> Dangerous goods (ADR): avoid restricted tunnels and roads</label>
-  <label class="chk"><input type="checkbox" id="brk" checked> EU driving time: 45-min break every 4.5 h, 11-h rest after 9 h</label>
-  <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--mu);font-size:13px">⛽ Fuel and cost settings</summary><div class="row"><div><label class="f">Fuel use (L/100 km)</label><div class="in"><input id="lpk" type="number" step="1" min="10" max="60" placeholder="auto: 25 empty / 33 loaded"></div></div><div><label class="f">Diesel price (€/L)</label><div class="in"><input id="fp" type="number" step="0.01" min="0.5" max="4" placeholder="1.65"></div></div></div></details>
-  <button class="btn p" id="go">Check my route</button>
+  <label class="f"><span data-i="a_dl">Must arrive by</span> <span style="color:#5b6675" data-i="a_opt">(optional)</span></label><div class="in"><input id="dl" type="datetime-local"></div>
+  <label class="chk"><input type="checkbox" id="adr"> <span data-i="a_adr">Dangerous goods (ADR): avoid restricted tunnels and roads</span></label>
+  <label class="chk"><input type="checkbox" id="brk" checked> <span data-i="a_eu">EU driving time: 45-min break every 4.5 h, 11-h rest after 9 h</span></label>
+  <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--mu);font-size:13px" data-i="a_fuel">⛽ Fuel and cost settings</summary><div class="row"><div><label class="f">Fuel use (L/100 km)</label><div class="in"><input id="lpk" type="number" step="1" min="10" max="60" placeholder="auto: 25 empty / 33 loaded"></div></div><div><label class="f">Diesel price (€/L)</label><div class="in"><input id="fp" type="number" step="0.01" min="0.5" max="4" placeholder="1.65"></div></div></div></details>
+  <button class="btn p" id="go" data-i="a_go">Check my route</button>
   <div id="res"></div>
  </div>
  <div id="routesTab" style="display:none">
@@ -118,12 +118,14 @@ h3{font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;
 <div style="position:absolute;right:10px;top:10px;z-index:500;display:flex;flex-direction:column;gap:6px"><button class="btn s" id="radB">🌧️ Radar</button><button class="btn s" id="windB">💨 Wind</button></div>
 <div class="lg"><span><i style="background:var(--g)"></i>OK</span><span><i style="background:var(--y)"></i>Care</span><span><i style="background:var(--r)"></i>Danger</span></div></div>
 </div>
-<button class="askb" id="askB" style="display:none">💬 Ask Sidegust</button>
+<button class="askb" id="askB" style="display:none" data-i="ask">💬 Ask Sidegust</button>
 <div class="askp" id="askP"><div style="display:flex;align-items:center;padding:10px 12px;border-bottom:1px solid var(--ln)"><b>💬 Ask Sidegust</b><span style="font-size:11px;color:var(--mu);margin-left:8px">AI assistant</span><button id="askX" style="margin-left:auto;background:none;border:0;font-size:18px;color:var(--mu);cursor:pointer">×</button></div>
 <div class="ms" id="askM"><div class="m a">Hi! Ask me about your trip, the weather on the route, breaks, driving bans or your account. Any language.</div></div>
 <form id="askF"><input id="askI" placeholder="e.g. Is it safe to drive empty tonight?" maxlength="600" autocomplete="off"><button class="btn s" style="background:var(--ac);color:#1a1200;border:0;font-weight:800">Send</button></form></div>
+<script src="/sidegust/i18n.js?v=2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
+const T=(k,en)=>window.SGI?SGI.t(k,en):en;
 const $=s=>document.querySelector(s),COL=['#22c55e','#facc15','#ef4444'],LV=['OK','Care','Danger'];
 const store={get(k,d){try{const v=localStorage.getItem('sg_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('sg_'+k,JSON.stringify(v));}catch(e){}}};
 const S={from:null,to:null,load:'empty',imp:store.get('imp',false),run:null,lay:null,park:null};
@@ -189,14 +191,14 @@ const LIM={empty:[45,60],loaded:[60,80]};
 function risk(W,i,head,load){const H=W.hourly;if(i<0||i>=H.time.length)return null;
   const g=H.wind_gusts_10m[i]||0,ws=H.wind_speed_10m[i]||0,wd=H.wind_direction_10m[i]||0,t=H.temperature_2m[i],pr=H.precipitation[i]||0,sn=H.snowfall[i]||0,vis=H.visibility[i],wc=H.weather_code[i];
   const ang=Math.abs(Math.sin(rad(wd-head))),cx=g*ang,L=LIM[load],o=[];let lv=0;const up=(l,txt)=>{lv=Math.max(lv,l);o.push([l,txt]);};
-  if(cx>=L[1])up(2,`Crosswind gusts ${spd(cx)}`);else if(cx>=L[0])up(1,`Crosswind gusts ${spd(cx)}`);
-  if(g>=95)up(2,`Storm gusts ${spd(g)}`);else if(g>=75&&cx<L[0])up(1,`Strong gusts ${spd(g)}`);
+  if(cx>=L[1])up(2,`${T('r_cx','Crosswind gusts')} ${spd(cx)}`);else if(cx>=L[0])up(1,`${T('r_cx','Crosswind gusts')} ${spd(cx)}`);
+  if(g>=95)up(2,`${T('r_st','Storm gusts')} ${spd(g)}`);else if(g>=75&&cx<L[0])up(1,`${T('r_sg','Strong gusts')} ${spd(g)}`);
   const prev=[1,2,3].reduce((s,k)=>s+((H.precipitation[i-k])||0),0);
-  if(wc===56||wc===57||wc===66||wc===67)up(2,'Freezing rain: glazed roads');
-  else if(t!=null&&t<=0.5&&sn<0.05&&(pr>=0.1||prev>=0.3))up(2,`Black ice risk (${Math.round(t)}°C, wet road)`);
-  if(sn>=1)up(2,`Heavy snow ${sn.toFixed(1)} cm/h`);else if(sn>=0.1)up(1,'Snow on the road');
-  if(vis!=null&&vis<200)up(2,`Thick fog (${Math.round(vis)} m)`);else if(vis!=null&&vis<1000)up(1,`Fog (${Math.round(vis)} m)`);
-  if(pr>=8&&sn<0.1)up(2,`Very heavy rain ${pr.toFixed(0)} mm/h`);else if(pr>=3&&sn<0.1)up(1,`Heavy rain ${pr.toFixed(0)} mm/h`);
+  if(wc===56||wc===57||wc===66||wc===67)up(2,T('r_fz','Freezing rain: glazed roads'));
+  else if(t!=null&&t<=0.5&&sn<0.05&&(pr>=0.1||prev>=0.3))up(2,`${T('r_ice','Black ice risk')} (${Math.round(t)}°C)`);
+  if(sn>=1)up(2,`${T('r_hs','Heavy snow')} ${sn.toFixed(1)} cm/h`);else if(sn>=0.1)up(1,T('r_sn','Snow on the road'));
+  if(vis!=null&&vis<200)up(2,`${T('r_tf','Thick fog')} (${Math.round(vis)} m)`);else if(vis!=null&&vis<1000)up(1,`${T('r_fg','Fog')} (${Math.round(vis)} m)`);
+  if(pr>=8&&sn<0.1)up(2,`${T('r_vhr','Very heavy rain')} ${pr.toFixed(0)} mm/h`);else if(pr>=3&&sn<0.1)up(1,`${T('r_hr','Heavy rain')} ${pr.toFixed(0)} mm/h`);
   return{lv,why:o.sort((a,b)=>b[0]-a[0]),g,cx,wd,t,ws};}
 /* ---------- run a trip for a departure time ---------- */
 function restAdd(s){let a=0;const n=Math.floor(s/16200);for(let k=1;k<=n;k++){if(k*16200>=s)break;a+=k%2===0?39600:2700;}return a;}
@@ -225,19 +227,19 @@ async function render(r){const m=r.main,per=m.per,P=r.sp.pts,st=stretches(per,P)
   const bt=r.best,better=bt&&bt.score<m.score&&bt.dep!==m.dep;
   const late=r.dl&&arr>r.dl?Math.round((arr-r.dl)/6e4):0;
   const pz=r.pause?`<div class="verd" style="background:#0d1218;border-color:#334155;margin-top:0"><b>⏸ Can't change your start time?</b><p style="margin-top:4px">Stop before km ${Math.round(P[r.pause.k0].km)}<span id="pzn"></span> for about <b>${r.pause.wH} h</b>, then go on: ${r.pause.worst===0?'all clear':r.pause.worst===1?'only care stretches':'fewer problems'}. You arrive about <b>${fmtT(r.pause.per[r.pause.per.length-1].e)}</b>${r.dl?(r.pause.per[r.pause.per.length-1].e<=r.dl?' — still on time ✅':''):''}.</p><div class="acts"><button class="btn s" id="pzp">🅿️ Truck parking there</button></div></div>`:'';
-  const vt=m.worst===2?'Dangerous on this route':m.worst===1?'Drive with care':'Good to go';
+  const vt=m.worst===2?T('v2','Dangerous on this route'):m.worst===1?T('v1','Drive with care'):T('v0','Good to go');
   const vs=m.worst===0?'No dangerous wind, ice, snow or fog expected on your route at the times you pass.':`${st.filter(s=>s.lv===2).length} danger and ${st.filter(s=>s.lv===1).length} care stretch${st.length>1?'es':''} on your route.`;
   const tip=better?`<p style="margin-top:8px"><b>Safer: leave at ${fmtT(bt.dep)}${new Date(bt.dep).getDate()!==new Date(m.dep).getDate()?' ('+fmtD(bt.dep)+')':''}</b> — ${bt.worst===0?'all clear':bt.worst===1?'only care stretches':'fewer problems'}. <button class="mini" data-dep="${bt.dep}">Use this time</button></p>`:'';
   let h=`<div class="verd v${m.worst}"><h2>${['🟢','🟡','🔴'][m.worst]} ${vt}</h2><p>${vs}</p>${late?`<p style="margin-top:6px;color:#fca5a5">⏰ At this speed you arrive ${Math.floor(late/60)} h ${late%60} m after your deadline.</p>`:''}${tip}</div>${pz}<div id="altBox"></div>
-  <div class="stats"><div><span>Distance</span><b>${dst(r.sp.tot)}</b></div><div><span>Trip${r.brk?' with rests':''}</span><b>${Math.floor((arr-m.dep)/36e5)} h ${Math.round(((arr-m.dep)/6e4)%60)} m</b></div><div><span>Arrive</span><b>${fmtT(arr)}</b></div></div>
+  <div class="stats"><div><span>${T('s_dist','Distance')}</span><b>${dst(r.sp.tot)}</b></div><div><span>${r.brk?T('s_trip','Trip with rests'):T('s_trip0','Trip')}</span><b>${Math.floor((arr-m.dep)/36e5)} h ${Math.round(((arr-m.dep)/6e4)%60)} m</b></div><div><span>${T('s_arr','Arrive')}</span><b>${fmtT(arr)}</b></div></div>
   ${r.rt.src==='truck'?`<p style="font-size:12px;color:var(--mu)">🚛 Truck route: avoids roads with height or weight limits below ${$('#hgt').value} m / ${$('#wgt').value} t, so it can be longer than a car route.</p>`:''}${r.rt.src==='car'?'<p style="font-size:12px;color:var(--y)">Truck routing was busy, so this uses a car route with truck speeds. Check height and weight limits yourself.</p>':''}
-  <h3>When to leave · next ${r.opts.length} h</h3><div class="dep">${r.opts.map(x=>`<button title="${fmtT(x.dep)} · ${LV[x.worst]}" data-dep="${x.dep}" class="${x.dep===m.dep?'sel':''}" style="background:${COL[x.worst]};opacity:${x.dep===m.dep?1:.75}"></button>`).join('')}</div>
+  <h3>${T('h_when','When to leave')} · ${r.opts.length} h</h3><div class="dep">${r.opts.map(x=>`<button title="${fmtT(x.dep)} · ${LV[x.worst]}" data-dep="${x.dep}" class="${x.dep===m.dep?'sel':''}" style="background:${COL[x.worst]};opacity:${x.dep===m.dep?1:.75}"></button>`).join('')}</div>
   <div class="dlab"><span>${r.opts[0]?fmtT(r.opts[0].dep):''}</span><span>${r.opts.length>12?fmtT(r.opts[12].dep):''}</span><span>${r.opts.length?fmtT(r.opts[r.opts.length-1].dep):''}</span></div>
-  <div id="offw"></div><div id="bans"></div><h3>Route profile</h3><div id="prof" style="position:relative"><canvas id="pc" height="150" style="width:100%;height:150px;display:block;background:#0b0f14;border:1px solid var(--ln);border-radius:10px"></canvas><div id="pinfo" style="font-size:12px;color:var(--mu);margin-top:4px"></div></div><h3>On your way</h3><div id="wl">${st.length?'':'<div class="empty">✅ Nothing to watch out for.</div>'}</div>
-  <div class="acts"><button class="btn s" id="save">⭐ Save route</button><button class="btn s" id="park">🅿️ Truck parking on route</button><button class="btn s" id="share">🔗 Share</button>${m.worst?'<button class="btn s" id="msg">📨 Message for dispatcher</button>':''}<button class="btn s" id="mail">📧 Email me before I leave</button></div><div id="extra"></div>
-  <h3>Stops (EU driving time)</h3><div id="stops"></div>
-  <h3>Trip cost</h3><div id="cost"></div>
-  <div class="acts"><button class="btn s" id="rep">📄 Trip report (print / PDF)</button></div>`;
+  <div id="offw"></div><div id="bans"></div><h3>${T('h_prof','Route profile')}</h3><div id="prof" style="position:relative"><canvas id="pc" height="150" style="width:100%;height:150px;display:block;background:#0b0f14;border:1px solid var(--ln);border-radius:10px"></canvas><div id="pinfo" style="font-size:12px;color:var(--mu);margin-top:4px"></div></div><h3>${T('h_way','On your way')}</h3><div id="wl">${st.length?'':'<div class="empty">✅ '+T('nothing','Nothing to watch out for.')+'</div>'}</div>
+  <div class="acts"><button class="btn s" id="save">⭐ ${T('b_save','Save route')}</button><button class="btn s" id="park">🅿️ ${T('b_park','Truck parking on route')}</button><button class="btn s" id="share">🔗 ${T('b_share','Share')}</button>${m.worst?'<button class="btn s" id="msg">📨 '+T('b_msg','Message for dispatcher')+'</button>':''}<button class="btn s" id="mail">📧 ${T('b_mail','Email me before I leave')}</button></div><div id="extra"></div>
+  <h3>${T('h_stops','Stops (EU driving time)')}</h3><div id="stops"></div>
+  <h3>${T('h_cost','Trip cost')}</h3><div id="cost"></div>
+  <div class="acts"><button class="btn s" id="rep">📄 ${T('b_rep','Trip report (print / PDF)')}</button></div>`;
   $('#res').innerHTML=h;
   const wl=$('#wl');
   st.slice(0,12).forEach((s,n)=>{const x=per[s.top],p=P[s.top],d=document.createElement('div');d.className='warn';
@@ -347,7 +349,7 @@ const DEMO={f:{lat:48.1374,lon:11.5755,name:'Munich, Germany'},t:{lat:45.4642,lo
 async function boot(){if(new URLSearchParams(location.search).get('demo')==='1'){S.demo=true;show('planTab');document.querySelector('.tabs').style.visibility='hidden';const b=document.createElement('div');b.className='verd v1';b.style.margin='0 0 12px';b.innerHTML='<b>Live demo: Munich → Milan</b><p style="margin-top:4px;font-size:13px">Real weather, right now. To check your own routes, <a href="/sidegust/app/" style="color:var(--ac)">create a free account</a> (14-day trial).</p>';$('#planTab').prepend(b);['from','to','via'].forEach(id=>$('#'+id).disabled=true);setTimeout(go,50);return false;}if(!store.get('sess','')){needLogin();return false;}const r=await post('me',{}).catch(()=>null);if(!r||r.st===401||!r.ok){store.set('sess','');needLogin();return false;}setAcct(r);return true;}
 S.lm='in';S.lstep=0;
 function lgMode(m){S.lm=m;S.lstep=0;document.querySelectorAll('#lgT button').forEach(b=>b.classList.toggle('on',b.dataset.m===m||(m==='reset'&&false)));$('#lgC').style.display='none';$('#lgPw').style.display='';$('#lgM').textContent='';
-  $('#lgP').autocomplete=m==='in'?'current-password':'new-password';$('#lgP').placeholder=m==='in'?'Your password':m==='reset'?'New password (8+ characters)':'Choose a password (8+ characters)';$('#lgB').textContent=m==='in'?'Sign in':m==='up'?'Create account':'Set new password';$('#lgR').style.display=m==='in'?'':'none';}
+  $('#lgP').autocomplete=m==='in'?'current-password':'new-password';$('#lgP').placeholder=m==='in'?'Your password':m==='reset'?'New password (8+ characters)':'Choose a password (8+ characters)';$('#lgB').textContent=m==='in'?T('l_in','Sign in'):m==='up'?T('l_up','Create account'):T('l_set','Set new password');$('#lgR').style.display=m==='in'?'':'none';}
 document.querySelectorAll('#lgT button').forEach(b=>b.onclick=()=>lgMode(b.dataset.m));
 $('#lgR').onclick=()=>{lgMode('reset');$('#lgM').textContent='Type your email and a new password. We will email you a code.';};
 function loggedIn(r){store.set('sess',r.session);setAcct(r);show('planTab');if(S.pending){S.pending=false;go();}}
@@ -386,7 +388,7 @@ $('#askF').onsubmit=async e=>{e.preventDefault();const q=$('#askI').value.trim()
   const r=await post('ask',{q,ctx:tripCtx(),hist:S.hist}).catch(()=>({}));
   if(r.ok){w.textContent=r.a;S.hist.push({r:'u',t:q},{r:'a',t:r.a});S.hist=S.hist.slice(-8);}else w.textContent=r.error==='limit'?'You reached today\'s question limit. Pro gives you many more.':r.st===401?'Please sign in again.':'Sorry, I could not answer now. Try again.';};
 /* ---------- go ---------- */
-async function go(){if(S.demo){S.from=DEMO.f;S.to=DEMO.t;$('#from').value=DEMO.f.name;$('#to').value=DEMO.t.name;}else{if(!S.acct){S.pending=true;needLogin();return;}if(!(await allowed())){$('#res').innerHTML=upgradeHTML()+'<p class="empty" style="padding:6px">Free plan: 1 route check per day.</p>';return;}}const res=$('#res');res.innerHTML='<div class="spin"></div><p style="text-align:center;color:var(--mu)">Planning the truck route and reading the weather for every part of it…</p>';S.fitted=false;
+async function go(){if(S.demo){S.from=DEMO.f;S.to=DEMO.t;$('#from').value=DEMO.f.name;$('#to').value=DEMO.t.name;}else{if(!S.acct){S.pending=true;needLogin();return;}if(!(await allowed())){$('#res').innerHTML=upgradeHTML()+'<p class="empty" style="padding:6px">Free plan: 1 route check per day.</p>';return;}}const res=$('#res');res.innerHTML='<div class="spin"></div><p style="text-align:center;color:var(--mu)">'+T('spin','Planning the truck route and reading the weather for every part of it…')+'</p>';S.fitted=false;
   try{if(!S.from&&$('#from').value.trim())S.from=await geocode($('#from').value.trim());if(!S.to&&$('#to').value.trim())S.to=await geocode($('#to').value.trim());
     if(!S.from||!S.to){res.innerHTML='<p class="empty">Type a start and a destination.</p>';return;}
     const dep=new Date($('#dep').value).getTime()||Date.now();
@@ -410,6 +412,7 @@ $('#checkAll').onclick=async()=>{const cs=[...document.querySelectorAll('#rlist 
 (function(){const q=new URLSearchParams(location.search),pf=s=>{if(!s)return null;const a=s.split(',');return{lat:+a[0],lon:+a[1],name:a.slice(2).join(',')||'Point'};};
   const f=pf(q.get('f')),t=pf(q.get('t'));if(!f&&q.get('from'))$('#from').value=q.get('from');if(!t&&q.get('to'))$('#to').value=q.get('to');const byName=!f&&!t&&q.get('from')&&q.get('to');if(q.get('l')==='loaded')document.querySelector('#load [data-v="loaded"]').click();
   boot().then(ok=>{if(f&&t){S.from=f;S.to=t;$('#from').value=f.name;$('#to').value=t.name;if(ok)go();else S.pending=true;}else if(byName){if(ok)go();else S.pending=true;}});})();
+if(window.SGI){SGI.mount($('#langS'));SGI.onchange=()=>{if(S.run){analyse(S.run);render(S.run);}};}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sidegust/app/sw.js').catch(()=>{}));
 </script>
 </body>

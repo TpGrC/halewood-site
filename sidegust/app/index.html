@@ -52,6 +52,10 @@ h3{font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;
 .pin{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
 .lg{position:absolute;right:10px;bottom:24px;z-index:500;background:rgba(17,22,29,.92);border:1px solid var(--ln);border-radius:10px;padding:6px 10px;font-size:12px;display:flex;gap:10px}
 .lg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.askb{position:fixed;right:16px;bottom:16px;z-index:1500;background:var(--ac);color:#1a1200;border:0;border-radius:24px;padding:11px 16px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer}
+.askp{position:fixed;right:16px;bottom:70px;z-index:1500;width:min(380px,calc(100vw - 32px));height:min(520px,70vh);background:var(--pn);border:1px solid var(--ln);border-radius:16px;display:none;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.askp .ms{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}.askp .m{max-width:88%;padding:8px 11px;border-radius:12px;white-space:pre-wrap}.askp .u{align-self:flex-end;background:#1f2937}.askp .a{align-self:flex-start;background:#0b0f14;border:1px solid var(--ln)}
+.askp form{display:flex;gap:6px;padding:10px;border-top:1px solid var(--ln)}.askp input{flex:1;background:#0b0f14;border:1px solid var(--ln);border-radius:10px;padding:9px 11px;outline:none}
 .empty{color:var(--mu);text-align:center;padding:24px 8px}
 @media(max-width:820px){#app{grid-template-columns:1fr;grid-template-rows:42vh 1fr}#mapw{order:1}#side{order:2;border-right:0;border-top:1px solid var(--ln)}}
 </style>
@@ -109,6 +113,10 @@ h3{font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;
 <div id="mapw" style="position:relative;min-height:0"><div id="map"></div>
 <div class="lg"><span><i style="background:var(--g)"></i>OK</span><span><i style="background:var(--y)"></i>Care</span><span><i style="background:var(--r)"></i>Danger</span></div></div>
 </div>
+<button class="askb" id="askB" style="display:none">💬 Ask Sidegust</button>
+<div class="askp" id="askP"><div style="display:flex;align-items:center;padding:10px 12px;border-bottom:1px solid var(--ln)"><b>💬 Ask Sidegust</b><span style="font-size:11px;color:var(--mu);margin-left:8px">AI assistant</span><button id="askX" style="margin-left:auto;background:none;border:0;font-size:18px;color:var(--mu);cursor:pointer">×</button></div>
+<div class="ms" id="askM"><div class="m a">Hi! Ask me about your trip, the weather on the route, breaks, driving bans or your account. Any language.</div></div>
+<form id="askF"><input id="askI" placeholder="e.g. Is it safe to drive empty tonight?" maxlength="600" autocomplete="off"><button class="btn s" style="background:var(--ac);color:#1a1200;border:0;font-weight:800">Send</button></form></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),COL=['#22c55e','#facc15','#ef4444'],LV=['OK','Care','Danger'];
@@ -293,7 +301,7 @@ const API='https://windrova-api.thomaslipknot1.workers.dev/sg/',PRO_URL='';
 const post=(op,b)=>fetch(API+op,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({session:store.get('sess',''),...b})}).then(async r=>({st:r.status,...(await r.json().catch(()=>({})))}));
 function show(tab){['loginTab','acctTab','planTab','routesTab'].forEach(id=>$('#'+id).style.display=id===tab?'':'none');document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab+'Tab'===tab));}
 function acctLabel(){const a=S.acct;if(!a)return;const b=$('#acctB');b.style.display='';const d=Math.max(0,Math.ceil((a.trialEnd-Date.now())/864e5));b.textContent=a.pro?'⭐ Pro':a.trial?`Trial · ${d}d`:'Upgrade';b.style.color=a.active?'':'var(--ac)';}
-function setAcct(a){S.acct=a;acctLabel();if(Array.isArray(a.routes)&&a.routes.length)store.set('routes',a.routes);document.querySelector('.tabs').style.visibility='visible';}
+function setAcct(a){S.acct=a;acctLabel();$('#askB').style.display='';if(Array.isArray(a.routes)&&a.routes.length)store.set('routes',a.routes);document.querySelector('.tabs').style.visibility='visible';}
 async function syncRoutes(){if(S.acct)post('routes',{routes:store.get('routes',[])}).catch(()=>{});}
 function needLogin(){document.querySelector('.tabs').style.visibility='hidden';show('loginTab');}
 async function boot(){if(!store.get('sess','')){needLogin();return false;}const r=await post('me',{}).catch(()=>null);if(!r||r.st===401||!r.ok){store.set('sess','');needLogin();return false;}setAcct(r);return true;}
@@ -316,9 +324,27 @@ $('#acctB').onclick=()=>{const a=S.acct;if(!a)return;const d=Math.max(0,Math.cei
   $('#acctTab').innerHTML=`<h3 style="margin-top:0">Account</h3><p><b>${a.email}</b><br><span style="color:var(--mu)">${a.pro?'Sidegust Pro is active.':a.trial?`Free trial: ${d} day${d===1?'':'s'} left.`:'Free trial ended: 1 route check per day.'}</span></p>${a.pro?'':upgradeHTML()}
   <label class="f">Have a Pro licence key?</label><div class="in"><input id="pk" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX"></div><button class="btn" id="pkB" style="width:100%;margin-top:8px">Activate</button><p id="pkM" style="font-size:13px;color:var(--mu)"></p>
   <div class="acts"><button class="btn s" id="back">← Back to my trip</button><button class="btn s" id="lo">Log out</button></div>`;show('acctTab');
-  $('#back').onclick=()=>show('planTab');$('#lo').onclick=async()=>{await post('logout',{}).catch(()=>{});store.set('sess','');store.set('routes',[]);S.acct=null;$('#acctB').style.display='none';needLogin();};
+  $('#back').onclick=()=>show('planTab');$('#lo').onclick=async()=>{await post('logout',{}).catch(()=>{});store.set('sess','');store.set('routes',[]);S.acct=null;$('#acctB').style.display='none';$('#askB').style.display='none';$('#askP').style.display='none';needLogin();};
   $('#pkB').onclick=async()=>{const m=$('#pkM');m.textContent='Checking…';const r=await post('pro',{key:$('#pk').value.trim()}).catch(()=>({}));if(r.ok){const me=await post('me',{});setAcct(me);m.textContent='✅ Pro is active. Thank you!';}else m.textContent=r.error==='soon'?'Pro licences open soon.':'This key is not valid or the subscription has ended.';};};
 async function allowed(){if(!S.acct){needLogin();return false;}const r=await post('use',{}).catch(()=>null);if(!r)return true;if(r.st===401){store.set('sess','');needLogin();return false;}return r.allowed!==false;}
+/* ---------- AI assistant ---------- */
+S.hist=[];
+function tripCtx(){const r=S.run;if(!r)return '';const m=r.main,P=r.sp.pts,arr=m.per[m.per.length-1].e,st=stretches(m.per,P);
+  const L2=[`Route: ${r.f.name} -> ${r.t.name}, ${Math.round(r.sp.tot)} km, ${r.load} truck, height ${$('#hgt').value} m, weight ${$('#wgt').value} t.`,`Departure ${fmtD(m.dep)} ${fmtT(m.dep)}, arrival about ${fmtD(arr)} ${fmtT(arr)}${r.brk?' (EU breaks/rests included)':''}. Times are the user's local time.`,
+    `Verdict: ${['Good to go','Drive with care','Dangerous'][m.worst]}.`];
+  st.forEach(z=>{const x=m.per[z.top];L2.push(`${z.lv===2?'DANGER':'CARE'} ${fmtT(m.per[z.a].e)}${z.b>z.a?'-'+fmtT(m.per[z.b].e):''}, km ${Math.round(P[z.a].km)}${z.b>z.a?'-'+Math.round(P[z.b].km):''}: ${x.why.map(w=>w[1]).join(', ')}`);});
+  if(r.best&&r.best.dep!==m.dep&&r.best.score<m.score)L2.push(`Safer departure: ${fmtD(r.best.dep)} ${fmtT(r.best.dep)} (${['all clear','only care','fewer problems'][r.best.worst]}).`);
+  if(r.pause)L2.push(`If start time is fixed: stop before km ${Math.round(P[r.pause.k0].km)} for ${r.pause.wH} h, arrive ${fmtT(r.pause.per[r.pause.per.length-1].e)}.`);
+  if(r.dl)L2.push(`Must arrive by ${fmtD(r.dl)} ${fmtT(r.dl)}.`);
+  if(r.bans&&r.bans.length)r.bans.forEach(b=>L2.push(`Truck ban: ${b.n} ${b.rule}; user is there ${fmtD(b.t1)} ${fmtT(b.t1)}.`));
+  if(r.cost)L2.push(`Diesel ${Math.round(r.cost.lit)} L, fuel about €${Math.round(r.cost.eur)}, CO2 ${r.cost.co2.toFixed(2)} t${r.rt.toll?', toll roads':''}.`);
+  return L2.join('\n');}
+function addMsg(t,who){const d=document.createElement('div');d.className='m '+who;d.textContent=t;$('#askM').appendChild(d);$('#askM').scrollTop=1e6;return d;}
+$('#askB').onclick=()=>{const p=$('#askP');p.style.display=p.style.display==='flex'?'none':'flex';if(p.style.display==='flex')$('#askI').focus();};
+$('#askX').onclick=()=>$('#askP').style.display='none';
+$('#askF').onsubmit=async e=>{e.preventDefault();const q=$('#askI').value.trim();if(!q)return;$('#askI').value='';addMsg(q,'u');const w=addMsg('…','a');
+  const r=await post('ask',{q,ctx:tripCtx(),hist:S.hist}).catch(()=>({}));
+  if(r.ok){w.textContent=r.a;S.hist.push({r:'u',t:q},{r:'a',t:r.a});S.hist=S.hist.slice(-8);}else w.textContent=r.error==='limit'?'You reached today\'s question limit. Pro gives you many more.':r.st===401?'Please sign in again.':'Sorry, I could not answer now. Try again.';};
 /* ---------- go ---------- */
 async function go(){if(!S.acct){S.pending=true;needLogin();return;}if(!(await allowed())){$('#res').innerHTML=upgradeHTML()+'<p class="empty" style="padding:6px">Free plan: 1 route check per day.</p>';return;}const res=$('#res');res.innerHTML='<div class="spin"></div><p style="text-align:center;color:var(--mu)">Planning the truck route and reading the weather for every part of it…</p>';S.fitted=false;
   try{if(!S.from&&$('#from').value.trim())S.from=await geocode($('#from').value.trim());if(!S.to&&$('#to').value.trim())S.to=await geocode($('#to').value.trim());

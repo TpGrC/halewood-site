@@ -248,6 +248,7 @@ async function render(r){const m=r.main,per=m.per,P=r.sp.pts,st=stretches(per,P)
   $('#res').querySelectorAll('[data-dep]').forEach(b=>b.onclick=()=>{r.dep=+b.dataset.dep;$('#dep').value=localISO(new Date(r.dep));analyse(r);render(r);});
   $('#save').onclick=()=>{const L2=store.get('routes',[]);const nm=prompt('Name for this route (e.g. truck plate or lane):',`${r.f.name.split(',')[0]} → ${r.t.name.split(',')[0]}`);if(!nm)return;L2.push({nm,f:r.f,t:r.t,load:r.load,h:+$('#hgt').value,w:+$('#wgt').value});store.set('routes',L2);syncRoutes();$('#save').textContent='✅ Saved';};
   $('#park').onclick=()=>parking(r);
+  if(S.demo){['save','mail','msg'].forEach(id=>{const e=$('#'+id);if(e)e.style.display='none';});}
   extras(r,arr);windLayer();
   $('#rep').onclick=()=>report(r);
   if(r.pause){const pp=P[r.pause.k0];placeName(pp.lat,pp.lon).then(n=>{const e=$('#pzn');if(e&&n)e.textContent=' (near '+n+')';});L.circleMarker([pp.lat,pp.lon],{radius:9,color:'#fff',weight:2,fillColor:'#3b82f6',fillOpacity:1}).bindPopup(`<b>⏸ Stop here ~${r.pause.wH} h</b>`).addTo(S.lay);$('#pzp').onclick=()=>parking(r,pp);}
@@ -342,7 +343,8 @@ function acctLabel(){const a=S.acct;if(!a)return;const b=$('#acctB');b.style.dis
 function setAcct(a){S.acct=a;acctLabel();$('#askB').style.display='';if(Array.isArray(a.routes)&&a.routes.length)store.set('routes',a.routes);document.querySelector('.tabs').style.visibility='visible';}
 async function syncRoutes(){if(S.acct)post('routes',{routes:store.get('routes',[])}).catch(()=>{});}
 function needLogin(){document.querySelector('.tabs').style.visibility='hidden';show('loginTab');}
-async function boot(){if(!store.get('sess','')){needLogin();return false;}const r=await post('me',{}).catch(()=>null);if(!r||r.st===401||!r.ok){store.set('sess','');needLogin();return false;}setAcct(r);return true;}
+const DEMO={f:{lat:48.1374,lon:11.5755,name:'Munich, Germany'},t:{lat:45.4642,lon:9.19,name:'Milan, Italy'}};
+async function boot(){if(new URLSearchParams(location.search).get('demo')==='1'){S.demo=true;show('planTab');document.querySelector('.tabs').style.visibility='hidden';const b=document.createElement('div');b.className='verd v1';b.style.margin='0 0 12px';b.innerHTML='<b>Live demo: Munich → Milan</b><p style="margin-top:4px;font-size:13px">Real weather, right now. To check your own routes, <a href="/sidegust/app/" style="color:var(--ac)">create a free account</a> (14-day trial).</p>';$('#planTab').prepend(b);['from','to','via'].forEach(id=>$('#'+id).disabled=true);setTimeout(go,50);return false;}if(!store.get('sess','')){needLogin();return false;}const r=await post('me',{}).catch(()=>null);if(!r||r.st===401||!r.ok){store.set('sess','');needLogin();return false;}setAcct(r);return true;}
 S.lm='in';S.lstep=0;
 function lgMode(m){S.lm=m;S.lstep=0;document.querySelectorAll('#lgT button').forEach(b=>b.classList.toggle('on',b.dataset.m===m||(m==='reset'&&false)));$('#lgC').style.display='none';$('#lgPw').style.display='';$('#lgM').textContent='';
   $('#lgP').autocomplete=m==='in'?'current-password':'new-password';$('#lgP').placeholder=m==='in'?'Your password':m==='reset'?'New password (8+ characters)':'Choose a password (8+ characters)';$('#lgB').textContent=m==='in'?'Sign in':m==='up'?'Create account':'Set new password';$('#lgR').style.display=m==='in'?'':'none';}
@@ -384,7 +386,7 @@ $('#askF').onsubmit=async e=>{e.preventDefault();const q=$('#askI').value.trim()
   const r=await post('ask',{q,ctx:tripCtx(),hist:S.hist}).catch(()=>({}));
   if(r.ok){w.textContent=r.a;S.hist.push({r:'u',t:q},{r:'a',t:r.a});S.hist=S.hist.slice(-8);}else w.textContent=r.error==='limit'?'You reached today\'s question limit. Pro gives you many more.':r.st===401?'Please sign in again.':'Sorry, I could not answer now. Try again.';};
 /* ---------- go ---------- */
-async function go(){if(!S.acct){S.pending=true;needLogin();return;}if(!(await allowed())){$('#res').innerHTML=upgradeHTML()+'<p class="empty" style="padding:6px">Free plan: 1 route check per day.</p>';return;}const res=$('#res');res.innerHTML='<div class="spin"></div><p style="text-align:center;color:var(--mu)">Planning the truck route and reading the weather for every part of it…</p>';S.fitted=false;
+async function go(){if(S.demo){S.from=DEMO.f;S.to=DEMO.t;$('#from').value=DEMO.f.name;$('#to').value=DEMO.t.name;}else{if(!S.acct){S.pending=true;needLogin();return;}if(!(await allowed())){$('#res').innerHTML=upgradeHTML()+'<p class="empty" style="padding:6px">Free plan: 1 route check per day.</p>';return;}}const res=$('#res');res.innerHTML='<div class="spin"></div><p style="text-align:center;color:var(--mu)">Planning the truck route and reading the weather for every part of it…</p>';S.fitted=false;
   try{if(!S.from&&$('#from').value.trim())S.from=await geocode($('#from').value.trim());if(!S.to&&$('#to').value.trim())S.to=await geocode($('#to').value.trim());
     if(!S.from||!S.to){res.innerHTML='<p class="empty">Type a start and a destination.</p>';return;}
     const dep=new Date($('#dep').value).getTime()||Date.now();

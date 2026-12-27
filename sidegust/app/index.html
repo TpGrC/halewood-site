@@ -65,7 +65,7 @@ h3{font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;
 <aside id="side">
 <header>
   <a class="logo" href="/sidegust/"><img src="/sidegust/icon.svg" width="28" height="28" alt=""><span>Sidegust<small>by Halewood Systems</small></span></a>
-  <div class="tabs"><button data-tab="plan" class="on" data-i="a_trip">Trip</button><button data-tab="routes" data-i="a_routes">My routes</button><select id="langS" title="Language" style="background:none;border:1px solid var(--ln);border-radius:9px;color:var(--mu);padding:5px 4px;max-width:72px"></select><button id="unitB" title="Units">km</button><button id="instB" title="Install app" style="display:none">📲</button><button id="acctB" title="Account" style="display:none">👤</button></div>
+  <div class="tabs"><button data-tab="fleet" id="fleetT" style="display:none" data-i="a_fleet">Fleet</button><button data-tab="plan" class="on" data-i="a_trip">Trip</button><button data-tab="routes" id="routesT" data-i="a_routes">My routes</button><select id="langS" title="Language" style="background:none;border:1px solid var(--ln);border-radius:9px;color:var(--mu);padding:5px 4px;max-width:72px"></select><button id="unitB" title="Units">km</button><button id="instB" title="Install app" style="display:none">📲</button><button id="acctB" title="Account" style="display:none">👤</button></div>
 </header>
 <div id="body">
  <div id="loginTab" style="display:none">
@@ -73,6 +73,7 @@ h3{font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;
   <p style="color:var(--mu);margin:0 0 12px" data-i="l_s">Crosswind, ice, snow and fog at the hour you pass, the safest time to leave, EU breaks, driving bans and trip costs.</p>
   <div class="verd v0" style="margin:0 0 12px"><b data-i="l_tr">Start your 14-day free trial</b><p style="margin-top:4px;font-size:13px" data-i="l_tr2">No card needed. Create an account with your email.</p></div>
   <div class="seg" id="lgT"><button data-m="in" class="on" data-i="l_in">Sign in</button><button data-m="up" data-i="l_up">Create account</button></div>
+  <div class="seg" id="lgK2" style="display:none;margin-top:8px"><button type="button" data-k="driver" class="on">🚛 <span data-i="k_drv">I'm a driver</span></button><button type="button" data-k="company">🏢 <span data-i="k_cmp">We are a company</span></button></div>
   <form id="lgF" onsubmit="return false">
   <label class="f" data-i="l_e">Email</label><div class="in"><input id="lgE" type="email" placeholder="you@company.com" autocomplete="username" required></div>
   <div id="lgPw"><label class="f" data-i="l_p">Password</label><div class="in"><input id="lgP" type="password" placeholder="At least 8 characters" autocomplete="current-password" minlength="8"></div></div>
@@ -106,6 +107,7 @@ h3{font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;
   <button class="btn p" id="go" data-i="a_go">Check my route</button>
   <div id="res"></div>
  </div>
+ <div id="fleetTab" style="display:none"></div>
  <div id="routesTab" style="display:none">
   <p style="color:var(--mu);margin-top:0">Save the routes you drive often. Check them all with one tap before your trucks leave. Useful for fleets: one line per truck or lane.</p>
   <button class="btn" id="checkAll" style="width:100%">Check all routes now</button>
@@ -122,7 +124,7 @@ h3{font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;
 <div class="askp" id="askP"><div style="display:flex;align-items:center;padding:10px 12px;border-bottom:1px solid var(--ln)"><b>💬 Ask Sidegust</b><span style="font-size:11px;color:var(--mu);margin-left:8px">AI assistant</span><button id="askX" style="margin-left:auto;background:none;border:0;font-size:18px;color:var(--mu);cursor:pointer">×</button></div>
 <div class="ms" id="askM"><div class="m a">Hi! Ask me about your trip, the weather on the route, breaks, driving bans or your account. Any language.</div></div>
 <form id="askF"><input id="askI" placeholder="e.g. Is it safe to drive empty tonight?" maxlength="600" autocomplete="off"><button class="btn s" style="background:var(--ac);color:#1a1200;border:0;font-weight:800">Send</button></form></div>
-<script src="/sidegust/i18n.js?v=4"></script>
+<script src="/sidegust/i18n.js?v=5"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const T=(k,en)=>window.SGI?SGI.t(k,en):en;
@@ -144,7 +146,7 @@ const spd=k=>S.imp?Math.round(k/1.609)+' mph':Math.round(k)+' km/h',dst=k=>S.imp
 function setUnits(){$('#unitB').textContent=S.imp?'mi':'km';}setUnits();
 $('#unitB').onclick=()=>{S.imp=!S.imp;store.set('imp',S.imp);setUnits();if(S.run)render(S.run);};
 /* ---------- tabs ---------- */
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(!S.acct){needLogin();return;}show(b.dataset.tab+'Tab');if(b.dataset.tab==='routes')listRoutes();});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(!S.acct){needLogin();return;}show(b.dataset.tab+'Tab');if(b.dataset.tab==='fleet')fleetUI();if(b.dataset.tab==='routes')listRoutes();});
 document.querySelectorAll('#load button').forEach(b=>b.onclick=()=>{S.load=b.dataset.v;document.querySelectorAll('#load button').forEach(x=>x.classList.toggle('on',x===b));if(S.run){S.run.load=S.load;analyse(S.run);render(S.run);}});
 /* ---------- departure default ---------- */
 $('#lpk').value=store.get('lpk','')||'';$('#fp').value=store.get('fp','')||'';
@@ -353,24 +355,25 @@ async function parking(r,pt,btn){const b=btn||(pt?$('#pzp'):$('#park'));b.textCo
 /* ---------- account: email code login, 14-day trial, Pro ---------- */
 const API='https://windrova-api.thomaslipknot1.workers.dev/sg/',PRO_BASE='https://halewoodsystems.gumroad.com/l/sidegust-pro';
 const post=(op,b)=>fetch(API+op,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({session:store.get('sess',''),...b})}).then(async r=>({st:r.status,...(await r.json().catch(()=>({})))}));
-function show(tab){['loginTab','acctTab','planTab','routesTab'].forEach(id=>$('#'+id).style.display=id===tab?'':'none');document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab+'Tab'===tab));}
+function show(tab){['loginTab','acctTab','planTab','routesTab','fleetTab'].forEach(id=>$('#'+id).style.display=id===tab?'':'none');document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab+'Tab'===tab));}
 function acctLabel(){const a=S.acct;if(!a)return;const b=$('#acctB');b.style.display='';const d=Math.max(0,Math.ceil((a.trialEnd-Date.now())/864e5));b.textContent=a.pro?'⭐ Pro':a.trial?`Trial · ${d}d`:'Upgrade';b.style.color=a.active?'':'var(--ac)';}
-function setAcct(a){S.acct=a;acctLabel();$('#askB').style.display='';if(Array.isArray(a.routes)&&a.routes.length)store.set('routes',a.routes);document.querySelector('.tabs').style.visibility='visible';}
+function setAcct(a){S.acct=a;acctLabel();const co=a.kind==='company';$('#fleetT').style.display=co?'':'none';$('#routesT').style.display=co?'none':'';$('#askB').style.display='';if(Array.isArray(a.routes)&&a.routes.length)store.set('routes',a.routes);document.querySelector('.tabs').style.visibility='visible';}
 async function syncRoutes(){if(S.acct)post('routes',{routes:store.get('routes',[])}).catch(()=>{});}
 function needLogin(){document.querySelector('.tabs').style.visibility='hidden';show('loginTab');}
 const DEMO={f:{lat:48.1374,lon:11.5755,name:'Munich, Germany'},t:{lat:45.4642,lon:9.19,name:'Milan, Italy'}};
-async function boot(){const dq=new URLSearchParams(location.search).get('demo');if(dq&&dq!=='1'){try{const L3=await fetch('/sidegust/routes/demos.json').then(x=>x.json());if(L3[dq]){DEMO.f=L3[dq].f;DEMO.t=L3[dq].t;DEMO.n=L3[dq].n;}}catch(e){}}if(dq){S.demo=true;show('planTab');document.querySelector('.tabs').style.visibility='hidden';const b=document.createElement('div');b.className='verd v1';b.style.margin='0 0 12px';b.innerHTML='<b>Live demo: '+(DEMO.n?DEMO.n+' · ':'')+DEMO.f.name.split(',')[0]+' → '+DEMO.t.name.split(',')[0]+'</b><p style="margin-top:4px;font-size:13px">Real weather, right now. To check your own routes, <a href="/sidegust/app/" style="color:var(--ac)">create a free account</a> (14-day trial).</p>';$('#planTab').prepend(b);['from','to','via'].forEach(id=>$('#'+id).disabled=true);setTimeout(go,50);return false;}if(!store.get('sess','')){needLogin();return false;}const r=await post('me',{}).catch(()=>null);if(!r||r.st===401||!r.ok){store.set('sess','');needLogin();return false;}setAcct(r);return true;}
+async function boot(){const dq=new URLSearchParams(location.search).get('demo');if(dq&&dq!=='1'){try{const L3=await fetch('/sidegust/routes/demos.json').then(x=>x.json());if(L3[dq]){DEMO.f=L3[dq].f;DEMO.t=L3[dq].t;DEMO.n=L3[dq].n;}}catch(e){}}if(dq){S.demo=true;show('planTab');document.querySelector('.tabs').style.visibility='hidden';const b=document.createElement('div');b.className='verd v1';b.style.margin='0 0 12px';b.innerHTML='<b>Live demo: '+(DEMO.n?DEMO.n+' · ':'')+DEMO.f.name.split(',')[0]+' → '+DEMO.t.name.split(',')[0]+'</b><p style="margin-top:4px;font-size:13px">Real weather, right now. To check your own routes, <a href="/sidegust/app/" style="color:var(--ac)">create a free account</a> (14-day trial).</p>';$('#planTab').prepend(b);['from','to','via'].forEach(id=>$('#'+id).disabled=true);setTimeout(go,50);return false;}if(!store.get('sess','')){needLogin();return false;}const r=await post('me',{}).catch(()=>null);if(!r||r.st===401||!r.ok){store.set('sess','');needLogin();return false;}setAcct(r);if(r.kind==='company'&&!new URLSearchParams(location.search).get('f')){show('fleetTab');fleetUI();}return true;}
 S.lm='in';S.lstep=0;
-function lgMode(m){S.lm=m;S.lstep=0;document.querySelectorAll('#lgT button').forEach(b=>b.classList.toggle('on',b.dataset.m===m||(m==='reset'&&false)));$('#lgC').style.display='none';$('#lgPw').style.display='';$('#lgM').textContent='';
+function lgMode(m){S.lm=m;S.lstep=0;$('#lgK2').style.display=m==='up'?'':'none';document.querySelectorAll('#lgT button').forEach(b=>b.classList.toggle('on',b.dataset.m===m||(m==='reset'&&false)));$('#lgC').style.display='none';$('#lgPw').style.display='';$('#lgM').textContent='';
   $('#lgP').autocomplete=m==='in'?'current-password':'new-password';$('#lgP').placeholder=m==='in'?'Your password':m==='reset'?'New password (8+ characters)':'Choose a password (8+ characters)';$('#lgB').textContent=m==='in'?T('l_in','Sign in'):m==='up'?T('l_up','Create account'):T('l_set','Set new password');$('#lgR').style.display=m==='in'?'':'none';}
 document.querySelectorAll('#lgT button').forEach(b=>b.onclick=()=>lgMode(b.dataset.m));
+S.kind2=new URLSearchParams(location.search).get('company')?'company':'driver';document.querySelectorAll('#lgK2 button').forEach(b=>{b.classList.toggle('on',b.dataset.k===S.kind2);b.onclick=()=>{S.kind2=b.dataset.k;document.querySelectorAll('#lgK2 button').forEach(x=>x.classList.toggle('on',x===b));};});if(S.kind2==='company')setTimeout(()=>lgMode('up'),0);
 $('#lgR').onclick=()=>{lgMode('reset');$('#lgM').textContent='Type your email and a new password. We will email you a code.';};
-function loggedIn(r){store.set('sess',r.session);setAcct(r);show('planTab');if(S.pending){S.pending=false;go();}}
+function loggedIn(r){store.set('sess',r.session);setAcct(r);if(r.kind==='company'){show('fleetTab');fleetUI();}else show('planTab');if(S.pending){S.pending=false;go();}}
 $('#lgB').onclick=async()=>{const e=$('#lgE').value.trim(),p=$('#lgP').value,m=$('#lgM');if(!/^\S+@\S+\.\S+$/.test(e)){m.textContent='Type your email.';return;}
   if(S.lstep===1){const r=await post('confirmcode',{email:e,code:$('#lgK').value.trim()}).catch(()=>({}));if(r.ok&&r.session)return loggedIn(r);m.textContent=r.error==='wrong'?'Wrong code. Try again.':'Code expired. Start again.';if(r.error!=='wrong')lgMode(S.lm);return;}
   if(p.length<8){m.textContent='Password: at least 8 characters.';return;}
   if(S.lm==='in'){m.textContent='Signing in…';const r=await post('signin',{email:e,password:p}).catch(()=>({}));if(r.ok&&r.session)return loggedIn(r);m.textContent=r.error==='slow'?'Too many tries. Wait 15 minutes.':'Wrong email or password.';return;}
-  m.textContent='Sending code…';const r=await post(S.lm==='up'?'signup':'reset',{email:e,password:p}).catch(()=>({}));
+  m.textContent='Sending code…';const r=await post(S.lm==='up'?'signup':'reset',{email:e,password:p,kind:S.kind2||'driver'}).catch(()=>({}));
   if(r.ok){S.lstep=1;$('#lgC').style.display='';$('#lgPw').style.display='none';$('#lgB').textContent='Confirm';m.textContent='We emailed you a 6-digit code. Check spam too.';$('#lgK').focus();}
   else m.textContent=r.error==='exists'?'This email already has an account. Sign in or reset your password.':r.error==='short'?'Password: at least 8 characters.':r.error==='slow'?'Too many tries. Wait a few minutes.':'Could not send the code. Try again.';};
 $('#lgK').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lgB').click();});
@@ -378,8 +381,8 @@ function upgradeHTML(){return `<div class="verd v1"><h2>⭐ Sidegust Pro</h2><p>
 $('#acctB').onclick=()=>{const a=S.acct;if(!a)return;const d=Math.max(0,Math.ceil((a.trialEnd-Date.now())/864e5));
   $('#acctTab').innerHTML=`<h3 style="margin-top:0">Account</h3><p><b>${a.email}</b><br><span style="color:var(--mu)">${a.pro?'Sidegust Pro is active.':a.trial?`Free trial: ${d} day${d===1?'':'s'} left.`:'Free trial ended: 1 route check per day.'}</span></p>${a.pro?'':upgradeHTML()}
   <label class="f">Have a Pro licence key?</label><div class="in"><input id="pk" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX"></div><button class="btn" id="pkB" style="width:100%;margin-top:8px">Activate</button><p id="pkM" style="font-size:13px;color:var(--mu)"></p>
-  <div class="acts"><button class="btn s" id="back">← Back to my trip</button><button class="btn s" id="lo">Log out</button></div>`;show('acctTab');
-  $('#back').onclick=()=>show('planTab');$('#lo').onclick=async()=>{await post('logout',{}).catch(()=>{});store.set('sess','');store.set('routes',[]);S.acct=null;$('#acctB').style.display='none';$('#askB').style.display='none';$('#askP').style.display='none';needLogin();};
+  <div class="acts"><button class="btn s" id="back">← Back</button><button class="btn s" id="kindB">${a.kind==='company'?'🚛 Switch to the driver version':'🏢 Switch to the company version'}</button><button class="btn s" id="lo">Log out</button></div>`;show('acctTab');
+  $('#back').onclick=()=>{if(S.acct&&S.acct.kind==='company'){show('fleetTab');fleetUI();}else show('planTab');};$('#kindB').onclick=async()=>{const r=await post('setkind',{kind:a.kind==='company'?'driver':'company'}).catch(()=>null);if(r&&r.ok){setAcct(r);if(r.kind==='company'){show('fleetTab');fleetUI();}else show('planTab');}};$('#lo').onclick=async()=>{await post('logout',{}).catch(()=>{});store.set('sess','');store.set('routes',[]);S.acct=null;$('#acctB').style.display='none';$('#askB').style.display='none';$('#askP').style.display='none';needLogin();};
   $('#pkB').onclick=async()=>{const m=$('#pkM');m.textContent='Checking…';const r=await post('pro',{key:$('#pk').value.trim()}).catch(()=>({}));if(r.ok){const me=await post('me',{});setAcct(me);m.textContent='✅ Pro is active. Thank you!';}else m.textContent='This key is not valid or the subscription has ended.';};};
 async function allowed(){if(!S.acct){needLogin();return false;}const r=await post('use',{}).catch(()=>null);if(!r)return true;if(r.st===401){store.set('sess','');needLogin();return false;}return r.allowed!==false;}
 /* ---------- feedback (goes to the Halewood inbox) + install ---------- */
@@ -392,6 +395,60 @@ function feedback(){const ex=$('#extra')||$('#res');const d=document.createEleme
 let INST=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;$('#instB').style.display='';});
 $('#instB').onclick=()=>{if(INST){INST.prompt();INST=null;$('#instB').style.display='none';}};
 if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone){$('#instB').style.display='';$('#instB').onclick=()=>alert(T('ios_i','To install: tap Share ⬆️ in Safari, then “Add to Home Screen”.'));}
+/* ---------- company version: fleet board ---------- */
+S.fres={};let FLAY=null;
+function fleetSave(){post('fleet',{fleet:S.acct.fleet||[]}).catch(()=>{});}
+function depAt(hhmm){const [h,m]=String(hhmm||'06:00').split(':').map(Number),d=new Date();d.setHours(h||0,m||0,0,0);if(d.getTime()<Date.now()-36e5)d.setDate(d.getDate()+1);return d.getTime();}
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function fleetUI(){if(!S.acct)return;const F=S.acct.fleet||[],box=$('#fleetTab'),R2=S.fres,cnt=[0,0,0];F.forEach(v=>{const x=R2[v.id];if(x)cnt[x.main.worst]++;});
+  box.innerHTML=`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0;font-size:19px">🏢 ${T('fb_t','Fleet board')}</h2><span class="chip" style="background:rgba(239,68,68,.2);color:#fca5a5">🔴 ${cnt[2]}</span><span class="chip" style="background:rgba(250,204,21,.18);color:#fde68a">🟡 ${cnt[1]}</span><span class="chip" style="background:rgba(34,197,94,.18);color:#86efac">🟢 ${cnt[0]}</span></div>
+  <p style="color:var(--mu);font-size:13px;margin:6px 0 10px">${T('fb_s2','Every vehicle and its next trip, checked against the weather on the whole route.')}</p>
+  <div class="acts" style="margin-top:0"><button class="btn s" id="fAdd">＋ ${T('fb_add','Add vehicle')}</button><button class="btn s" id="fAll" style="background:var(--ac);color:#1a1200;border:0;font-weight:800">${T('fb_all','Check all now')}</button><button class="btn s" id="fMap">🗺️ ${T('fb_map','All on map')}</button><button class="btn s" id="fRep">📧 ${T('fb_rep','Daily report')}${S.acct.frep?' ✅':''}</button></div>
+  <div id="fForm"></div><div id="fList" style="margin-top:10px">${F.length?'':`<div class="empty">${T('fb_empty','No vehicles yet. Add your trucks, vans or buses and their next trip.')}</div>`}</div>`;
+  const L2=$('#fList');F.forEach(v=>{const x=R2[v.id],d=document.createElement('div');d.className='rt';d.dataset.id=v.id;let info='';
+    if(x){const P=x.main.per,st=stretches(P,x.sp.pts).filter(z=>z.lv>0).sort((a,b)=>b.lv-a.lv).slice(0,2);
+      info=`<br>${T('fb_arr','Arrives')} ${fmtT(P[P.length-1].e)}${st.map(z=>{const y=P[z.top];return y&&y.why&&y.why[0]?' · '+esc(y.why[0][1])+' '+fmtT(P[z.a].e):'';}).join('')}${x.best&&x.best.score<x.main.score?`<br><b style="color:var(--tx)">${T('fb_safer','Safer start')}: ${fmtT(x.best.dep)}</b>`:''}`;}
+    const tr=v.trip&&v.trip.f&&v.trip.t;
+    d.innerHTML=`<div style="display:flex;gap:8px;align-items:center"><span class="nm">${esc(v.name)}</span>${v.plate?`<span style="font-size:12px;color:var(--mu);border:1px solid var(--ln);border-radius:6px;padding:1px 6px">${esc(v.plate)}</span>`:''}<span class="chip" style="margin-left:auto;background:${x?COL[x.main.worst]:'#1f2937'};color:${x?'#111':'#94a3b8'}">${x?LV[x.main.worst]:'—'}</span></div>
+      <div class="st">${tr?`${esc(v.trip.f.name.split(',')[0])} → ${esc(v.trip.t.name.split(',')[0])} · ${v.trip.dep||'06:00'} · ${v.load==='loaded'?'Loaded':'Empty'} · ${v.h||4} m / ${v.w||40} t${v.driver?' · 👤 '+esc(v.driver):''}`:T('fb_notrip','No trip set')}${info}</div>
+      <div class="acts"><button class="btn s" data-f="chk"${tr?'':' disabled'}>${T('fb_chk','Check')}</button><button class="btn s" data-f="open"${tr?'':' disabled'}>🗺️ ${T('fb_open','Details')}</button><button class="btn s" data-f="send"${tr?'':' disabled'}>📲 ${T('fb_send','Send to driver')}</button><button class="btn s" data-f="edit">✏️</button><button class="btn s" data-f="del">🗑️</button></div>`;L2.appendChild(d);});
+  $('#fAdd').onclick=()=>vehForm();$('#fAll').onclick=fleetAll;$('#fMap').onclick=fleetMap;$('#fRep').onclick=repForm;
+  L2.onclick=async e=>{const b=e.target.closest('[data-f]');if(!b)return;const id=b.closest('.rt').dataset.id,v=F.find(q=>q.id===id);if(!v)return;
+    if(b.dataset.f==='del'){if(confirm(T('fb_del','Delete this vehicle?'))){S.acct.fleet=F.filter(q=>q.id!==id);delete S.fres[id];fleetSave();fleetUI();}return;}
+    if(b.dataset.f==='edit'){vehForm(v);return;}
+    if(b.dataset.f==='send'){const u=new URL('/sidegust/app/',location.origin);u.searchParams.set('f',`${v.trip.f.lat.toFixed(4)},${v.trip.f.lon.toFixed(4)},${v.trip.f.name}`);u.searchParams.set('t',`${v.trip.t.lat.toFixed(4)},${v.trip.t.lon.toFixed(4)},${v.trip.t.name}`);u.searchParams.set('l',v.load||'empty');
+      const txt=`${v.name}: ${v.trip.f.name.split(',')[0]} → ${v.trip.t.name.split(',')[0]}, ${v.trip.dep||'06:00'}. ${T('fb_msg','Check the weather on your route before you leave:')} ${u.href}`;
+      try{if(navigator.share)await navigator.share({text:txt});else{await navigator.clipboard.writeText(txt);b.textContent='✅ '+T('fb_copied','Copied');}}catch(_){try{await navigator.clipboard.writeText(txt);b.textContent='✅ '+T('fb_copied','Copied');}catch(__){prompt('',txt);}}return;}
+    if(b.dataset.f==='open'){b.textContent='…';if(!S.fres[id])await fleetCheck(v);const x=S.fres[id];if(x){S.from=x.f;S.to=x.t;$('#from').value=x.f.name;$('#to').value=x.t.name;if(FLAY){FLAY.remove();FLAY=null;}show('planTab');render(x);}else fleetUI();return;}
+    if(b.dataset.f==='chk'){b.textContent='…';await fleetCheck(v);fleetUI();}};}
+async function fleetCheck(v){if(!v.trip||!v.trip.f||!v.trip.t)return null;if(!(await allowed())){const f=$('#fForm');if(f)f.innerHTML=upgradeHTML();return null;}
+  try{const x=await runTrip(v.trip.f,v.trip.t,{h:+v.h||4,w:+v.w||40,brk:true,load:v.load||'empty',dep:depAt(v.trip.dep),hz:!!v.adr});S.fres[v.id]=x;return x;}catch(e){return null;}}
+async function fleetAll(){const F=(S.acct.fleet||[]).filter(v=>v.trip&&v.trip.f);const b=$('#fAll');for(let i=0;i<F.length;i++){b.textContent=`${i+1}/${F.length}…`;const x=await fleetCheck(F[i]);if(!x&&$('#fForm').innerHTML)break;await new Promise(r=>setTimeout(r,700));}const keep=$('#fForm').innerHTML;fleetUI();if(keep)$('#fForm').innerHTML=keep;fleetMap();}
+function fleetMap(){if(FLAY)FLAY.remove();FLAY=L.layerGroup().addTo(map);if(S.lay){S.lay.remove();S.lay=null;}const all=[];
+  (S.acct.fleet||[]).forEach(v=>{const x=S.fres[v.id];if(!x)return;const P=x.sp.pts,per=x.main.per;for(let k=0;k<P.length-1;k++){const lv=Math.max(per[k]?per[k].lv:0,per[k+1]?per[k+1].lv:0);L.polyline([[P[k].lat,P[k].lon],[P[k+1].lat,P[k+1].lon]],{color:lv<0?'#64748b':COL[lv],weight:5,opacity:.9}).addTo(FLAY);}
+    L.marker([P[0].lat,P[0].lon],{icon:L.divIcon({className:'',html:`<div style="background:#11161d;border:2px solid ${COL[x.main.worst]};border-radius:8px;padding:2px 6px;font:700 11px system-ui;color:#fff;white-space:nowrap;display:inline-block">🚛 ${esc(v.name)}</div>`,iconSize:null,iconAnchor:[10,10]})}).addTo(FLAY);P.forEach(p=>all.push([p.lat,p.lon]));});
+  if(all.length)map.fitBounds(L.latLngBounds(all),{padding:[30,30]});else{const f=$('#fForm');if(f)f.innerHTML=`<p style="color:var(--mu);font-size:13px">${T('fb_first','Press “Check all now” first.')}</p>`;}}
+function vehForm(v){const ed=!!v;v=v||{id:'v'+Date.now().toString(36),name:'',plate:'',driver:'',load:'empty',h:4,w:40,trip:{dep:'06:00'}};S.vf=v.trip&&v.trip.f||null;S.vt=v.trip&&v.trip.t||null;
+  const f=$('#fForm');f.innerHTML=`<div class="verd" style="background:#0d1218;border-color:#334155;margin-top:10px"><b>${ed?'✏️':'＋'} ${T('fb_veh','Vehicle')}</b>
+  <div class="row"><div><label class="f">${T('fb_name','Name')}</label><div class="in"><input id="vN" value="${esc(v.name)}" placeholder="Truck 1"></div></div><div><label class="f">${T('fb_plate','Plate')}</label><div class="in"><input id="vP" value="${esc(v.plate)}"></div></div></div>
+  <label class="f">${T('fb_drv','Driver')}</label><div class="in"><input id="vD" value="${esc(v.driver)}" placeholder="${T('fb_drvp','Name (optional)')}"></div>
+  <div class="row"><div><label class="f">${T('fb_h','Height (m)')}</label><div class="in"><input id="vH" type="number" step="0.1" value="${v.h||4}"></div></div><div><label class="f">${T('fb_w','Weight (t)')}</label><div class="in"><input id="vW" type="number" value="${v.w||40}"></div></div></div>
+  <div class="row"><div><label class="f">${T('fb_load','Load')}</label><div class="in"><select id="vL"><option value="empty">Empty</option><option value="loaded"${v.load==='loaded'?' selected':''}>Loaded</option></select></div></div><div><label class="f">${T('fb_dep','Departure')}</label><div class="in"><input id="vT" type="time" value="${v.trip&&v.trip.dep||'06:00'}"></div></div></div>
+  <label class="f">${T('fb_from','From')}</label><div class="in"><input id="vF" autocomplete="off" value="${v.trip&&v.trip.f?esc(v.trip.f.name):''}"><div class="sug"></div></div>
+  <label class="f">${T('fb_to','To')}</label><div class="in"><input id="vTo" autocomplete="off" value="${v.trip&&v.trip.t?esc(v.trip.t.name):''}"><div class="sug"></div></div>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px"><input type="checkbox" id="vA"${v.adr?' checked':''}> ADR / hazmat</label>
+  <div class="acts"><button class="btn s" id="vS" style="background:var(--ac);color:#1a1200;border:0;font-weight:800">${T('fb_save','Save')}</button><button class="btn s" id="vC">${T('fb_cancel','Cancel')}</button></div><p id="vM" style="font-size:12.5px;color:var(--mu)"></p></div>`;
+  ac($('#vF'),'vf');ac($('#vTo'),'vt');f.scrollIntoView({behavior:'smooth',block:'nearest'});$('#vC').onclick=()=>f.innerHTML='';
+  $('#vS').onclick=async()=>{if(!$('#vN').value.trim()){$('#vM').textContent=T('fb_need','Give the vehicle a name.');return;}$('#vM').textContent='…';
+    try{if(!S.vf&&$('#vF').value.trim())S.vf=await geocode($('#vF').value.trim());if(!S.vt&&$('#vTo').value.trim())S.vt=await geocode($('#vTo').value.trim());}catch(e){}
+    const F=S.acct.fleet=S.acct.fleet||[];if(!ed&&F.length>=25){$('#vM').textContent=T('fb_max','Up to 25 vehicles per account. Ask us for bigger fleets.');return;}
+    Object.assign(v,{name:$('#vN').value.trim().slice(0,40),plate:$('#vP').value.trim().slice(0,20),driver:$('#vD').value.trim().slice(0,40),h:+$('#vH').value||4,w:+$('#vW').value||40,load:$('#vL').value,adr:$('#vA').checked,trip:S.vf&&S.vt?{f:S.vf,t:S.vt,dep:$('#vT').value||'06:00'}:{dep:$('#vT').value||'06:00'}});
+    if(!ed)F.push(v);delete S.fres[v.id];fleetSave();f.innerHTML='';fleetUI();};}
+function repForm(){const rp=S.acct.frep||{t:'05:30',wd:false},f=$('#fForm');f.innerHTML=`<div class="verd" style="background:#0d1218;border-color:#334155;margin-top:10px"><b>📧 ${T('fb_rep','Daily report')}</b><p style="margin:4px 0 8px;font-size:13px">${T('fb_reps','Every day at this time we check every vehicle’s trip and email you one report.')} → <b>${esc(S.acct.email)}</b></p>
+  <div class="row"><div class="in"><input id="rT" type="time" value="${rp.t}"></div><label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="rW"${rp.wd?' checked':''}> ${T('fb_wd','Weekdays only')}</label></div>
+  <div class="acts"><button class="btn s" id="rS" style="background:var(--ac);color:#1a1200;border:0;font-weight:800">${T('fb_save','Save')}</button>${S.acct.frep?`<button class="btn s" id="rOff">${T('fb_off','Turn off')}</button>`:''}</div><p id="rM" style="font-size:12.5px;color:var(--mu)"></p></div>`;
+  $('#rS').onclick=async()=>{const fr={t:$('#rT').value||'05:30',tzo:new Date().getTimezoneOffset(),wd:$('#rW').checked};const r=await post('fleet',{frep:fr}).catch(()=>null);if(r&&r.ok){S.acct.frep=r.frep||fr;$('#rM').textContent='✅ '+T('fb_repok','Daily report is on.');}else $('#rM').textContent=T('fb_err','Could not save. Try again.');};
+  const o=$('#rOff');if(o)o.onclick=async()=>{const r=await post('fleet',{frep:null}).catch(()=>null);if(r&&r.ok){S.acct.frep=null;f.innerHTML='';fleetUI();}};}
 /* ---------- AI assistant ---------- */
 S.hist=[];
 function tripCtx(){const r=S.run;if(!r)return '';const m=r.main,P=r.sp.pts,arr=m.per[m.per.length-1].e,st=stretches(m.per,P);

@@ -200,5 +200,12 @@
 "topic": "disaster",
 "title": "Wildfire in Australia",
 "region": "oceania"
+},
+{
+"t": 1798343812.332875,
+"key": "waves-Sakha (Yakutia), Russia-20261227",
+"topic": "waves",
+"title": "Big waves Sakha (Yakutia), Russia",
+"region": "asia"
 }
 ]

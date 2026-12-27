@@ -65,7 +65,7 @@ h3{font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;
 <aside id="side">
 <header>
   <a class="logo" href="/sidegust/"><img src="/sidegust/icon.svg" width="28" height="28" alt=""><span>Sidegust<small>by Halewood Systems</small></span></a>
-  <div class="tabs"><button data-tab="plan" class="on" data-i="a_trip">Trip</button><button data-tab="routes" data-i="a_routes">My routes</button><select id="langS" title="Language" style="background:none;border:1px solid var(--ln);border-radius:9px;color:var(--mu);padding:5px 4px;max-width:72px"></select><button id="unitB" title="Units">km</button><button id="acctB" title="Account" style="display:none">👤</button></div>
+  <div class="tabs"><button data-tab="plan" class="on" data-i="a_trip">Trip</button><button data-tab="routes" data-i="a_routes">My routes</button><select id="langS" title="Language" style="background:none;border:1px solid var(--ln);border-radius:9px;color:var(--mu);padding:5px 4px;max-width:72px"></select><button id="unitB" title="Units">km</button><button id="instB" title="Install app" style="display:none">📲</button><button id="acctB" title="Account" style="display:none">👤</button></div>
 </header>
 <div id="body">
  <div id="loginTab" style="display:none">
@@ -122,7 +122,7 @@ h3{font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;
 <div class="askp" id="askP"><div style="display:flex;align-items:center;padding:10px 12px;border-bottom:1px solid var(--ln)"><b>💬 Ask Sidegust</b><span style="font-size:11px;color:var(--mu);margin-left:8px">AI assistant</span><button id="askX" style="margin-left:auto;background:none;border:0;font-size:18px;color:var(--mu);cursor:pointer">×</button></div>
 <div class="ms" id="askM"><div class="m a">Hi! Ask me about your trip, the weather on the route, breaks, driving bans or your account. Any language.</div></div>
 <form id="askF"><input id="askI" placeholder="e.g. Is it safe to drive empty tonight?" maxlength="600" autocomplete="off"><button class="btn s" style="background:var(--ac);color:#1a1200;border:0;font-weight:800">Send</button></form></div>
-<script src="/sidegust/i18n.js?v=2"></script>
+<script src="/sidegust/i18n.js?v=3"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const T=(k,en)=>window.SGI?SGI.t(k,en):en;
@@ -160,7 +160,8 @@ function ac(inp,key){const box=inp.parentNode.querySelector('.sug');let tm=null,
   inp.addEventListener('blur',()=>setTimeout(()=>box.style.display='none',200));}
 ac($('#from'),'from');ac($('#to'),'to');ac($('#via'),'via');
 $('#viaB').onclick=()=>{const on=$('#viaW').style.display==='none';$('#viaW').style.display=on?'':'none';$('#viaB').textContent=on?'－ Remove the stop':'＋ Add a stop on the way';if(!on){S.via=null;$('#via').value='';}};
-async function geocode(q){const j=await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=1`).then(r=>r.json());const f=j.features&&j.features[0];if(!f)return null;const p=f.properties;return{name:[p.name,p.country].filter(Boolean).join(', '),lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]};}
+async function geocode(q){try{const j=await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=1`).then(r=>r.json());const f=j.features&&j.features[0];if(f){const p=f.properties;return{name:[p.name,p.country].filter(Boolean).join(', '),lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]};}}catch(e){}
+  try{const j=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q.split(',')[0])}&count=1`).then(r=>r.json());const g=j.results&&j.results[0];if(g)return{name:[g.name,g.country].filter(Boolean).join(', '),lat:g.latitude,lon:g.longitude};}catch(e){}return null;}
 async function placeName(lat,lon){try{const j=await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}&limit=1`).then(r=>r.json());const p=j.features&&j.features[0]&&j.features[0].properties;if(!p)return '';return p.city||p.town||p.village||p.name||p.county||p.state||'';}catch(e){return '';}}
 $('#myLoc').onclick=()=>{if(!navigator.geolocation)return;$('#from').value='Finding you…';navigator.geolocation.getCurrentPosition(async p=>{const la=p.coords.latitude,lo=p.coords.longitude,n=await placeName(la,lo);S.from={name:n||'My location',lat:la,lon:lo};$('#from').value=S.from.name;},()=>{$('#from').value='';alert('Location blocked. Type your start instead.');},{timeout:8000});};
 /* ---------- geometry ---------- */
@@ -239,7 +240,7 @@ async function render(r){const m=r.main,per=m.per,P=r.sp.pts,st=stretches(per,P)
   <div class="acts"><button class="btn s" id="save">⭐ ${T('b_save','Save route')}</button><button class="btn s" id="park">🅿️ ${T('b_park','Truck parking on route')}</button><button class="btn s" id="share">🔗 ${T('b_share','Share')}</button>${m.worst?'<button class="btn s" id="msg">📨 '+T('b_msg','Message for dispatcher')+'</button>':''}<button class="btn s" id="mail">📧 ${T('b_mail','Email me before I leave')}</button></div><div id="extra"></div>
   <h3>${T('h_stops','Stops (EU driving time)')}</h3><div id="stops"></div>
   <h3>${T('h_cost','Trip cost')}</h3><div id="cost"></div>
-  <div class="acts"><button class="btn s" id="rep">📄 ${T('b_rep','Trip report (print / PDF)')}</button></div>`;
+  <div class="acts"><button class="btn s" id="fbB">💬 ${T('b_fb','Send feedback')}</button><button class="btn s" id="rep">📄 ${T('b_rep','Trip report (print / PDF)')}</button></div>`;
   $('#res').innerHTML=h;
   const wl=$('#wl');
   st.slice(0,12).forEach((s,n)=>{const x=per[s.top],p=P[s.top],d=document.createElement('div');d.className='warn';
@@ -252,6 +253,7 @@ async function render(r){const m=r.main,per=m.per,P=r.sp.pts,st=stretches(per,P)
   $('#park').onclick=()=>parking(r);
   if(S.demo){['save','mail','msg'].forEach(id=>{const e=$('#'+id);if(e)e.style.display='none';});}
   extras(r,arr);windLayer();
+  $('#fbB').onclick=feedback;
   $('#rep').onclick=()=>report(r);
   if(r.pause){const pp=P[r.pause.k0];placeName(pp.lat,pp.lon).then(n=>{const e=$('#pzn');if(e&&n)e.textContent=' (near '+n+')';});L.circleMarker([pp.lat,pp.lon],{radius:9,color:'#fff',weight:2,fillColor:'#3b82f6',fillOpacity:1}).bindPopup(`<b>⏸ Stop here ~${r.pause.wH} h</b>`).addTo(S.lay);$('#pzp').onclick=()=>parking(r,pp);}
   if(m.worst&&!r._altDone){r._altDone=true;altCheck(r).then(x=>{const b=$('#altBox');if(!x||!b||S.run!==r)return;const dk=Math.round(x.sp.tot-r.sp.tot),dm=Math.round((x.sec-r.sec)/60);
@@ -332,7 +334,7 @@ function report(r){const m=r.main,P=r.sp.pts,arr=m.per[m.per.length-1].e,st=stre
 async function parking(r,pt,btn){const b=btn||(pt?$('#pzp'):$('#park'));b.textContent='Searching…';
   const step=Math.max(1,Math.floor(r.sp.pts.length/60)),ll=pt?`${pt.lat.toFixed(4)},${pt.lon.toFixed(4)}`:r.sp.pts.filter((p,i)=>i%step===0).map(p=>p.lat.toFixed(4)+','+p.lon.toFixed(4)).join(',');
   const q=`[out:json][timeout:25];(nwr["amenity"="parking"]["hgv"~"yes|designated"](around:${pt?15000:2500},${ll});nwr["highway"="rest_area"](around:${pt?15000:1500},${ll});nwr["amenity"="fuel"]["hgv"~"yes|designated"](around:${pt?15000:1500},${ll}););out center 300;`;
-  try{const j=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q)}).then(x=>x.json());
+  try{let j=null;for(const U of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter']){try{j=await fetch(U,{method:'POST',body:'data='+encodeURIComponent(q)}).then(x=>{if(!x.ok)throw 0;return x.json();});break;}catch(e){}}if(!j)throw 0;
     if(S.park)S.park.remove();S.park=L.layerGroup().addTo(map);let n=0;
     (j.elements||[]).forEach(e=>{const la=e.lat||(e.center&&e.center.lat),lo=e.lon||(e.center&&e.center.lon);if(la==null)return;n++;const tg=e.tags||{},k=tg.amenity==='fuel'?'⛽':tg.highway==='rest_area'?'🛋️':'🅿️';
       L.marker([la,lo],{icon:L.divIcon({className:'',html:`<div style="font-size:16px;line-height:16px">${k}</div>`,iconSize:[16,16],iconAnchor:[8,8]})}).bindPopup(`<b>${tg.name||(k==='⛽'?'Truck fuel':k==='🛋️'?'Rest area':'Truck parking')}</b>${tg.capacity?'<br>Spaces: '+tg.capacity:''}${tg.fee?'<br>Fee: '+tg.fee:''}${tg.opening_hours?'<br>'+tg.opening_hours:''}`).addTo(S.park);});
@@ -346,7 +348,7 @@ function setAcct(a){S.acct=a;acctLabel();$('#askB').style.display='';if(Array.is
 async function syncRoutes(){if(S.acct)post('routes',{routes:store.get('routes',[])}).catch(()=>{});}
 function needLogin(){document.querySelector('.tabs').style.visibility='hidden';show('loginTab');}
 const DEMO={f:{lat:48.1374,lon:11.5755,name:'Munich, Germany'},t:{lat:45.4642,lon:9.19,name:'Milan, Italy'}};
-async function boot(){if(new URLSearchParams(location.search).get('demo')==='1'){S.demo=true;show('planTab');document.querySelector('.tabs').style.visibility='hidden';const b=document.createElement('div');b.className='verd v1';b.style.margin='0 0 12px';b.innerHTML='<b>Live demo: Munich → Milan</b><p style="margin-top:4px;font-size:13px">Real weather, right now. To check your own routes, <a href="/sidegust/app/" style="color:var(--ac)">create a free account</a> (14-day trial).</p>';$('#planTab').prepend(b);['from','to','via'].forEach(id=>$('#'+id).disabled=true);setTimeout(go,50);return false;}if(!store.get('sess','')){needLogin();return false;}const r=await post('me',{}).catch(()=>null);if(!r||r.st===401||!r.ok){store.set('sess','');needLogin();return false;}setAcct(r);return true;}
+async function boot(){const dq=new URLSearchParams(location.search).get('demo');if(dq&&dq!=='1'){try{const L3=await fetch('/sidegust/routes/demos.json').then(x=>x.json());if(L3[dq]){DEMO.f=L3[dq].f;DEMO.t=L3[dq].t;DEMO.n=L3[dq].n;}}catch(e){}}if(dq){S.demo=true;show('planTab');document.querySelector('.tabs').style.visibility='hidden';const b=document.createElement('div');b.className='verd v1';b.style.margin='0 0 12px';b.innerHTML='<b>Live demo: '+(DEMO.n?DEMO.n+' · ':'')+DEMO.f.name.split(',')[0]+' → '+DEMO.t.name.split(',')[0]+'</b><p style="margin-top:4px;font-size:13px">Real weather, right now. To check your own routes, <a href="/sidegust/app/" style="color:var(--ac)">create a free account</a> (14-day trial).</p>';$('#planTab').prepend(b);['from','to','via'].forEach(id=>$('#'+id).disabled=true);setTimeout(go,50);return false;}if(!store.get('sess','')){needLogin();return false;}const r=await post('me',{}).catch(()=>null);if(!r||r.st===401||!r.ok){store.set('sess','');needLogin();return false;}setAcct(r);return true;}
 S.lm='in';S.lstep=0;
 function lgMode(m){S.lm=m;S.lstep=0;document.querySelectorAll('#lgT button').forEach(b=>b.classList.toggle('on',b.dataset.m===m||(m==='reset'&&false)));$('#lgC').style.display='none';$('#lgPw').style.display='';$('#lgM').textContent='';
   $('#lgP').autocomplete=m==='in'?'current-password':'new-password';$('#lgP').placeholder=m==='in'?'Your password':m==='reset'?'New password (8+ characters)':'Choose a password (8+ characters)';$('#lgB').textContent=m==='in'?T('l_in','Sign in'):m==='up'?T('l_up','Create account'):T('l_set','Set new password');$('#lgR').style.display=m==='in'?'':'none';}
@@ -369,6 +371,16 @@ $('#acctB').onclick=()=>{const a=S.acct;if(!a)return;const d=Math.max(0,Math.cei
   $('#back').onclick=()=>show('planTab');$('#lo').onclick=async()=>{await post('logout',{}).catch(()=>{});store.set('sess','');store.set('routes',[]);S.acct=null;$('#acctB').style.display='none';$('#askB').style.display='none';$('#askP').style.display='none';needLogin();};
   $('#pkB').onclick=async()=>{const m=$('#pkM');m.textContent='Checking…';const r=await post('pro',{key:$('#pk').value.trim()}).catch(()=>({}));if(r.ok){const me=await post('me',{});setAcct(me);m.textContent='✅ Pro is active. Thank you!';}else m.textContent='This key is not valid or the subscription has ended.';};};
 async function allowed(){if(!S.acct){needLogin();return false;}const r=await post('use',{}).catch(()=>null);if(!r)return true;if(r.st===401){store.set('sess','');needLogin();return false;}return r.allowed!==false;}
+/* ---------- feedback (goes to the Halewood inbox) + install ---------- */
+function feedback(){const ex=$('#extra')||$('#res');const d=document.createElement('div');d.className='verd';d.style.cssText='background:#0d1218;border-color:#334155';
+  d.innerHTML=`<b>💬 ${T('b_fb','Send feedback')}</b><p style="margin:4px 0 8px;font-size:13px">${T('fb_s','What works, what is missing, what is wrong? We read every message.')}</p><textarea id="fbT" rows="4" style="width:100%;background:#0b0f14;border:1px solid var(--ln);border-radius:10px;padding:10px;color:var(--tx);font:inherit"></textarea><button class="btn" id="fbS" style="width:100%;margin-top:8px">${T('fb_b','Send')}</button><p id="fbM" style="font-size:12.5px;color:var(--mu)"></p>`;
+  ex.appendChild(d);d.scrollIntoView({behavior:'smooth'});$('#fbS').onclick=async()=>{const m=$('#fbT').value.trim();if(m.length<5)return;$('#fbM').textContent='…';
+    const r=S.run,ctx=r?`Route: ${r.f.name} -> ${r.t.name}, ${r.load}, verdict ${r.main.worst}`:'';
+    try{const x=await fetch('https://windrova-api.thomaslipknot1.workers.dev/hw/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:'support',name:'Sidegust user',email:S.acct?S.acct.email:'no-reply@halewoodsystems.com',subject:'Sidegust feedback',message:m+'\n\n'+ctx,product:'Sidegust',lang:window.SGI?SGI.lang:'en',page:location.pathname})}).then(y=>y.json());
+      $('#fbM').textContent=x.ok?'✅ '+T('fb_ok','Thank you! Your message was sent.'):T('fb_err','Could not send. Try again later.');}catch(e){$('#fbM').textContent=T('fb_err','Could not send. Try again later.');}};}
+let INST=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;$('#instB').style.display='';});
+$('#instB').onclick=()=>{if(INST){INST.prompt();INST=null;$('#instB').style.display='none';}};
+if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone){$('#instB').style.display='';$('#instB').onclick=()=>alert(T('ios_i','To install: tap Share ⬆️ in Safari, then “Add to Home Screen”.'));}
 /* ---------- AI assistant ---------- */
 S.hist=[];
 function tripCtx(){const r=S.run;if(!r)return '';const m=r.main,P=r.sp.pts,arr=m.per[m.per.length-1].e,st=stretches(m.per,P);

@@ -4,7 +4,7 @@ python post.py event.json out.mp4    an event on the map, 11 s vertical video
   {"kind": "rain|storm|snow|temp|cyclone|quake|alert", "lon": 23.7, "lat": 38, "half": 12, "q": "Question or headline?", "a": "Answer", "f": "One plain fact", "m": "label on the pin", "src": "who confirmed it"}
   half = half width of the map in degrees. rain/storm/snow/temp/cyclone also draw the live NOAA forecast, hour by hour.
 python post.py card.json out.jpg     a designed tips / humour card, 1080x1350
-  {"kind": "waves|rain|storm|snow|temp|quake|space", "q": "Headline", "rows": [["Big short line", "small explanation"], ...3 to 6 rows], "foot": "One closing line"}
+  {"kind": "waves|rain|storm|snow|temp|quake|space", "q": "Headline", "rows": [["Big short line", "small explanation"], ...3 to 6 rows], "foot": "One closing line", "url": "optional other address on the button"}
 Always look at the result before posting."""
 import sys, json, subprocess, os
 import numpy as np
@@ -38,7 +38,7 @@ def card(k, out):
         if small: d.text((194, y + 30), small, font=S.fit(d, small, 800, 36, 500, 26), fill=(84, 100, 130), anchor='lm')
         if i: d.line([(194, y - h / 2), (990, y - h / 2)], fill=(226, 232, 242), width=2)
     if k.get('foot'): d.text((W / 2, 1210), k['foot'], font=S.fit(d, k['foot'], 940, 40, 500, 28), fill='white', anchor='mm')
-    f = S.font(40, 600); tw = d.textlength('windrova.com', font=f); d.rounded_rectangle([W / 2 - tw / 2 - 28, 1254, W / 2 + tw / 2 + 28, 1318], radius=32, fill='white'); d.text((W / 2, 1286), 'windrova.com', font=f, fill=S.NAVY, anchor='mm')
+    f = S.font(40, 600); tw = d.textlength(k.get('url', 'windrova.com'), font=f); d.rounded_rectangle([W / 2 - tw / 2 - 28, 1254, W / 2 + tw / 2 + 28, 1318], radius=32, fill='white'); d.text((W / 2, 1286), k.get('url', 'windrova.com'), font=f, fill=S.NAVY, anchor='mm')
     im.convert('RGB').save(out, quality=93)
 
 

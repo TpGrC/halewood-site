@@ -284,5 +284,12 @@
 "topic": "quake",
 "title": "Earthquake M5.8 Papua New Guinea",
 "region": "asia"
+},
+{
+"t": 1798489065.14901,
+"key": "storm-Connecticut, USA-20261228",
+"topic": "storm",
+"title": "Storm gusts Connecticut, USA",
+"region": "namerica"
 }
 ]

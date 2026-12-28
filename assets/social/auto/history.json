@@ -277,5 +277,12 @@
 "topic": "us",
 "title": "US alerts Blizzard Warning",
 "region": "namerica"
+},
+{
+"t": 1798442471.324951,
+"key": "eq-us7000u8wl",
+"topic": "quake",
+"title": "Earthquake M5.8 Papua New Guinea",
+"region": "asia"
 }
 ]

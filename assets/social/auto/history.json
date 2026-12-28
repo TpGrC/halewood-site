@@ -263,5 +263,12 @@
 "topic": "storm",
 "title": "Storm gusts British Columbia, Canada",
 "region": "namerica"
+},
+{
+"t": 1798419441.307075,
+"key": "waves-USA-20261228",
+"topic": "waves",
+"title": "Big waves USA",
+"region": "asia"
 }
 ]

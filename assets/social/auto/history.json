@@ -1,25 +1,5 @@
 [
 {
-"t": 1798127911.997498,
-"key": "warn-20261224-276",
-"topic": "warnings",
-"title": "Weather warnings Europe"
-},
-{
-"t": 1798142235.96396,
-"key": "tc-1001357-20261224",
-"topic": "cyclone",
-"title": "Tropical cyclone Zita",
-"region": "pacific"
-},
-{
-"t": 1798145357.380247,
-"key": "waves-Greenland-20261224",
-"topic": "waves",
-"title": "Big waves Greenland",
-"region": "namerica"
-},
-{
 "t": 1798155746.324721,
 "key": "gd-FL-1104253",
 "topic": "disaster",
@@ -305,5 +285,12 @@
 "topic": "us",
 "title": "US alerts Blizzard Warning",
 "region": "namerica"
+},
+{
+"t": 1798581330.464895,
+"key": "nye-Europe-20261229",
+"topic": "snow",
+"title": "White New Year's Eve Europe",
+"region": "europe"
 }
 ]

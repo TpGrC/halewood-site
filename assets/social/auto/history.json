@@ -1,26 +1,5 @@
 [
 {
-"t": 1798225056.378734,
-"key": "rain-Ecuador-20261225",
-"topic": "rain",
-"title": "Heavy rain Ecuador",
-"region": "samerica"
-},
-{
-"t": 1798235812.262914,
-"key": "storm-Sakhalin, Russia-20261225",
-"topic": "storm",
-"title": "Storm gusts Sakhalin, Russia",
-"region": "asia"
-},
-{
-"t": 1798240288.881004,
-"key": "rain-Argentina-20261225",
-"topic": "rain",
-"title": "Heavy rain Argentina",
-"region": "samerica"
-},
-{
 "t": 1798246620.693862,
 "key": "us-Flood Warning-20261226",
 "topic": "us",
@@ -229,5 +208,12 @@
 "topic": "quake",
 "title": "Earthquake M6.0 Argentina",
 "region": "samerica"
+},
+{
+"t": 1798675144.903291,
+"key": "waves-New Zealand-20261230",
+"topic": "waves",
+"title": "Big waves New Zealand",
+"region": "oceania"
 }
 ]

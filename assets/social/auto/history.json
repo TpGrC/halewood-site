@@ -1,33 +1,5 @@
 [
 {
-"t": 1798192636.804766,
-"key": "warn-20261225-276",
-"topic": "warnings",
-"title": "Weather warnings Europe",
-"region": "europe"
-},
-{
-"t": 1798203439.811173,
-"key": "waves-Sakha (Yakutia), Russia-20261225",
-"topic": "waves",
-"title": "Big waves Sakha (Yakutia), Russia",
-"region": "asia"
-},
-{
-"t": 1798214235.141471,
-"key": "gd-FL-1104324",
-"topic": "disaster",
-"title": "Flooding in Bolivia",
-"region": "samerica"
-},
-{
-"t": 1798217464.109989,
-"key": "storm-New Brunswick, Canada-20261225",
-"topic": "storm",
-"title": "Storm gusts New Brunswick, Canada",
-"region": "namerica"
-},
-{
 "t": 1798225056.378734,
 "key": "rain-Ecuador-20261225",
 "topic": "rain",
@@ -250,5 +222,12 @@
 "topic": "storm",
 "title": "Storm gusts British Columbia, Canada",
 "region": "namerica"
+},
+{
+"t": 1798651001.345595,
+"key": "eq-us7000u9d2",
+"topic": "quake",
+"title": "Earthquake M6.0 Argentina",
+"region": "samerica"
 }
 ]

@@ -1,19 +1,5 @@
 [
 {
-"t": 1798292665.768515,
-"key": "storm-Sakhalin, Russia-20261226",
-"topic": "storm",
-"title": "Storm gusts Sakhalin, Russia",
-"region": "asia"
-},
-{
-"t": 1798301278.810962,
-"key": "waves-Canada-20261226",
-"topic": "waves",
-"title": "Big waves Canada",
-"region": "namerica"
-},
-{
 "t": 1798311412.754977,
 "key": "rain-Namibia-20261226",
 "topic": "rain",
@@ -194,5 +180,12 @@
 "topic": "us",
 "title": "US alerts Hurricane Force Wind Warning",
 "region": "namerica"
+},
+{
+"t": 1798738207.142428,
+"key": "nye-Europe-20261231",
+"topic": "snow",
+"title": "White New Year's Eve Europe",
+"region": "europe"
 }
 ]

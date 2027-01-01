@@ -15,12 +15,23 @@ SLOT = {'morning': 9, 'noon': 14, 'evening': 20}   # Athens time
 MORN = [('snow', 'East Asia'), ('heat', 'Australia'), ('temp', 'East Asia'), ('heat', 'Australia'), ('snow', 'East Asia'), ('heat', 'Australia'), ('storm', 'East Asia')]
 NOON = [('snow', 'Europe'), ('storm', 'Europe'), ('temp', 'Europe'), ('snow', 'Europe'), ('storm', 'Europe'), ('temp', 'Europe'), ('snow', 'Europe')]
 EVE = [('storm', 'North America'), ('temp', 'North America'), ('snow', 'North America'), ('storm', 'North America'), ('temp', 'North America'), ('snow', 'North America'), ('temp', 'North America')]
-PLAN = [(i, s, k) for i in range(7) for s, k in (('morning', MORN[i]), ('noon', NOON[i]), ('evening', EVE[i]))]
+AHEAD = int(os.environ.get('AHEAD', '3'))
+def _k(i): j = (B.NOW + dt.timedelta(days=i + 1)).toordinal() % 7; return j
+PLAN = [(i, s, k) for i in range(AHEAD) for s, k in (('morning', MORN[_k(i)]), ('noon', NOON[_k(i)]), ('evening', EVE[_k(i)]))]
+_jp = os.path.join(OUT, 'week.json')
+try: OLD = json.load(open(_jp))
+except Exception: OLD = []
+_cut = (B.NOW - dt.timedelta(days=2)).strftime('%Y-%m-%d')
+OLD = [o for o in OLD if o['date'] >= _cut]
+HAVE = {(o['date'], o['slot']) for o in OLD}
+for f in os.listdir(OUT):
+    if f.endswith('.mp4') and f[:10] < _cut: os.remove(os.path.join(OUT, f))
 lat = 90 - np.arange(361) * 0.5; lon = np.arange(720) * 0.5; lon = np.where(lon > 180, lon - 360, lon)
 mask = B.landmask(); run = dt.datetime.fromtimestamp(B.data()[1]['runTime'], dt.timezone.utc)
-out = []
+out = list(OLD)
 for i, slot, (kind, nm) in PLAN:
     day = (B.NOW + dt.timedelta(days=i + 1)).replace(hour=12, minute=0, second=0, microsecond=0)
+    if (f'{day:%Y-%m-%d}', slot) in HAVE: continue
     lbl = day.strftime('%a %-d %b'); ts = day.timestamp()
     x0, y0, x1, y1 = REG[nm]; box = np.ix_((lat > y0) & (lat < y1), (lon > x0) & (lon < x1)); lm = mask[box]
     try:
@@ -52,4 +63,5 @@ for i, slot, (kind, nm) in PLAN:
         print('ok', name, q, ans, when)
     except Exception as e:
         print('failed', i, kind, nm, repr(e))
-json.dump(out, open(os.path.join(OUT, 'week.json'), 'w'), ensure_ascii=False, indent=1)
+out.sort(key=lambda o: o['due'])
+json.dump(out, open(_jp, 'w'), ensure_ascii=False, indent=1)

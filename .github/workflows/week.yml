@@ -1,5 +1,7 @@
 name: Social week (Windrova)
-on: { workflow_dispatch: {} }
+on:
+  workflow_dispatch: {}
+  schedule: [{ cron: '23 2 * * *' }]
 permissions: { contents: write }
 jobs:
   build:

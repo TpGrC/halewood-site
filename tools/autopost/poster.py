@@ -126,12 +126,13 @@ def items():
     if latest.exists():
         it = json.loads(latest.read_text()); it['brand'] = 'windrova'; it['id'] = 'windrova-auto-' + it.get('created', '')
         it.setdefault('youtube', it.get('tiktok') or it.get('instagram')); it.setdefault('linkedin', it.get('facebook'))
-        out.append(it)
+        created = datetime.datetime.fromisoformat(it.get('created', '2000-01-01T00:00:00+00:00'))
+        if datetime.datetime.now(datetime.timezone.utc) - created < datetime.timedelta(hours=6): out.append(it)
     now = datetime.datetime.now(datetime.timezone.utc)
     for f in sorted(glob.glob(str(HERE / 'queue' / '*' / '*.json'))):
         it = json.loads(open(f).read()); it['brand'] = pathlib.Path(f).parent.name; it['id'] = 'queue-' + it['brand'] + '-' + pathlib.Path(f).stem
         when = datetime.datetime.fromisoformat(it.get('when', '2000-01-01T00:00:00+00:00').replace('Z', '+00:00'))
-        if when <= now: out.append(it)
+        if when <= now and now - when < datetime.timedelta(hours=24): out.append(it)  # never dump a backlog
     return out
 
 

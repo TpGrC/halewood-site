@@ -29,6 +29,6 @@ jobs:
       - run: python tools/brandclips/make.py ${{ steps.b.outputs.brand }}
       - run: |
           git config user.name "halewood-bot"; git config user.email "halewood-bot@users.noreply.github.com"
-          git add -A assets/social tools/autopost/queue tools/brandclips/used.json 2>/dev/null
+          git add -A assets/social tools/autopost/queue; git add tools/brandclips/used.json 2>/dev/null || true
           git commit -qm "brand clip ${{ steps.b.outputs.brand }} $(date -u +%Y-%m-%dT%H:%MZ)" || exit 0
           for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

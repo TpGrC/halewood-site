@@ -1,33 +1,5 @@
 [
 {
-"t": 1798333016.59675,
-"key": "storm-Sakha (Yakutia), Russia-20261227",
-"topic": "storm",
-"title": "Storm gusts Sakha (Yakutia), Russia",
-"region": "asia"
-},
-{
-"t": 1798333287.688346,
-"key": "gd-WF-1034570",
-"topic": "disaster",
-"title": "Wildfire in Australia",
-"region": "oceania"
-},
-{
-"t": 1798343812.332875,
-"key": "waves-Sakha (Yakutia), Russia-20261227",
-"topic": "waves",
-"title": "Big waves Sakha (Yakutia), Russia",
-"region": "asia"
-},
-{
-"t": 1798354605.356666,
-"key": "nye-Europe-20261227",
-"topic": "snow",
-"title": "White New Year's Eve Europe",
-"region": "europe"
-},
-{
 "t": 1798365430.620115,
 "key": "storm-Xizang, China-20261227",
 "topic": "storm",
@@ -173,5 +145,12 @@
 "topic": "space",
 "title": "Ocean storm from space",
 "region": "world"
+},
+{
+"t": 1798788905.458702,
+"key": "waves-USA-20270101",
+"topic": "waves",
+"title": "Big waves USA",
+"region": "asia"
 }
 ]

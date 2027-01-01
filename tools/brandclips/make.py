@@ -65,7 +65,7 @@ def sidegust_data(r):
     seg = int(np.argmax([max(h) for h in hours])); icy = min(min(t) for t in temps)
     return dict(slug=slug, name=name, a=a, b=b, gust=round(max(route_max)), worst=(NOW + datetime.timedelta(hours=worst_i)).strftime('%H:00'),
                 best=(NOW + datetime.timedelta(hours=best_i)).strftime('%H:00'), best_gust=round(max(route_max[best_i:best_i + 4])),
-                seg=['near ' + a, 'first quarter', 'midway', 'last quarter', 'near ' + b][seg], icy=icy, curve=route_max)
+                seg=['near ' + a, 'on the first stretch', 'midway', 'on the last stretch', 'near ' + b][seg], icy=icy, curve=route_max)
 
 
 def sidegust(out):
@@ -154,7 +154,7 @@ def lessence(out):
             fr = cover(imgs[i], 1.04 + .06 * lt / per, (.5 - lt / per) * (1 if i % 2 else -1) * .5)
             if lt > per - .35 and i + 1 < len(imgs):
                 nx = cover(imgs[i + 1], 1.04, 0); fr = Image.blend(fr, nx, (lt - (per - .35)) / .35)
-            sh = Image.new('L', (W, H), 0); ImageDraw.Draw(sh).rectangle([0, H - 620, W, H], fill=170); ImageDraw.Draw(sh).rectangle([0, 0, W, 130], fill=110); sh = sh.filter(ImageFilter.GaussianBlur(120))
+            sh = Image.new('L', (W, H), 0); ImageDraw.Draw(sh).rectangle([0, H - 700, W, H], fill=215); ImageDraw.Draw(sh).rectangle([0, 0, W, 130], fill=110); sh = sh.filter(ImageFilter.GaussianBlur(120))
             fr = Image.composite(Image.new('RGB', (W, H), (20, 14, 12)), fr, sh); d = ImageDraw.Draw(fr)
             d.text((W / 2, 120), "L'ESSENCE DE NINA", font=sans(40), fill=(255, 255, 255), anchor='mm')
             a = ease(t / .8); ls = wrap(d, title, serif(78), 940); y = H - 470 - (len(ls) - 1) * 44 + (1 - a) * 40

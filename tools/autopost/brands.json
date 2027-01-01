@@ -1,0 +1,19 @@
+{
+ "windrova": {
+  "facebook":  {"page_id": "WINDROVA_FB_PAGE_ID", "page_token": "WINDROVA_FB_PAGE_TOKEN"},
+  "instagram": {"ig_user_id": "WINDROVA_IG_USER_ID", "page_token": "WINDROVA_FB_PAGE_TOKEN"},
+  "youtube":   {"refresh_token": "WINDROVA_YT_REFRESH", "news": true},
+  "linkedin":  {"token": "LINKEDIN_TOKEN", "author": "LINKEDIN_AUTHOR"}
+ },
+ "sidegust": {
+  "facebook":  {"page_id": "SIDEGUST_FB_PAGE_ID", "page_token": "SIDEGUST_FB_PAGE_TOKEN"},
+  "instagram": {"ig_user_id": "SIDEGUST_IG_USER_ID", "page_token": "SIDEGUST_FB_PAGE_TOKEN"},
+  "youtube":   {"refresh_token": "SIDEGUST_YT_REFRESH"},
+  "linkedin":  {"token": "LINKEDIN_TOKEN", "author": "LINKEDIN_AUTHOR"}
+ },
+ "lessencedenina": {
+  "facebook":  {"page_id": "LESSENCE_FB_PAGE_ID", "page_token": "LESSENCE_FB_PAGE_TOKEN"},
+  "instagram": {"ig_user_id": "LESSENCE_IG_USER_ID", "page_token": "LESSENCE_FB_PAGE_TOKEN"},
+  "youtube":   {"refresh_token": "LESSENCE_YT_REFRESH"}
+ }
+}

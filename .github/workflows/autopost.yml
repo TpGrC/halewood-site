@@ -1,0 +1,45 @@
+name: Auto-post to socials
+on:
+  schedule:
+    - cron: '50 * * * *'
+  workflow_run:
+    workflows: ['Social clip (Windrova)']
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      test: { description: '1 = dry run', required: false, default: '' }
+permissions:
+  contents: write
+concurrency: { group: autopost, cancel-in-progress: false }
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - run: pip install -q requests
+      - run: python tools/autopost/poster.py
+        env:
+          TEST: ${{ github.event.inputs.test }}
+          WINDROVA_FB_PAGE_ID: ${{ secrets.WINDROVA_FB_PAGE_ID }}
+          WINDROVA_FB_PAGE_TOKEN: ${{ secrets.WINDROVA_FB_PAGE_TOKEN }}
+          WINDROVA_IG_USER_ID: ${{ secrets.WINDROVA_IG_USER_ID }}
+          WINDROVA_YT_REFRESH: ${{ secrets.WINDROVA_YT_REFRESH }}
+          SIDEGUST_FB_PAGE_ID: ${{ secrets.SIDEGUST_FB_PAGE_ID }}
+          SIDEGUST_FB_PAGE_TOKEN: ${{ secrets.SIDEGUST_FB_PAGE_TOKEN }}
+          SIDEGUST_IG_USER_ID: ${{ secrets.SIDEGUST_IG_USER_ID }}
+          SIDEGUST_YT_REFRESH: ${{ secrets.SIDEGUST_YT_REFRESH }}
+          LESSENCE_FB_PAGE_ID: ${{ secrets.LESSENCE_FB_PAGE_ID }}
+          LESSENCE_FB_PAGE_TOKEN: ${{ secrets.LESSENCE_FB_PAGE_TOKEN }}
+          LESSENCE_IG_USER_ID: ${{ secrets.LESSENCE_IG_USER_ID }}
+          LESSENCE_YT_REFRESH: ${{ secrets.LESSENCE_YT_REFRESH }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          LINKEDIN_TOKEN: ${{ secrets.LINKEDIN_TOKEN }}
+          LINKEDIN_AUTHOR: ${{ secrets.LINKEDIN_AUTHOR }}
+      - run: |
+          git config user.name "halewood-bot"; git config user.email "halewood-bot@users.noreply.github.com"
+          git add tools/autopost/posted.json 2>/dev/null || exit 0
+          git commit -qm "autopost log $(date -u +%Y-%m-%dT%H:%MZ)" || exit 0
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

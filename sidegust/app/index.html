@@ -158,21 +158,21 @@ document.querySelectorAll('#load button').forEach(b=>b.onclick=()=>{S.load=b.dat
 /* ---------- departure default ---------- */
 $('#lpk').value=store.get('lpk','')||'';$('#fp').value=store.get('fp','')||'';
 function localISO(d){const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,16);}
-{const d=new Date();d.setMinutes(0,0,0);d.setHours(d.getHours()+1);$('#dep').value=localISO(d);$('#dep').min=localISO(new Date(Date.now()-36e5));$('#dep').max=localISO(new Date(Date.now()+2.5*864e5));}
+{const d=new Date();d.setSeconds(0,0);d.setMinutes(Math.ceil(d.getMinutes()/5)*5);$('#dep').value=localISO(d);$('#dep').min=localISO(new Date(Date.now()-36e5));$('#dep').max=localISO(new Date(Date.now()+2.5*864e5));}
 /* ---------- geocoding (Photon / OSM) ---------- */
 function ac(inp,key){const box=inp.parentNode.querySelector('.sug');let tm=null,seq=0;
   inp.addEventListener('input',()=>{S[key]=null;clearTimeout(tm);const q=inp.value.trim();if(q.length<3){box.style.display='none';return;}
     tm=setTimeout(async()=>{const my=++seq;try{const c=map.getCenter();let j;try{j=await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lat=${c.lat}&lon=${c.lng}`,{signal:AbortSignal.timeout(3500)}).then(r=>r.json());}catch(e){const g=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6`).then(r=>r.json());j={features:(g.results||[]).map(x=>({geometry:{coordinates:[x.longitude,x.latitude]},properties:{name:x.name,state:x.admin1,country:x.country}}))};}if(my!==seq)return;
       const F=j.features||[];if(!F.length){box.innerHTML='<div><small>No places found</small></div>';box.style.display='block';return;}
       box.innerHTML=F.map((f,i)=>{const p=f.properties,nm=[p.name,p.street&&p.housenumber?p.street+' '+p.housenumber:p.street].filter(Boolean).join(', ')||p.city,sub=[p.city!==p.name?p.city:'',p.state,p.country].filter(Boolean).join(', ');return `<div data-i="${i}">${nm}<br><small>${sub}</small></div>`;}).join('');box.style.display='block';
-      box.onclick=e=>{const el=e.target.closest('[data-i]');if(!el)return;const f=F[+el.dataset.i],p=f.properties;S[key]={name:[p.name||p.street,p.city&&p.city!==p.name?p.city:'',p.country].filter(Boolean).join(', '),lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]};inp.value=S[key].name;box.style.display='none';};}catch(e){}},300);});
+      box.onclick=e=>{const el=e.target.closest('[data-i]');if(!el)return;const f=F[+el.dataset.i],p=f.properties;S[key]={name:[p.name||p.street,p.city&&p.city!==p.name?p.city:'',p.country].filter(Boolean).join(', '),lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]};inp.value=S[key].name;box.style.display='none';if(key!=='via')autoGo();};}catch(e){}},300);});
   inp.addEventListener('blur',()=>setTimeout(()=>box.style.display='none',200));}
 ac($('#from'),'from');ac($('#to'),'to');ac($('#via'),'via');
 $('#viaB').onclick=()=>{const on=$('#viaW').style.display==='none';$('#viaW').style.display=on?'':'none';$('#viaB').textContent=on?'－ Remove the stop':'＋ Add a stop on the way';if(!on){S.via=null;$('#via').value='';}};
 async function geocode(q){try{const j=await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=1`,{signal:AbortSignal.timeout(4000)}).then(r=>r.json());const f=j.features&&j.features[0];if(f){const p=f.properties;return{name:[p.name,p.country].filter(Boolean).join(', '),lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]};}}catch(e){}
   try{const j=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q.split(',')[0])}&count=1`).then(r=>r.json());const g=j.results&&j.results[0];if(g)return{name:[g.name,g.country].filter(Boolean).join(', '),lat:g.latitude,lon:g.longitude};}catch(e){}return null;}
 async function placeName(lat,lon){try{const b=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`,{signal:AbortSignal.timeout(4000)}).then(r=>r.json());const n=b&&(b.city||b.locality);if(n)return n;}catch(e){}try{const j=await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}&limit=1`,{signal:AbortSignal.timeout(5000)}).then(r=>r.json());const p=j.features&&j.features[0]&&j.features[0].properties;if(!p)return '';return p.city||p.town||p.village||p.name||p.county||p.state||'';}catch(e){return '';}}
-$('#myLoc').onclick=()=>{if(!navigator.geolocation)return;$('#from').value='Finding you…';navigator.geolocation.getCurrentPosition(async p=>{const la=p.coords.latitude,lo=p.coords.longitude,n=await placeName(la,lo);S.from={name:n||'My location',lat:la,lon:lo};$('#from').value=S.from.name;},()=>{$('#from').value='';alert('Location blocked. Type your start instead.');},{timeout:8000});};
+$('#myLoc').onclick=()=>{if(!navigator.geolocation)return;$('#from').value='Finding you…';navigator.geolocation.getCurrentPosition(async p=>{const la=p.coords.latitude,lo=p.coords.longitude,n=await placeName(la,lo);S.from={name:n||'My location',lat:la,lon:lo};$('#from').value=S.from.name;autoGo();},()=>{$('#from').value='';alert('Location blocked. Type your start instead.');},{timeout:8000});};
 /* ---------- geometry ---------- */
 const R=6371,rad=x=>x*Math.PI/180,deg=x=>x*180/Math.PI;
 function hav(a,b){const dl=rad(b[0]-a[0]),dn=rad(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
@@ -484,7 +484,7 @@ function carUI(){const L0=S.load,trk=['empty','loaded'].includes(L0);const h=$('
   const a=$('#adr');if(a&&a.closest('label'))a.closest('label').style.display=trk?'':'none';const b=$('#brk');if(b&&b.closest('label'))b.closest('label').style.display=(trk||L0==='bus')?'':'none';
   if(L0==='bus'){$('#hgt').value=$('#hgt').value>4.2?3.8:$('#hgt').value;}const v=trk?'truck':L0;document.querySelectorAll('#veh button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));}
 document.querySelectorAll('#load button').forEach(b=>b.addEventListener('click',carUI));
-document.querySelectorAll('#veh button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;S.load=v==='truck'?(document.querySelector('#load button.on')||{dataset:{v:'empty'}}).dataset.v:v;carUI();if(S.run){S.run=null;$('#res').innerHTML='';}});
+document.querySelectorAll('#veh button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;S.load=v==='truck'?(document.querySelector('#load button.on')||{dataset:{v:'empty'}}).dataset.v:v;carUI();if(S.run){S.run=null;$('#res').innerHTML='';autoGo(true);}});
 /* ---------- GPS navigation with voice ---------- */
 const VLANG={el:'el-GR',de:'de-DE',pl:'pl-PL',ro:'ro-RO',es:'es-ES',fr:'fr-FR',it:'it-IT',tr:'tr-TR',pt:'pt-PT',ru:'ru-RU',uk:'uk-UA',hi:'hi-IN'};
 function vlang(){const l=window.SGI?SGI.lang:'en';return VLANG[l]||'en-US';}
@@ -562,6 +562,9 @@ async function go(){if(S.demo){S.from=DEMO.f;S.to=DEMO.t;$('#from').value=DEMO.f
     if(innerWidth<820)$('#res').scrollIntoView({behavior:'smooth'});}
   catch(e){res.innerHTML=`<p class="empty">${e.message||'Something went wrong. Try again.'}</p>`;}}
 $('#go').onclick=go;
+/* ---------- automatic mode: fill the start with GPS and check the trip as soon as both places are set ---------- */
+let AG=null;function autoGo(veh){if(S.demo||!S.from||!S.to)return;if(veh&&!(S.acct&&S.acct.active))return;clearTimeout(AG);AG=setTimeout(()=>{if(!$('#res').querySelector('.spin'))go();},350);}
+setTimeout(async()=>{try{if(S.demo||$('#from').value.trim()||!navigator.geolocation)return;if(!$('#planTab').offsetParent)return;let st='prompt';if(navigator.permissions){st=(await navigator.permissions.query({name:'geolocation'})).state;}if(st!=='denied')$('#myLoc').click();}catch(e){}},1800);
 /* ---------- my routes / fleet ---------- */
 function listRoutes(){const L2=store.get('routes',[]),box=$('#rlist');if(!L2.length){box.innerHTML='<div class="empty">No saved routes yet. Check a trip and press ⭐ Save route.</div>';return;}
   box.innerHTML=L2.map((x,i)=>`<div class="rt" data-i="${i}"><div style="display:flex;gap:8px;align-items:center"><span class="nm">${x.nm}</span><span class="chip" data-chip style="margin-left:auto;background:#1f2937;color:var(--mu)">not checked</span></div><div class="st">${x.f.name.split(',')[0]} → ${x.t.name.split(',')[0]} · ${x.load}</div><div class="acts"><button class="btn s" data-a="chk">Check now</button><button class="btn s" data-a="open">Open</button><button class="btn s" data-a="del">Delete</button></div></div>`).join('');

@@ -131,7 +131,7 @@ h3{font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;
 <div class="askp" id="askP"><div style="display:flex;align-items:center;padding:10px 12px;border-bottom:1px solid var(--ln)"><b>💬 Ask Sidegust</b><span style="font-size:11px;color:var(--mu);margin-left:8px">AI assistant</span><button id="askX" style="margin-left:auto;background:none;border:0;font-size:18px;color:var(--mu);cursor:pointer">×</button></div>
 <div class="ms" id="askM"><div class="m a">Hi! Ask me about your trip, the weather on the route, breaks, driving bans or your account. Any language.</div></div>
 <form id="askF"><input id="askI" placeholder="e.g. Is it safe to drive empty tonight?" maxlength="600" autocomplete="off"><button class="btn s" style="background:var(--ac);color:#1a1200;border:0;font-weight:800">Send</button></form></div>
-<script src="/sidegust/i18n.js?v=8"></script>
+<script src="/sidegust/i18n.js?v=9"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const T=(k,en)=>window.SGI?SGI.t(k,en):en;
@@ -343,7 +343,7 @@ async function extras(r,arr){const P=r.sp.pts,m=r.main;
 function report(r){const m=r.main,P=r.sp.pts,arr=m.per[m.per.length-1].e,st=stretches(m.per,P),w=window.open('','_blank');if(!w)return;
   const rows=st.map(s=>{const x=m.per[s.top];return `<tr><td>${s.lv===2?'🔴 Danger':'🟡 Care'}</td><td>${fmtT(m.per[s.a].e)}${s.b>s.a?'–'+fmtT(m.per[s.b].e):''}</td><td>km ${Math.round(P[s.a].km)}${s.b>s.a?'–'+Math.round(P[s.b].km):''}</td><td>${x.why.map(z=>z[1]).join(', ')}</td></tr>`;}).join('')||'<tr><td colspan="4">No dangerous weather expected at the times passed.</td></tr>';
   w.document.write(`<!doctype html><title>Sidegust trip report</title><style>body{font:14px system-ui;margin:30px;color:#111}h1{margin:0}table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border:1px solid #ccc;padding:6px;text-align:left}small{color:#666}</style>
-  <h1>Sidegust trip report</h1><small>Made ${new Date().toLocaleString('en-GB')} · halewoodsystems.com/sidegust</small>
+  <h1>Sidegust trip report</h1><small>Made ${new Date().toLocaleString('en-GB')} · sidegust.com · Halewood Systems</small>
   <p><b>${r.f.name}</b> → <b>${r.t.name}</b> · ${r.load} truck · ${dst(r.sp.tot)}<br>Departure ${fmtD(m.dep)} ${fmtT(m.dep)} · Arrival about ${fmtD(arr)} ${fmtT(arr)}${r.brk?' (with EU breaks and rests)':''}</p>
   <h3>Weather on the route (at the time of passing)</h3><table><tr><th>Level</th><th>Time</th><th>Where</th><th>What</th></tr>${rows}</table>
   ${r.offw&&r.offw.length?'<h3>Official weather warnings (MeteoAlarm)</h3><ul>'+r.offw.map(w=>`<li>${w.type} (level ${w.level}): ${w.area}, passing about ${fmtT(w.e)}</li>`).join('')+'</ul>':''}
